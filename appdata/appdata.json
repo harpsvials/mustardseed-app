@@ -5431,6 +5431,34 @@
     "topics": [
       {
         "label": {
+          "zh": "关于敬拜：降服与亲密",
+          "en": "About worship: surrender and intimacy"
+        },
+        "q": {
+          "zh": "“屈膝跪拜”是把自己降服在主的主权下；“向着主亲嘴”指向与主亲密的关系。你的敬拜里「降服」和「亲密」哪一面更薄弱？是更容易顺服主，还是更容易亲近主？",
+          "en": "“Bowing the knee” is placing yourself under the Lord’s authority; “kissing the Lord” points to intimacy with Him. In your worship, which side is weaker—surrender or intimacy? Is it easier for you to obey the Lord, or to draw near to Him?"
+        },
+        "prompt": {
+          "zh": "真正的敬拜，既俯伏，也亲近。",
+          "en": "True worship both bows low and draws near."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于日常敬拜",
+          "en": "About everyday worship"
+        },
+        "q": {
+          "zh": "回想自己平时的敬拜，是从与主亲密的关系里自然流露出来的，还是更多在履行聚会的本分、完成仪式？本周可以用哪一件具体的小事来亲近主、维护这份关系？",
+          "en": "When you think of your usual worship, does it flow naturally from an intimate relationship with the Lord, or is it more about fulfilling the duty of attending gatherings and completing rituals? What one concrete little thing can you do this week to draw near to the Lord and nurture this relationship?"
+        },
+        "prompt": {
+          "zh": "敬拜不只在聚会里，也在日常小事里亲近主。",
+          "en": "Worship is not only in the gathering; it is also drawing near in the small things of daily life."
+        }
+      },
+      {
+        "label": {
           "zh": "关于门徒",
           "en": "About discipleship"
         },
