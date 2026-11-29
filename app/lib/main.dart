@@ -113,7 +113,7 @@ class _MustardSeedAppState extends State<MustardSeedApp> {
           builder: (ctx) => AlertDialog(
             title: const Text('开启通知提醒'),
             content: const Text(
-                '为了让您及时收到教会消息，请到 系统设置 → 通知 → mustardseed 中允许通知，然后重新打开本应用。'),
+                '为了让您及时收到教会消息，请到 系统设置 → 通知 → 芥菜种教会 中允许通知，然后重新打开本应用。'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
