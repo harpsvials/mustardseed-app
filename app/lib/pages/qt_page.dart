@@ -725,6 +725,14 @@ class _QtPageState extends State<QtPage> {
   Widget _rpgCard(RpgData d) {
     final isEn = AppLocale.value == AppLocale.en;
     final item = d.items[_rpgIndex.clamp(0, d.items.length - 1)];
+    // 当天没有新经文时，提示正在显示最近一期，避免把旧日期当成今天。
+    final latest = d.items.isNotEmpty ? d.items.first : item;
+    final stale =
+        latest.date.isNotEmpty &&
+        latest.date.compareTo(QtData.taipeiToday()) < 0;
+    final latestLabel = latest.dateLabel.isNotEmpty
+        ? latest.dateLabel
+        : latest.date;
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 18, 16, 0),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
@@ -760,6 +768,39 @@ class _QtPageState extends State<QtPage> {
             ],
           ),
           const SizedBox(height: 12),
+          if (stale) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8E2D7),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFDFB7A6)),
+              ),
+              child: Text.rich(
+                TextSpan(
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    height: 1.6,
+                    color: Color(0xFF8A3F2A),
+                  ),
+                  children: [
+                    TextSpan(
+                      text: isEn
+                          ? 'Today’s verse has not been updated yet. Showing the latest issue: '
+                          : '今天经文还未更新，下面显示的是最近一期 ',
+                    ),
+                    TextSpan(
+                      text: latestLabel,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    TextSpan(text: isEn ? '.' : '。'),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           if (item.hasVerse) ...[
             _rpgTag(isEn ? 'SCRIPTURE' : '经文'),
             const SizedBox(height: 7),
