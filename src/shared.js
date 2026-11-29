@@ -685,23 +685,21 @@ window.__hasBlocked = (function(){
 
 /* ===== 通知提示：拉取 notice.json，网页打开时弹出小窗口（与 App 通知共用同一份消息） ===== */
 (function(){
-  /* 运行环境判定：
-     - 线上网页：仅在白名单域名（zhuzhouchurch.com / www.zhuzhouchurch.com）显示；
+  /* 运行环境判定（只用于选择数据源，不再按域名屏蔽网页端）：
+     - 所有网页域名（正式域名 / workers.dev / GitHub Pages / 本地预览）都显示；
      - App 内 WebView（Capacitor 的 capacitor:// 或 https://localhost，UA 含 Capacitor）：显示（无原生通知，靠网页弹窗）；
-     - 其他网页域名、file:// 直开：不弹（file:// 下 fetch 必失败，静默跳过）。 */
-  var host = (location.hostname || '').toLowerCase();
+     - file:// 直开：fetch 必失败，静默跳过。 */
   var protocol = (location.protocol || '').toLowerCase();
   var isAppEnv = (protocol !== 'http:' && protocol !== 'https:') ||
                  /capacitor/i.test(navigator.userAgent);
-  var inWhitelist = host === 'zhuzhouchurch.com' || host === 'www.zhuzhouchurch.com';
-  if (!isAppEnv && !inWhitelist) return;
   var shownKey = 'ms_notice_shown';
   try { if (sessionStorage.getItem(shownKey)) return; } catch (e) { return; }
   var sc = document.currentScript && document.currentScript.src;
   var base = sc ? sc.substring(0, sc.lastIndexOf('/') + 1) : '';
   base = base.replace(/(^|\/)src\/$/, '$1');   /* shared.js 位于 src/，资源基准回到项目根（notice.json 在根目录） */
   /* App 内：优先从 GitHub 拉取线上最新 notice.json（多源依次尝试），失败回退内置快照，
-     实现"App 从 GitHub 更新数据、不用重新安装"；网页端 base 即线上文件，天然最新 */
+     实现"App 从 GitHub 更新数据、不用重新安装"；
+     网页端：优先本站文件（天然最新），失败再回退正式域名，任何域名下都能弹出 */
   var sources = isAppEnv
     ? [
         'https://cdn.jsdelivr.net/gh/harpsvials/mustardseed-app@main/notice.json',
@@ -709,7 +707,10 @@ window.__hasBlocked = (function(){
         'https://zhuzhouchurch.com/notice.json',
         base + 'notice.json'
       ]
-    : [base + 'notice.json'];
+    : [
+        base + 'notice.json',
+        'https://zhuzhouchurch.com/notice.json'
+      ];
   function tryFetch(i, cb){
     if (i >= sources.length) { cb(null); return; }
     fetch(sources[i], { cache: 'no-store' })
@@ -721,10 +722,13 @@ window.__hasBlocked = (function(){
     if (!d) return;
     var list = d && d.notices;
     if (!list || !list.length) return;
-    var n = list[0];
-    if (!n || !n.message) return;
+    /* 与 App 端一致：取最后一条；notice.json 实际字段为 text，兼容历史 message 格式 */
+    var n = list[list.length - 1];
+    if (!n) return;
+    var message = n.text || n.message;
+    if (!message) return;
     try { sessionStorage.setItem(shownKey, '1'); } catch (e) {}
-    showNotice(n.title || '', n.message);
+    showNotice(n.title || '', message);
   });
   function showNotice(title, message){
     var el = document.createElement('div');
