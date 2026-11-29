@@ -206,7 +206,7 @@ blockquote.quote + blockquote.quote{margin-top:12px;}
 /* ===== 11. 讨论页（题目卡 / 提示 / 规则） ===== */
 .topic-card{position:relative; background:var(--bg-card); border:1px solid var(--line); border-radius:var(--r-card); padding:26px 20px; overflow:hidden; box-shadow:var(--shadow-card);}
 .topic-card + .topic-card{margin-top:12px;}
-.topic-card h2{margin-top:18px; font-family:var(--font-serif); font-weight:700; font-size:23px; line-height:1.5; letter-spacing:.02em; text-wrap:balance;}
+.topic-card h2{margin-top:18px; font-family:var(--font-serif); font-weight:700; font-size:18px; line-height:1.5; letter-spacing:.02em; text-wrap:balance;}
 .topic-card--warm .hint-toggle{color:var(--terra-soft);}
 .topic-card--warm .hint-toggle:hover{border-color:rgba(217,142,90,.55);background:rgba(217,142,90,.08);}
 .topics{margin-top:12px;}
