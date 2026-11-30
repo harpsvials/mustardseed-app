@@ -117,7 +117,7 @@ function retrieve(q, kb, bible) {
     .map((c) => ({ c, s: scoreText(qg, c.text) + scoreText(qg, c.title) * 2 }))
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s)
-    .slice(0, 6)
+    .slice(0, 4)
     .map((x) => x.c);
   let verses = [];
   const refs = parseRefs(q, bible);
@@ -134,7 +134,7 @@ function retrieve(q, kb, bible) {
     const seen = new Set(verses.map((v) => v.book + v.ch + ':' + v.v));
     for (const v of scored) if (!seen.has(v.book + v.ch + ':' + v.v)) verses.push(v);
   }
-  verses = verses.slice(0, 24);
+  verses = verses.slice(0, 12);
   return { site, verses };
 }
 
@@ -142,7 +142,7 @@ function buildContext(site, verses) {
   let ctx = '';
   for (const c of site) ctx += '【网站·' + c.title + '】\n' + c.text + '\n\n';
   for (const v of verses) ctx += '【圣经·' + v.book + ' ' + v.ch + ':' + v.v + '】' + v.text + '\n';
-  return ctx.slice(0, 7000);
+  return ctx.slice(0, 2600);
 }
 
 const SYSTEM = [
@@ -201,21 +201,26 @@ export async function handleChat(request, env) {
   const [kb, bible] = await Promise.all([loadKB(env), loadBible(env)]);
   const { site, verses } = retrieve(q, kb, bible);
   const ctx = buildContext(site, verses);
-  const user = '【网站资料与圣经经文】\n' + (ctx || '（无相关资料）') + '\n【访客问题】\n' + q;
-  for (const model of CHAT_MODELS) {
-    try {
-      const r = await env.AI.run(model, {
-        messages: [
-          { role: 'system', content: SYSTEM },
-          { role: 'user', content: user }
-        ],
-        max_tokens: 600,
-        temperature: 0.3,
-        chat_template_kwargs: { enable_thinking: false }
-      });
-      const text = String(pickText(r) || '').trim();
-      if (text) return reply({ ok: true, answer: text });
-    } catch (_) {}
+  // 上下文过长可能超出模型输入上限：先试完整上下文，失败再降级到更短上下文。
+  for (const limit of [2600, 1200]) {
+    const c = ctx.slice(0, limit);
+    const user = '【网站资料与圣经经文】\n' + (c || '（无相关资料）') + '\n【访客问题】\n' + q;
+    for (const model of CHAT_MODELS) {
+      try {
+        const params = {
+          messages: [
+            { role: 'system', content: SYSTEM },
+            { role: 'user', content: user }
+          ],
+          max_tokens: 500,
+          temperature: 0.3
+        };
+        if (model.includes('qwen')) params.chat_template_kwargs = { enable_thinking: false };
+        const r = await env.AI.run(model, params);
+        const text = String(pickText(r) || '').trim();
+        if (text) return reply({ ok: true, answer: text });
+      } catch (_) {}
+    }
   }
   return reply({ ok: false, error: 'ai-failed', answer: '抱歉，暂时无法回答，请稍后再试。' }, 502);
 }

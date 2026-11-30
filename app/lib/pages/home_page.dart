@@ -5,6 +5,7 @@ import '../data/app_data.dart';
 import '../widgets/shared.dart';
 import 'about_page.dart';
 import 'testify_page.dart';
+import 'chat_page.dart';
 
 class HomePage extends StatelessWidget {
   final AppData data;
@@ -46,6 +47,47 @@ class HomePage extends StatelessWidget {
                 ],
               );
             },
+          ),
+        ),
+        const SizedBox(height: 12),
+        Material(
+          color: AppColors.bgCard,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ChatPage())),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.line)),
+              child: Row(
+                children: [
+                  const Icon(Icons.forum_outlined,
+                      size: 22, color: AppColors.mustard),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('网站问答',
+                            style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.cream)),
+                        const SizedBox(height: 3),
+                        Text('关于教会、讲道、见证、聚会与圣经，问我',
+                            style: TextStyle(
+                                fontSize: 12.5, color: AppColors.creamDim)),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.arrow_forward_rounded,
+                      size: 18, color: AppColors.creamFaint),
+                ],
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 20),
