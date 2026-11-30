@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Noto+Sans:wght@300;400;500&amp;family=Noto+Serif:wght@400;600;700&amp;family=Noto+Sans+JP:wght@300;400;500;700&amp;family=Noto+Sans+KR:wght@300;400;500;700&amp;display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="src/site.css?v=20261130a">
-<!-- 网站问答样式在 src/site.css（首页内嵌问答框用；ai.html 已是独立单页） -->
+<!-- 问答入口见上方 07 卡片，具体页面为 ai.html（独立单页，自带样式） -->
 
   <link rel="canonical" href="https://www.zhuzhouchurch.com/index.html">
   <link rel="alternate" hreflang="zh-CN" href="https://www.zhuzhouchurch.com/index.html">
@@ -166,32 +166,23 @@
       </span>
     </a>
 
+    <!-- ===== 07 智能体 · 芥末 ===== -->
+    <a class="nav-card" href="ai.html">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V12"/><path d="M12 13c-1-4-3.4-6-7-6.5.2 4 2.6 6.5 7 6.5z"/><path d="M12 15c1-3 3-4.6 6-5 .1 3.4-2 5.4-6 5z"/></svg>
+      </span>
+      <span class="nav-main">
+        <span class="nav-no">07</span>
+        <span class="nav-title">智能体 · 芥末</span>
+        <span class="nav-summary">芥菜种教会的智能体：教会简介、信仰告白、讲道、见证、聚会时间与圣经经文，只依据本网站内容回答。记录只留在你的手机里。</span>
+      </span>
+      <span class="nav-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+    </a>
+
   </main>
 
-  <!-- ===== 网站问答（中文，仅基于本网站内容） ===== -->
-  <section class="ms-chat" id="msChat" aria-label="网站问答">
-    <div class="ms-chat-head">
-      <span class="ms-chat-title">网站问答</span>
-      <span class="ms-chat-sub">只回答本网站里的内容</span>
-    </div>
-    <div class="ms-chat-log" id="msChatLog" role="log" aria-live="polite">
-      <div class="ms-chat-msg bot">您好，我是本站问答助手。可以问我教会简介、信仰告白、讲道、见证、聚会时间，或圣经经文（中文英王钦定本）。我只根据本网站内容回答。</div>
-    </div>
-    <div class="ms-chat-chips" id="msChatChips">
-      <button type="button" class="ms-chat-chip">聚会时间是什么时候？</button>
-      <button type="button" class="ms-chat-chip">我们信什么？</button>
-      <button type="button" class="ms-chat-chip">约翰福音3:16 说什么？</button>
-      <button type="button" class="ms-chat-chip">有哪些讲道题目？</button>
-    </div>
-    <form class="ms-chat-form" id="msChatForm">
-      <input class="ms-chat-input" id="msChatInput" type="text" maxlength="300" placeholder="输入关于本网站的问题…" autocomplete="off" aria-label="输入问题">
-      <button class="ms-chat-send" id="msChatSend" type="submit" aria-label="发送">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
-      </button>
-    </form>
-    <p class="ms-chat-note">回答仅基于本网站内容；网站没有的信息会如实告知，不会编造。</p>
-    <p class="ms-chat-note"><a href="jiemo.html" style="color:#E0AE33;border-bottom:1px solid rgba(224,174,51,.45);padding-bottom:1px">芥末 App：把同一个问答装进手机，记录只留在本机 →</a></p>
-  </section>
 
     <footer>
     <nav id="siteNavFoot" class="foot-nav"></nav>mustard<span class="seed">·</span>seed — <span data-i18n="footer.tag">让每个分享都像种子，落进土壤</span> <a class="foot-privacy" href="privacy.html" data-i18n="footer.privacy">隐私政策 <a class="foot-app" href="download.html" data-i18n="footer.app">App 下载</a></footer>
@@ -203,6 +194,5 @@
 <script>/* ===== 语言字典（仅 zh-CN；简体中文为根目录） ===== */window.I18N = {"zh-CN": {"title": "主页 · mustardseed", "hero.title": "主页", "hero.sub": "欢迎来到 mustardseed", "card1.summary": "教会简介与信仰告白：2020年7月筹建、9月正式开始聚会的独立跨宗派基督教会；异象、使命、策略、核心价值，以及十二项信仰告白。", "card2.summary": "2008至2022年的医治见证时间轴：八个时期、数十个得医治的见证，从头痛、白内障到癌症得医治，看见神大能的运行。", "card3.summary": "二十八篇讲道文字稿合集：《话语中的力量》、《神透过异梦、异象和人说话》、《向下扎根、向上结果》、《要成为传福音的教会》、《效法耶稣那样活着》、《圣灵带下智慧和能力》、《芥菜种要聆听神的声音》、《得着脚掌所踏之地》、《成为新造的人》、《凡事兴盛》、《基督耶稣的福音》、《信福音、靠圣灵入门》、《五饼二鱼和传福音》、《学习顺服》、《相信加上专注于神的话语》、《我们需要神的医治》、《如何跟上帝祷告才能得到回应？》、《逆水行舟、还是顺水行舟？》、《救主耶稣也是主、更是君王！》、《建造信心的话语》、《拜偶像和家族性咒诅》、《天堂和地狱和“我”有什么关系吗？》、《信耶稣意味着什么》、《耶稣两次教导彼得捕鱼》、《神听我们的呼求》、《饶恕人就得自由释放》、《医治和释放》、《透过医治看见神对复兴的心意》——经文、摘要与完整讲道文字稿。", "card4.summary": "二十个交流讨论题目：内心争战、饶恕、医治、管教、AI、门徒与传福音，附破冰提示。", "card5.summary": "写下神在你生命中的作为，与弟兄姐妹分享你的见证。", "card6.title": "今日灵修", "card6.summary": "《活泼的生命》每日灵修：今天的主题与经文范围，用两枚贴纸呈现、各自标注日期；只摘录这两行，全文请看原页。"}};</script>
 <script src="src/i18n.js"></script>
 <script src="src/shared.js?v=20261130a"></script>
-<script src="src/site-chat.js?v=20261130a"></script>
 </body>
 </html>
