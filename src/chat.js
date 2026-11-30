@@ -34,16 +34,13 @@ async function loadKB(env) {
   return kbCache;
 }
 
-// 圣经：读 index + 各书卷文件，展平成节列表，供引用解析与关键词检索。
+// 圣经：读单个合并文件 flat.json（避免逐书卷 fetch 触发 Worker 子请求上限）。
 async function loadBible(env) {
   if (bibleCache) return bibleCache;
-  const idx = await loadJson(env, 'bible/ckjv/index.json');
-  const books = (idx && idx.books) || {};
-  const files = [...new Set(Object.values(books).map((b) => b.file).filter(Boolean))];
-  const byFile = {};
-  await Promise.all(files.map(async (f) => {
-    byFile[f] = (await loadJson(env, 'bible/ckjv/' + f)) || {};
-  }));
+  const flat = await loadJson(env, 'bible/ckjv/flat.json');
+  const books = (flat && flat.books) || {};
+  const byFile = (flat && flat.data) || {};
+  const files = Object.keys(byFile);
   const verses = [];
   const bookNames = Object.keys(books).sort((a, b) => b.length - a.length);
   const fileToName = {};
@@ -202,6 +199,7 @@ export async function handleChat(request, env) {
   const { site, verses } = retrieve(q, kb, bible);
   const ctx = buildContext(site, verses);
   // 上下文过长可能超出模型输入上限：先试完整上下文，失败再降级到更短上下文。
+  let lastErr = '';
   for (const limit of [2600, 1200]) {
     const c = ctx.slice(0, limit);
     const user = '【网站资料与圣经经文】\n' + (c || '（无相关资料）') + '\n【访客问题】\n' + q;
@@ -219,9 +217,11 @@ export async function handleChat(request, env) {
         const r = await env.AI.run(model, params);
         const text = String(pickText(r) || '').trim();
         if (text) return reply({ ok: true, answer: text });
-      } catch (_) {}
+        lastErr = model + ':empty:' + JSON.stringify(r).slice(0, 200);
+      } catch (e) { lastErr = model + ':' + String(e && e.message || e); }
     }
   }
+  if (lastErr) console.error('chat-ai-error', lastErr);
   return reply({ ok: false, error: 'ai-failed', answer: '抱歉，暂时无法回答，请稍后再试。' }, 502);
 }
 
