@@ -4,7 +4,7 @@
 SERMONS = [
     {
         "id": "24",
-        "no": 17,
+        "no": 18,
         "slug": "基督耶稣的福音.html",
         "title": {"zh": "基督耶稣的福音", "en": "The Gospel of Jesus Christ"},
         "verseRef": "马太福音 4:17",
@@ -51,7 +51,7 @@ SERMONS = [
     },
     {
         "id": "25",
-        "no": 18,
+        "no": 17,
         "slug": "信福音、靠圣灵入门.html",
         "title": {"zh": "信福音、靠圣灵入门", "en": "Believe the Gospel, Begin by the Spirit"},
         "verseRef": "使徒行传 16:31",
