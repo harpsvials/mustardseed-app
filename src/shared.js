@@ -168,7 +168,7 @@
   var curPath = decodeURIComponent((location.pathname || '/').split('#')[0]).replace(/\/+$/, '') || '/';
   var curFile = curPath.split('/').pop() || '';
   var basePath = decodeURIComponent(new URL(base + lang + '/', location.href).pathname).replace(/\/+$/, '') || '/';
-  var MAIN = { 'index.html':0, 'sermons.html':1, 'qt.html':2, 'discussion.html':3, 'testimonies.html':4, 'guestbook.html':5, 'prayer.html':6, 'about.html':7 };
+  var MAIN = { 'index.html':0, 'sermons.html':1, 'qt.html':2, 'discussion.html':3, 'testimonies.html':4, 'guestbook.html':5, 'prayer.html':6, 'about.html':7, 'ai.html':-1 };
   var activeIdx = -1;
   /* 优先按导航 href 匹配当前路径（兼容：根路径、子目录部署、无 .html 的 clean URL） */
   for(var i=0;i<NAV.length;i++){

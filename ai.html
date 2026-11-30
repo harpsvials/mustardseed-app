@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16281C">
+<title>网站问答 · mustardseed</title>
+<meta name="description" content="mustardseed 网站问答：只依据本站内容回答，可问教会简介、信仰告白、讲道文字稿、见证、聚会时间与圣经经文。">
+<meta name="keywords" content="株洲教会,株洲家庭教会,株洲家教会,株洲家庭小组教会,株洲基督教,mustardseed,讲道,见证">
+<meta property="og:title" content="网站问答 · mustardseed">
+<meta property="og:description" content="只依据本站内容回答：教会、讲道、见证、圣经经文。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mustardseed">
+<meta property="og:locale" content="zh_CN">
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Noto+Sans:wght@300;400;500&amp;family=Noto+Serif:wght@400;600;700&amp;family=Noto+Sans+JP:wght@300;400;500;700&amp;family=Noto+Sans+KR:wght@300;400;500;700&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="src/site.css?v=20261130a">
+  <link rel="canonical" href="https://www.zhuzhouchurch.com/ai.html">
+</head>
+<body class="page-ai no-chap">
+<div class="page">
+
+  <!-- ===== 顶部：文字 logo + 语言切换 ===== -->
+  <header class="site-header">
+    <span class="logo" id="siteLogo"></span>
+    <div class="lang-bar" id="langBar" role="group" data-i18n-aria="lang.label" aria-label="语言">
+      </div>
+  </header>
+
+  <!-- ===== Hero ===== -->
+  <section class="hero">
+    <div class="sprout" aria-hidden="true"></div>
+    <h1>网站问答</h1>
+    <p class="hero-verse">只依据本网站里的内容回答</p>
+    <div class="hero-rule"></div>
+  </section>
+
+  <!-- ===== 支持与合作 ===== -->
+  <div class="contact-row">
+    <a class="contact-link" href="mailto:xiaodongdaniel@icloud.com" data-i18n-aria="contact.label" aria-label="支持与合作">
+      <span class="contact-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span>
+      <span data-i18n="contact.label">支持与合作</span>
+    </a>
+  <div class="ms-player" id="msPlayer">
+    <div class="ms-chip">
+      <span class="ms-name">Alleluia</span>
+      <span class="ms-time" id="msTime">0:00</span>
+    </div>
+    <button class="ms-btn" id="msPlay" data-i18n-aria="ms.play" aria-label="播放背景音乐">
+            <span class="ms-btn-inner">
+        <svg class="ms-ic-play" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor"/></svg>
+        <svg class="ms-ic-pause" viewBox="0 0 24 24" style="display:none"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>
+      </span>
+    </button>
+  </div>
+  </div>
+
+  <!-- ===== 站点主导航（本页不单独占导航位） ===== -->
+  <nav class="site-nav" data-i18n-aria="nav.aria" aria-label="站点导航" id="siteNav"></nav>
+
+  <main>
+
+    <!-- ===== 问答主体：与首页首页问答同一组件、同一接口、同一知识库 ===== -->
+    <section class="ms-chat is-page" id="msChat" data-restore aria-label="网站问答">
+      <div class="ms-chat-head">
+        <span class="ms-chat-title">网站问答</span>
+        <span class="ms-chat-sub">只回答本网站里的内容</span>
+      </div>
+      <div class="ms-chat-log" id="msChatLog" role="log" aria-live="polite">
+        <div class="ms-chat-msg bot">您好，我是本站问答助手。可以问我教会简介、信仰告白、讲道、见证、聚会时间，或圣经经文（中文英王钦定本）。我只根据本网站内容回答。</div>
+      </div>
+      <div class="ms-chat-chips" id="msChatChips">
+        <button type="button" class="ms-chat-chip">聚会时间是什么时候？</button>
+        <button type="button" class="ms-chat-chip">我们信什么？</button>
+        <button type="button" class="ms-chat-chip">约翰福音3:16 说什么？</button>
+        <button type="button" class="ms-chat-chip">有哪些讲道题目？</button>
+      </div>
+      <form class="ms-chat-form" id="msChatForm">
+        <input class="ms-chat-input" id="msChatInput" type="text" maxlength="300" placeholder="输入关于本网站的问题…" autocomplete="off" aria-label="输入问题">
+        <button class="ms-chat-send" id="msChatSend" type="submit" aria-label="发送">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
+        </button>
+      </form>
+      <p class="ms-chat-note">回答仅基于本网站内容；网站没有的信息会如实告知，不会编造。这一页和首页的问答共用同一个知识库，回答与首页一致。</p>
+    </section>
+
+    <!-- ===== 可以这样问：点一下直接提问 ===== -->
+    <div class="ask-grid">
+      <button type="button" class="ask-card" data-ask="教会是什么时候开始聚会的？">
+        <span class="ask-k">教会</span>
+        <span class="ask-t">教会与聚会</span>
+        <span class="ask-q">什么时候开始聚会、在哪里聚会？</span>
+      </button>
+      <button type="button" class="ask-card" data-ask="网站上有哪些讲道题目？">
+        <span class="ask-k">讲道</span>
+        <span class="ask-t">讲道文字稿</span>
+        <span class="ask-q">一共多少篇、都讲些什么？</span>
+      </button>
+      <button type="button" class="ask-card" data-ask="网站上有哪些医治的见证？">
+        <span class="ask-k">见证</span>
+        <span class="ask-t">医治与见证</span>
+        <span class="ask-q">有哪些人得医治的记载？</span>
+      </button>
+      <button type="button" class="ask-card" data-ask="罗马书8:5-7 说什么？">
+        <span class="ask-k">经文</span>
+        <span class="ask-t">圣经经文</span>
+        <span class="ask-q">查一节经文怎么说的。</span>
+      </button>
+    </div>
+
+  </main>
+
+    <footer>
+    <nav id="siteNavFoot" class="foot-nav"></nav>mustard<span class="seed">·</span>seed — <span data-i18n="footer.tag">让每个分享都像种子，落进土壤</span> <a class="foot-privacy" href="privacy.html" data-i18n="footer.privacy">隐私政策 <a class="foot-app" href="download.html" data-i18n="footer.app">App 下载</a></footer>
+
+</div>
+
+  <audio id="msAudio" src="mp3/Alleluia.mp3" preload="metadata" loop></audio>
+
+<script>/* ===== 语言字典（仅 zh-CN）：本页沿用语种跳转，不做翻译 ===== */window.I18N = {"zh-CN": {"title": "网站问答 · mustardseed"}};</script>
+<script src="src/i18n.js"></script>
+<script src="src/shared.js?v=20261130a"></script>
+<script>
+/* 本页目前只有简体版本：其余语言入口改跳该语言主页，避免 404 */
+(function(){
+  var bar = document.getElementById('langBar');
+  if(!bar) return;
+  var other = bar.querySelectorAll('.lang-btn[data-lang]');
+  for(var i=0;i<other.length;i++){
+    var lang = other[i].getAttribute('data-lang');
+    if(lang === 'zh-CN') continue;
+    other[i].setAttribute('href', lang + '/index.html');
+    other[i].setAttribute('title', '该语言暂无本页，前往' + other[i].textContent);
+  }
+})();
+</script>
+<script src="src/site-chat.js?v=20261130a"></script>
+</body>
+</html>
