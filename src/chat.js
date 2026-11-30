@@ -120,6 +120,7 @@ function retrieve(q, kb, bible) {
   const refs = parseRefs(q, bible);
   if (refs.length) {
     for (const r of refs) verses = verses.concat(refVerses(bible, r, 30));
+    return { site: [], verses: verses.slice(0, 12) };
   }
   if (verses.length < 6 && qg.size) {
     const scored = bible.verses
@@ -137,8 +138,9 @@ function retrieve(q, kb, bible) {
 
 function buildContext(site, verses) {
   let ctx = '';
-  for (const c of site) ctx += '【网站·' + c.title + '】\n' + c.text + '\n\n';
+  // 经文优先：引用类问题的答案在经文里，避免被网站块挤掉截断。
   for (const v of verses) ctx += '【圣经·' + v.book + ' ' + v.ch + ':' + v.v + '】' + v.text + '\n';
+  for (const c of site) ctx += '【网站·' + c.title + '】\n' + c.text + '\n\n';
   return ctx.slice(0, 2600);
 }
 
