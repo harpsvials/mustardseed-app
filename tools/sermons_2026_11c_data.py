@@ -4,7 +4,7 @@
 SERMONS = [
     {
         "id": "29",
-        "no": 22,
+        "no": 23,
         "slug": "圣灵带下智慧和能力.html",
         "title": {"zh": "圣灵带下智慧和能力", "en": "The Spirit Brings Wisdom and Power"},
         "verseRef": "出埃及记 31:3",
@@ -115,7 +115,7 @@ SERMONS = [
     },
     {
         "id": "28",
-        "no": 21,
+        "no": 27,
         "slug": "神透过异梦、异象和人说话.html",
         "title": {"zh": "神透过异梦、异象和人说话", "en": "God Speaks Through Dreams, Visions, and People"},
         "verseRef": "使徒行传 2:17",

@@ -4,7 +4,7 @@
 SERMONS = [
     {
         "id": "27",
-        "no": 20,
+        "no": 28,
         "slug": "话语中的力量.html",
         "title": {"zh": "话语中的力量", "en": "The Power of Words"},
         "verseRef": "创世记 35:18",

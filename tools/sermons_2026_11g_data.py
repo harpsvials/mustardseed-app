@@ -4,7 +4,7 @@
 SERMONS = [
     {
         "id": "33",
-        "no": 26,
+        "no": 22,
         "slug": "芥菜种要聆听神的声音.html",
         "title": {"zh": "芥菜种要聆听神的声音", "en": "Listening for the Voice of God"},
         "verseRef": "约翰福音 10:27",

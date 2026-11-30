@@ -4,7 +4,7 @@
 SERMONS = [
     {
         "id": "32",
-        "no": 25,
+        "no": 21,
         "slug": "得着脚掌所踏之地.html",
         "title": {"zh": "得着脚掌所踏之地", "en": "Every Place Your Foot Treads"},
         "verseRef": "约书亚记 1:3",

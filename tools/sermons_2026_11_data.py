@@ -4,7 +4,7 @@
 SERMONS = [
     {
         "id": "26",
-        "no": 19,
+        "no": 26,
         "slug": "向下扎根、向上结果.html",
         "title": {"zh": "向下扎根、向上结果", "en": "Root Downward, Bear Fruit Upward"},
         "verseRef": "耶利米书 17:7-8",

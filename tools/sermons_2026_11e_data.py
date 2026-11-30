@@ -4,7 +4,7 @@
 SERMONS = [
     {
         "id": "31",
-        "no": 24,
+        "no": 25,
         "slug": "要成为传福音的教会.html",
         "title": {"zh": "要成为传福音的教会", "en": "Becoming a Church That Evangelizes"},
         "verseRef": "使徒行传 1:8",

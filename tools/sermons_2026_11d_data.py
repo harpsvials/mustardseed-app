@@ -4,7 +4,7 @@
 SERMONS = [
     {
         "id": "30",
-        "no": 23,
+        "no": 24,
         "slug": "效法耶稣那样活着.html",
         "title": {"zh": "效法耶稣那样活着", "en": "Living the Way Jesus Lived"},
         "verseRef": "约翰福音 15:5",
