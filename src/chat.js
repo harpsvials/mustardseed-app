@@ -178,6 +178,82 @@ async function retrieveBg(q, env) {
   return out;
 }
 
+// ===== 丁道尔圣经注释（KV ty:index + ty:<file>，按书卷定位后卷内检索）=====
+let tyIdxCache = null;
+const tyBookCache = new Map();
+
+async function loadTyIndex(env) {
+  if (tyIdxCache) return tyIdxCache;
+  tyIdxCache = await kvJson(env, 'ty:index');
+  return tyIdxCache;
+}
+
+async function loadTyBook(env, file) {
+  if (tyBookCache.has(file)) return tyBookCache.get(file);
+  const d = await kvJson(env, 'ty:' + file);
+  const chunks = (d && Array.isArray(d.chunks)) ? d.chunks : null;
+  if (chunks) tyBookCache.set(file, chunks);
+  return chunks;
+}
+
+// 按书卷名/别名找注释卷（取最长匹配，避免「约翰福音」被「约翰一书」截走）
+function tyMatchBooks(q, idx) {
+  const hits = [];
+  for (const b of idx.books) {
+    const names = [b.name].concat(b.aliases || []);
+    for (const n of names) {
+      if (n && q.includes(n)) hits.push({ b, len: n.length, alias: n !== b.name });
+    }
+  }
+  hits.sort((a, b) => b.len - a.len);
+  const out = [];
+  const seen = new Set();
+  for (const h of hits) {
+    if (seen.has(h.b.file)) continue;
+    seen.add(h.b.file);
+    out.push(h.b);
+    if (out.length >= 2) break;
+  }
+  return out;
+}
+
+async function retrieveTy(q, env) {
+  const idx = await loadTyIndex(env);
+  if (!idx || !Array.isArray(idx.books)) return [];
+  const books = tyMatchBooks(q, idx);
+  if (!books.length) return [];
+  const [ch, vs] = bgParseRef(q);
+  const terms = [];
+  for (const g of grams(q)) terms.push(g);
+  const scored = [];
+  for (const b of books) {
+    const chunks = await loadTyBook(env, b.file);
+    if (!chunks) continue;
+    chunks.forEach((c) => {
+      const t = c.text || '';
+      const sec = c.section || '';
+      let s = 0;
+      for (const g of terms) {
+        if (sec.includes(g)) s += 3;
+        if (t.includes(g)) s += 1;
+      }
+      if (ch && c.ch === ch) s += 6;
+      if (s > 0) scored.push({ s, book: b.name, part: b.part, c });
+    });
+  }
+  scored.sort((a, b) => b.s - a.s);
+  const out = [];
+  const seen = new Set();
+  for (const x of scored) {
+    const key = x.c.text.slice(0, 40);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ book: x.book, part: x.part, ref: x.c.ch ? String(x.c.ch) : '', section: x.c.section || '', text: x.c.text || '' });
+    if (out.length >= 2) break;
+  }
+  return out;
+}
+
 function grams(s) {
   const t = String(s).replace(/[\s　]/g, '').replace(/[，。、；：？！“”‘’（）《》,.:;?!()"'\-—~·]/g, '');
   const out = new Set();
@@ -255,14 +331,18 @@ function retrieve(q, kb, bible) {
 
 const BG_SRC = { OT: '旧约圣经背景注释', NT: '新约圣经背景注释' };
 
-function buildContext(site, verses, bg) {
+function buildContext(site, verses, bg, ty) {
   let ctx = '';
   // 经文优先：引用类问题的答案在经文里，避免被网站块挤掉截断。
   for (const v of verses) ctx += '【圣经·' + v.book + ' ' + v.ch + ':' + v.v + '】' + v.text + '\n';
+  // 丁道尔注释：解经要点（每块截断，优先给一块）
+  for (const t of (ty || []).slice(0, 1)) {
+    ctx += '【丁道尔注释·' + (t.book || '') + (t.ref ? ' 第' + t.ref + '章' : '') + (t.section ? ' · ' + t.section : '') + '】\n' + String(t.text || '').slice(0, 430) + '\n\n';
+  }
   // 背景注释：历史、地理、风俗、宗教习俗、考古
   for (const b of (bg || [])) {
     const src = BG_SRC[b.part] || '圣经背景注释';
-    ctx += '【背景注释·《' + src + '》' + (b.book || '') + (b.ref ? ' ' + b.ref : '') + (b.section ? ' · ' + b.section : '') + '】\n' + String(b.text || '').slice(0, 430) + '\n\n';
+    ctx += '【背景注释·《' + src + '》' + (b.book || '') + (b.ref ? ' ' + b.ref : '') + (b.section ? ' · ' + b.section : '') + '】\n' + String(b.text || '').slice(0, 380) + '\n\n';
   }
   for (const c of site) ctx += '【网站·' + c.title + '】\n' + c.text + '\n\n';
   return ctx.slice(0, 2600);
@@ -272,6 +352,8 @@ const SYSTEM = [
   '你是 mustardseed 教会网站（zhuzhouchurch.com）的中文问答助手。',
   '你只能依据下面提供的【网站资料】、【圣经经文（中文英王钦定本）】与【背景注释】回答，不得使用资料之外的知识，不得编造。',
   '【背景注释】出自《旧约圣经背景注释》《新约圣经背景注释》，用来说明古代历史、地理、风俗、节期、宗教习俗、社会制度与考古发现，可作为理解经文的参考。',
+  '【丁道尔注释】出自《丁道尔圣经注释》，是逐卷解经书，用来说明经文的含义、结构、神学要点与难解之处，可作为解释经文的参考。',
+  '回答经文含义、段落结构、难解经文的问题时优先用丁道尔注释；回答历史、地理、风俗类问题时优先用背景注释。引用时注明出处，如“据《丁道尔圣经注释·罗马书》”“据《新约圣经背景注释》马太福音 3:13”。',
   '回答背景类问题时，优先用背景注释说明当时的处境与习俗，并注明出处，例如“据《新约圣经背景注释》马太福音 3:13”。',
   '只回答与本站、教会、信仰、圣经相关的问题。',
   '若资料中没有与问题相关的信息，必须诚实回答：“这个网站没有相关的信息。”不要猜测或编造。',
@@ -323,9 +405,9 @@ export async function handleChat(request, env) {
     return reply({ ok: false, error: 'rate-limited', answer: '提问太频繁了，请稍后再试。' }, 429);
   }
   if (!env.AI || typeof env.AI.run !== 'function') return reply({ ok: false, error: 'no-ai' }, 503);
-  const [kb, bible, bg] = await Promise.all([loadKB(env), loadBible(env), retrieveBg(q, env)]);
+  const [kb, bible, bg, ty] = await Promise.all([loadKB(env), loadBible(env), retrieveBg(q, env), retrieveTy(q, env)]);
   const { site, verses } = retrieve(q, kb, bible);
-  const ctx = buildContext(site, verses, bg);
+  const ctx = buildContext(site, verses, bg, ty);
   // 上下文过长可能超出模型输入上限：先试完整上下文，失败再降级到更短上下文。
   let lastErr = '';
   for (const limit of [2600, 1200]) {

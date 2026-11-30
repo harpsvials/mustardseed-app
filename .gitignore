@@ -14,3 +14,7 @@ assets/logo_darkbg_backup.png
 
 # wrangler 本地缓存（含账号信息，绝不入库）
 .wrangler/
+
+# 丁道尔注释构建目录（原始文本与分片，不进仓库）
+bible-ty/_raw/
+bible-ty/dist-ty/
