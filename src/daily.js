@@ -335,13 +335,16 @@ function parseRPGPost(url, html) {
     .map((x) => decodeEntities(x[0]))
     .filter((u, i, arr) => arr.indexOf(u) === i);
 
-  const verseRe = new RegExp(`${mmdd}-1(?:-[^/]*)?\\.jpg$`);
-  const prayerRe = new RegExp(`${mmdd}-2(?:-[^/]*)?\\.jpg$`);
+  // 2026-12 起源站改用 daily-1201-01.jpg / daily-1201-02.jpg（两位序号），
+  // 旧版是 daily_1130-1.jpg（一位序号）；两种都要认，并允许 -e<时间戳> 后缀。
+  const verseRe = new RegExp(`${mmdd}[-_]0?1(?:-e\\d+)?\\.jpg$`);
+  const prayerRe = new RegExp(`${mmdd}[-_]0?2(?:-e\\d+)?\\.jpg$`);
   const isResized = (u) => /-\d+x\d+\.jpg$/.test(u);
-  const rank = (u) => (isResized(u) ? 1 : 0) + (u.includes(`daily_${mmdd}-`) ? 0 : 2);
+  const rank = (u) => (isResized(u) ? 1 : 0) + (u.includes(mmdd) ? 0 : 2);
 
   const standardVerse = `${RPG_UPLOAD}daily_${mmdd}-1.jpg`;
-  const verseCands = [standardVerse, ...uploads.filter((u) => verseRe.test(u))]
+  const altVerse = `${RPG_UPLOAD}daily-${mmdd}-01.jpg`;
+  const verseCands = [standardVerse, altVerse, ...uploads.filter((u) => verseRe.test(u))]
     .filter((u, i, arr) => arr.indexOf(u) === i)
     .sort((a, b) => rank(a) - rank(b));
 

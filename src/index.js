@@ -507,6 +507,38 @@ async function proxyAsset(request, env, url) {
     return null;
   };
 
+  // 每日经文：KV 由 Worker Cron 写、GitHub 由 Actions 写，任一边都可能滞后，
+  // 直接比 updated 时间戳取较新的一份，避免页面被旧副本钉住。
+  if (path === 'rpg-data.json') {
+    let kvText = null;
+    let rawText = null;
+    try {
+      if (env.MUSTARDSEED_DATA && typeof env.MUSTARDSEED_DATA.get === 'function') {
+        kvText = await env.MUSTARDSEED_DATA.get(path, 'text');
+      }
+    } catch (_) {}
+    try {
+      const r = await fetch(GITHUB_RAW_BASE + path + '?cb=' + Date.now(), {
+        headers: { 'User-Agent': 'mustardseed-app-worker' }
+      });
+      if (r.ok) rawText = await r.text();
+    } catch (_) {}
+    const stamp = (t) => {
+      try { return String(JSON.parse(t).updated || ''); } catch (_) { return ''; }
+    };
+    const best = (kvText && (!rawText || stamp(kvText) >= stamp(rawText))) ? kvText : rawText;
+    if (best) {
+      return new Response(best, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'public, max-age=60'
+        }
+      });
+    }
+  }
+
   if (!preferRaw) {
     const kvRes = await readKv();
     if (kvRes) return kvRes;

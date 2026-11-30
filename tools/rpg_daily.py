@@ -96,17 +96,21 @@ def parse_post(url, html):
         return bool(re.search(r'-\d+x\d+\.jpg$', u))
 
     def rank(u):
-        return (1 if is_resized(u) else 0) + (0 if ('daily_%s-' % mmdd) in u else 2)
+        return (1 if is_resized(u) else 0) + (0 if mmdd in u else 2)
 
-    verse = [up + 'daily_%s-1.jpg' % mmdd]
+    # 2026-12 起源站改为 daily-1201-01.jpg / daily-1201-02.jpg（两位序号），
+    # 旧版是 daily_1130-1.jpg（一位序号），两种都要认。
+    def is_index(u, idx):
+        return re.search(r'%s[-_]0?%d(?:-e\d+)?\.jpg$' % (mmdd, idx), u) is not None
+
+    verse = [up + 'daily_%s-1.jpg' % mmdd, up + 'daily-%s-01.jpg' % mmdd]
     for u in urls:
-        if re.search(r'%s-1(?:-[^/]*)?\.jpg$' % mmdd, u) and u not in verse:
+        if is_index(u, 1) and u not in verse:
             verse.append(u)
     verse.sort(key=rank)
 
-    # 祷告卡：正文那张 -2，排除 -768x521 之类缩放版
-    prayers = [u for u in urls
-               if re.search(r'%s-2(?:-[^/]*)?\.jpg$' % mmdd, u) and not is_resized(u)]
+    # 祷告卡：正文那张 -2/02，排除 -768x521 之类缩放版
+    prayers = [u for u in urls if is_index(u, 2) and not is_resized(u)]
     prayers.sort(key=rank)
     prayer = prayers[0] if prayers else None
     if not prayer:
