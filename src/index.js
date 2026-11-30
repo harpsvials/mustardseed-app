@@ -483,13 +483,13 @@ async function proxyAsset(request, env, url) {
 
   const isAsset = path.startsWith('images/') || path.startsWith('mp3/');
   const ttl = isAsset ? 86400 : 60;
+  // appdata 由仓库提交驱动更新：优先穿透回源 main，避免 KV 边缘副本滞后钉住旧内容；KV 仅作兜底。
+  const preferRaw = path === 'appdata/appdata.json';
 
-  // 优先读 KV：这里放的是 Worker 每日抓取/核对过的当天数据，比仓库快照更及时。
-  // KV 里没有（例如还没到第一次抓取）才回源 GitHub，保证接口不会因此变空。
-  const kv = env.MUSTARDSEED_DATA;
-  if (kv && typeof kv.get === 'function') {
-    try {
-      if (!isAsset) {
+  const readKv = async () => {
+    const kv = env.MUSTARDSEED_DATA;
+    if (kv && typeof kv.get === 'function' && !isAsset) {
+      try {
         const text = await kv.get(path, 'text');
         if (text) {
           return new Response(text, {
@@ -501,7 +501,19 @@ async function proxyAsset(request, env, url) {
             }
           });
         }
-      } else if (path.startsWith('images/')) {
+      } catch (_) {}
+    }
+    return null;
+  };
+
+  if (!preferRaw) {
+    const kvRes = await readKv();
+    if (kvRes) return kvRes;
+  }
+  if (isAsset && path.startsWith('images/')) {
+    const kv = env.MUSTARDSEED_DATA;
+    if (kv && typeof kv.getWithMetadata === 'function') {
+      try {
         const obj = await kv.getWithMetadata(path, 'arrayBuffer');
         if (obj && obj.value) {
           const headers = new Headers();
@@ -510,15 +522,15 @@ async function proxyAsset(request, env, url) {
           headers.set('Cache-Control', 'public, max-age=86400');
           return new Response(obj.value, { status: 200, headers });
         }
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
   }
 
   let res = null;
   try {
-    res = await fetch(GITHUB_RAW_BASE + path, {
-      headers: { 'User-Agent': 'mustardseed-app-worker' },
-      cf: { cacheEverything: true, cacheTtl: ttl }
+    // 加时间戳穿透边缘/源站缓存，保证 KV 缺失时也能立刻读到 main 最新内容
+    res = await fetch(GITHUB_RAW_BASE + path + '?cb=' + Date.now(), {
+      headers: { 'User-Agent': 'mustardseed-app-worker' }
     });
   } catch (_) {}
 
@@ -529,6 +541,10 @@ async function proxyAsset(request, env, url) {
         res = await env.ASSETS.fetch(new URL('/' + path, url.origin));
       } catch (_) {}
     }
+  }
+  if (!res || !res.ok) {
+    const kvRes = await readKv();
+    if (kvRes) return kvRes;
   }
   if (!res || !res.ok) {
     return json({ ok: false, error: 'not-found' }, 404);

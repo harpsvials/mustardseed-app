@@ -13,6 +13,11 @@ let kbCache = null;
 let bibleCache = null;
 
 async function loadJson(env, path) {
+  // 优先穿透回源 main（KV 边缘副本可能滞后钉住旧内容），KV 仅作兜底。
+  try {
+    const r = await fetch(RAW_BASE + path + '?cb=' + Date.now(), { headers: { 'User-Agent': 'mustardseed-chat' } });
+    if (r.ok) return await r.json();
+  } catch (_) {}
   const kv = env.MUSTARDSEED_DATA;
   if (kv && typeof kv.get === 'function') {
     try {
@@ -20,10 +25,6 @@ async function loadJson(env, path) {
       if (t) return JSON.parse(t);
     } catch (_) {}
   }
-  try {
-    const r = await fetch(RAW_BASE + path, { headers: { 'User-Agent': 'mustardseed-chat' }, cf: { cacheEverything: true, cacheTtl: 300 } });
-    if (r.ok) return await r.json();
-  } catch (_) {}
   return null;
 }
 
