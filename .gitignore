@@ -18,3 +18,5 @@ assets/logo_darkbg_backup.png
 # 丁道尔注释构建目录（原始文本与分片，不进仓库）
 bible-ty/_raw/
 bible-ty/dist-ty/
+bible-ty/_raw2/
+bible-ty/dist-ty2/

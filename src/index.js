@@ -228,6 +228,7 @@ export default {
     if (url.pathname === '/api/chat') {
       return handleChat(request, env);
     }
+    // —— 注释数据导入（一次性，数据入库后删除） ——
     // —— App 取数/取图接口 ——
     // 背景：站点绑自定义域名后，静态文件会命中 Cloudflare 托管验证（challenge），
     // 浏览器能过、App（Dart http）拿不到；而走 Worker 路由的 /api/* 不受验证影响。

@@ -184,14 +184,15 @@ const tyBookCache = new Map();
 
 async function loadTyIndex(env) {
   if (tyIdxCache) return tyIdxCache;
-  tyIdxCache = await kvJson(env, 'ty:index');
+  tyIdxCache = await kvJson(env, 'ty2:index');
   return tyIdxCache;
 }
 
 async function loadTyBook(env, file) {
   if (tyBookCache.has(file)) return tyBookCache.get(file);
-  const d = await kvJson(env, 'ty:' + file);
-  const chunks = (d && Array.isArray(d.chunks)) ? d.chunks : null;
+  const d = await kvJson(env, 'ty2:' + file);
+  // 兼容两种落盘格式：纯数组 / {chunks:[...]}
+  const chunks = Array.isArray(d) ? d : ((d && Array.isArray(d.chunks)) ? d.chunks : null);
   if (chunks) tyBookCache.set(file, chunks);
   return chunks;
 }
@@ -222,35 +223,63 @@ async function retrieveTy(q, env) {
   if (!idx || !Array.isArray(idx.books)) return [];
   const books = tyMatchBooks(q, idx);
   if (!books.length) return [];
-  const [ch, vs] = bgParseRef(q);
+  const [ch] = bgParseRef(q);
   const terms = [];
   for (const g of grams(q)) terms.push(g);
+  const score = (c) => {
+    const t = c.text || '';
+    const sec = c.section || '';
+    let s = 0;
+    for (const g of terms) {
+      if (sec.includes(g)) s += 3;
+      if (t.includes(g)) s += 1;
+    }
+    return s;
+  };
+  const out = [];
+  const seen = new Set();
+  const push = (x) => {
+    if (out.length >= 2) return;
+    const key = (x.c.text || '').slice(0, 40);
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({
+      book: x.book, part: x.part,
+      ref: x.c.ch ? String(x.c.ch) : '',
+      section: x.c.section || '',
+      text: x.c.text || ''
+    });
+  };
+  // 一、章级：该卷确有这一章时，只取这一章的块
+  if (ch) {
+    const inCh = [];
+    for (const b of books) {
+      if (!(b.chs || []).includes(ch)) continue;
+      const chunks = await loadTyBook(env, b.file);
+      if (!chunks) continue;
+      for (const c of chunks) {
+        if (c.ch !== ch) continue;
+        inCh.push({ s: score(c), book: b.name, part: b.part, c });
+      }
+    }
+    if (inCh.length) {
+      inCh.sort((a, b) => b.s - a.s);
+      inCh.forEach(push);
+      if (out.length) return out;
+    }
+  }
+  // 二、卷级回退：该卷未定位到该章时不冒充章级
   const scored = [];
   for (const b of books) {
     const chunks = await loadTyBook(env, b.file);
     if (!chunks) continue;
-    chunks.forEach((c) => {
-      const t = c.text || '';
-      const sec = c.section || '';
-      let s = 0;
-      for (const g of terms) {
-        if (sec.includes(g)) s += 3;
-        if (t.includes(g)) s += 1;
-      }
-      if (ch && c.ch === ch) s += 6;
+    for (const c of chunks) {
+      const s = score(c);
       if (s > 0) scored.push({ s, book: b.name, part: b.part, c });
-    });
+    }
   }
   scored.sort((a, b) => b.s - a.s);
-  const out = [];
-  const seen = new Set();
-  for (const x of scored) {
-    const key = x.c.text.slice(0, 40);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push({ book: x.book, part: x.part, ref: x.c.ch ? String(x.c.ch) : '', section: x.c.section || '', text: x.c.text || '' });
-    if (out.length >= 2) break;
-  }
+  scored.forEach(push);
   return out;
 }
 
@@ -336,9 +365,10 @@ function buildContext(site, verses, bg, ty) {
   // 经文优先：引用类问题的答案在经文里，避免被网站块挤掉截断。
   for (const v of verses) ctx += '【圣经·' + v.book + ' ' + v.ch + ':' + v.v + '】' + v.text + '\n';
   // 丁道尔注释：解经要点（每块截断，优先给一块）
-  for (const t of (ty || []).slice(0, 1)) {
-    ctx += '【丁道尔注释·' + (t.book || '') + (t.ref ? ' 第' + t.ref + '章' : '') + (t.section ? ' · ' + t.section : '') + '】\n' + String(t.text || '').slice(0, 430) + '\n\n';
-  }
+  (ty || []).slice(0, 2).forEach((t, i) => {
+    const cap = i === 0 ? 430 : 300;
+    ctx += '【丁道尔注释·' + (t.book || '') + (t.ref ? ' 第' + t.ref + '章' : '') + (t.section ? ' · ' + t.section : '') + '】\n' + String(t.text || '').slice(0, cap) + '\n\n';
+  });
   // 背景注释：历史、地理、风俗、宗教习俗、考古
   for (const b of (bg || [])) {
     const src = BG_SRC[b.part] || '圣经背景注释';
