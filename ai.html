@@ -4,137 +4,808 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16281C">
-<title>网站问答 · mustardseed</title>
-<meta name="description" content="mustardseed 网站问答：只依据本站内容回答，可问教会简介、信仰告白、讲道文字稿、见证、聚会时间与圣经经文。">
-<meta name="keywords" content="株洲教会,株洲家庭教会,株洲家教会,株洲家庭小组教会,株洲基督教,mustardseed,讲道,见证">
-<meta property="og:title" content="网站问答 · mustardseed">
-<meta property="og:description" content="只依据本站内容回答：教会、讲道、见证、圣经经文。">
+<title>芥末 · 芥菜种教会的智能体</title>
+<meta name="description" content="芥末是芥菜种教会的智能体：可问教会简介、十二项信仰告白、讲道文字稿、见证、聚会时间与圣经经文，只依据网站内容回答。问答记录只保存在本机，按日期归档，可随时删除。">
+<meta name="keywords" content="芥末,芥菜种教会,教会智能体,网站问答,株洲教会,讲道,信仰告白">
+<meta property="og:title" content="芥末 · 芥菜种教会的智能体">
+<meta property="og:description" content="问她教会的事，她只依据芥菜种网站的内容回答。记录只留在你手上。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="mustardseed">
 <meta property="og:locale" content="zh_CN">
-<link rel="icon" href="favicon.ico">
+<meta property="og:image" content="https://www.zhuzhouchurch.com/assets/jiamo/jiamo-avatar.png">
+<link rel="canonical" href="https://www.zhuzhouchurch.com/ai.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316281C'/%3E%3Cpath d='M32 50V32' stroke='%238FBF5F' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M32 33c-1-8-6-12-14-13 0 8 5 13 14 13z' fill='%238FBF5F'/%3E%3Cpath d='M32 36c1-6 5-10 12-11 0 7-4 11-12 11z' fill='%23C9DC8E'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Noto+Sans:wght@300;400;500&amp;family=Noto+Serif:wght@400;600;700&amp;family=Noto+Sans+JP:wght@300;400;500;700&amp;family=Noto+Sans+KR:wght@300;400;500;700&amp;display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="src/site.css?v=20261130a">
-  <link rel="canonical" href="https://www.zhuzhouchurch.com/ai.html">
-</head>
-<body class="page-ai no-chap">
-<div class="page">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Noto+Sans+SC:wght@300;400;500&amp;display=swap" media="print" onload="this.media='all'">
+<style>
+/* ===== 变量（与 App 主题同一套色板） ===== */
+:root{
+  --bg:#16281C; --bgRaised:#1D3526; --bgCard:#1A3122;
+  --cream:#F3EBD8; --dim:#C3CFBE; --faint:#9DAE97;
+  --mustard:#E0AE33; --sprout:#8FBF5F; --ink:#14261B;
+  --line:rgba(224,174,51,.16); --line-strong:rgba(224,174,51,.34);
+  --serif:'Noto Serif SC','Songti SC',serif;
+  --sans:'Noto Sans SC','PingFang SC','Hiragino Sans GB',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:#0E1D14;color:var(--cream);
+  font-family:var(--sans);font-weight:300;font-size:15px;line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+  display:flex;align-items:center;justify-content:center;
+}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font-family:inherit}
 
-  <!-- ===== 顶部：文字 logo + 语言切换 ===== -->
-  <header class="site-header">
-    <span class="logo" id="siteLogo"></span>
-    <div class="lang-bar" id="langBar" role="group" data-i18n-aria="lang.label" aria-label="语言">
+/* ===== 应用外壳 ===== */
+.app{
+  position:relative;width:100%;max-width:520px;height:100vh;height:100dvh;
+  background:var(--bg);display:flex;flex-direction:column;overflow:hidden;
+}
+@media (min-width:560px){
+  body{padding:22px;background:radial-gradient(130% 85% at 50% -10%,#20402B 0%,#12211A 46%,#0A140F 100%)}
+  .app{
+    height:min(920px,calc(100dvh - 44px));max-width:460px;
+    border-radius:26px;border:1px solid rgba(224,174,51,.18);
+    box-shadow:0 40px 90px -40px #000,0 0 0 1px rgba(0,0,0,.2);
+  }
+}
+
+/* ===== 顶栏 ===== */
+.top{
+  flex:none;display:flex;align-items:center;gap:11px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  border-bottom:1px solid rgba(224,174,51,.10);
+  background:linear-gradient(180deg,rgba(26,49,34,.7),rgba(22,40,28,.9));
+}
+.avatar{
+  width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;
+  border:1px solid var(--line-strong);
+  box-shadow:0 0 0 3px rgba(224,174,51,.06);
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.who{min-width:0;flex:1}
+.who-line{display:flex;align-items:center;gap:7px}
+.who-name{font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.06em;line-height:1.3}
+.tag{
+  font-size:9.5px;letter-spacing:.1em;color:var(--mustard);
+  border:1px solid var(--line-strong);border-radius:99px;padding:1px 7px;
+  line-height:1.6;white-space:nowrap;
+}
+.who-sub{font-size:11px;color:var(--faint);letter-spacing:.02em;margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-acts{display:flex;align-items:center;gap:2px;flex:none}
+.icon-btn{
+  position:relative;width:38px;height:38px;border-radius:50%;
+  display:grid;place-items:center;color:var(--cream);transition:background .18s;
+}
+.icon-btn:hover{background:rgba(224,174,51,.09)}
+.icon-btn svg{width:20px;height:20px}
+.badge{
+  position:absolute;top:1px;right:0;min-width:16px;height:16px;padding:0 4px;
+  background:var(--mustard);color:#1B2A16;border-radius:99px;
+  font-size:9.5px;font-weight:500;line-height:16px;text-align:center;
+}
+
+/* ===== 主体滚动区 ===== */
+.body{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position:relative}
+.body::-webkit-scrollbar{width:0}
+.view{display:none;padding:0 16px}
+.view.on{display:block}
+.view-chat{padding-bottom:14px}
+
+/* 空状态 */
+.hello{padding:clamp(34px,13vh,140px) 8px 8px;text-align:center}
+.hello-art{position:relative;width:150px;height:150px;margin:0 auto 18px}
+.hello-art::before{
+  content:"";position:absolute;inset:-26px;border-radius:50%;
+  background:radial-gradient(circle,rgba(224,174,51,.26),rgba(224,174,51,.05) 58%,transparent 72%);
+  filter:blur(4px);
+}
+.hello-art img{
+  position:relative;width:100%;height:100%;border-radius:50%;object-fit:cover;
+  border:1px solid var(--line-strong);
+}
+.hello h1{
+  font-family:var(--serif);font-size:26px;font-weight:700;letter-spacing:.06em;
+  margin:0 0 10px;line-height:1.4;
+}
+.hello p{font-size:13.5px;color:var(--dim);line-height:1.95;margin:0 auto;max-width:34em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 0}
+.chip{
+  font-size:12.5px;color:var(--cream);background:rgba(224,174,51,.07);
+  border:1px solid var(--line-strong);border-radius:99px;padding:8px 14px;
+  transition:.18s;white-space:nowrap;
+}
+.chip:hover{background:rgba(224,174,51,.16);border-color:var(--mustard)}
+.privacy-card{
+  margin:26px 0 6px;display:flex;gap:10px;align-items:flex-start;
+  text-align:left;padding:14px 15px;border-radius:14px;
+  background:rgba(26,49,34,.75);border:1px solid rgba(224,174,51,.12);
+}
+.privacy-card svg{width:16px;height:16px;flex:none;color:var(--sprout);margin-top:3px}
+.privacy-card p{font-size:11.5px;color:var(--faint);line-height:1.8;margin:0}
+
+/* 消息 */
+.msgs{padding:18px 0 6px;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:9px;align-items:flex-start;animation:rise .26s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg .avatar{width:30px;height:30px;margin-top:2px}
+.bubble{
+  max-width:82%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.8;
+  word-break:break-word;white-space:pre-wrap;cursor:pointer;
+}
+.msg.bot .bubble{
+  background:var(--bgCard);border:1px solid var(--line);
+  border-top-left-radius:5px;color:var(--cream);
+}
+.msg.user{justify-content:flex-end}
+.msg.user .bubble{
+  background:var(--mustard);color:#22300F;border-top-right-radius:5px;
+  font-weight:400;
+}
+.bubble.typing{display:flex;gap:4px;align-items:center;padding:14px 16px}
+.bubble.typing i{width:5px;height:5px;border-radius:50%;background:var(--sprout);opacity:.55;animation:blink 1.2s infinite}
+.bubble.typing i:nth-child(2){animation-delay:.18s}
+.bubble.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.28;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+
+/* ===== 输入条 ===== */
+.composer{
+  flex:none;display:flex;gap:9px;align-items:center;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  border-top:1px solid rgba(224,174,51,.10);background:var(--bg);
+}
+.composer input{
+  flex:1;height:46px;border-radius:99px;border:1px solid rgba(224,174,51,.22);
+  background:rgba(26,49,34,.9);color:var(--cream);padding:0 18px;font-size:14px;
+  outline:none;transition:border-color .2s;
+}
+.composer input::placeholder{color:#7E9179}
+.composer input:focus{border-color:rgba(224,174,51,.5)}
+.send{
+  width:46px;height:46px;border-radius:50%;flex:none;background:var(--mustard);
+  display:grid;place-items:center;color:#22300F;transition:.18s;
+}
+.send:hover{background:#EDBE4C}
+.send:disabled{opacity:.45;cursor:default}
+.send svg{width:20px;height:20px}
+
+/* ===== 记录页 ===== */
+.sub-top{
+  display:flex;align-items:center;gap:10px;padding:12px 2px 10px;
+  border-bottom:1px solid var(--line);margin-bottom:14px;
+}
+.sub-top .icon-btn{width:34px;height:34px;margin-left:-6px}
+.sub-top h2{font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:.06em;margin:0}
+.sub-top .count{font-size:11px;color:var(--faint);margin-top:1px}
+.sub-top .sp{flex:1}
+.link-btn{font-size:12.5px;color:#E0A085;padding:6px 4px}
+.link-btn:hover{text-decoration:underline}
+.empty{padding:70px 20px;text-align:center;color:var(--faint)}
+.empty svg{width:44px;height:44px;opacity:.5;margin:0 auto 14px}
+.empty b{display:block;font-size:14px;color:var(--dim);font-weight:400;margin-bottom:4px}
+.empty span{font-size:12px}
+
+.day-head{display:flex;align-items:center;gap:8px;margin:18px 2px 9px}
+.day-dot{width:6px;height:6px;border-radius:50%;background:var(--mustard);flex:none}
+.day-name{font-size:12.5px;font-weight:500;color:var(--mustard);letter-spacing:.04em}
+.day-n{font-size:11px;color:var(--faint)}
+.day-rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+
+.rec{
+  position:relative;display:flex;gap:8px;align-items:flex-start;
+  background:var(--bgCard);border:1px solid var(--line);border-radius:14px;
+  padding:12px 8px 12px 14px;margin-bottom:8px;transition:.18s;
+}
+.rec:hover{border-color:rgba(224,174,51,.32)}
+.rec-main{flex:1;min-width:0;text-align:left;cursor:pointer}
+.rec-q{font-size:14px;font-weight:500;line-height:1.55;color:var(--cream);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rec-a{font-size:12.5px;line-height:1.7;color:var(--faint);margin-top:5px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rec-time{font-size:10.5px;color:#7E9179;flex:none;padding-top:2px}
+.rec-del{
+  width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;
+  color:#A9B7A3;transition:.18s;
+}
+.rec-del:hover{background:rgba(224,138,106,.14);color:#E0A085}
+.rec-del svg{width:16px;height:16px}
+
+/* ===== 关于页 ===== */
+.about{padding:6px 2px 40px;text-align:center}
+.about-avatar{width:112px;height:112px;margin:14px auto 16px;border-radius:50%;
+  overflow:hidden;border:1px solid var(--line-strong);box-shadow:0 0 0 5px rgba(224,174,51,.05)}
+.about-avatar img{width:100%;height:100%;object-fit:cover}
+.about h2{font-family:var(--serif);font-size:26px;font-weight:700;margin:0;letter-spacing:.08em}
+.about .role{font-size:12.5px;color:var(--mustard);letter-spacing:.1em;margin-top:6px}
+.about .intro{text-align:left;margin-top:22px}
+.about p{font-size:13.5px;line-height:2;color:var(--dim);margin:0}
+.sec-title{
+  display:flex;align-items:center;gap:8px;margin:22px 0 10px;
+  font-size:14px;font-weight:500;color:var(--cream);text-align:left;
+}
+.sec-title::before{content:"";width:3px;height:14px;background:var(--mustard);border-radius:2px}
+.bullet{display:flex;gap:8px;text-align:left;font-size:13px;color:var(--dim);line-height:1.9;margin-bottom:4px}
+.bullet::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--sprout);margin-top:9px;flex:none}
+.ver{font-size:11px;color:#7E9179;margin-top:26px}
+.web-link{
+  display:inline-flex;align-items:center;gap:6px;margin-top:6px;
+  font-size:13px;color:var(--mustard);border-bottom:1px solid rgba(224,174,51,.4);padding-bottom:1px;
+}
+
+/* ===== 弹层 ===== */
+.mask{
+  position:fixed;inset:0;background:rgba(6,14,10,.62);backdrop-filter:blur(2px);
+  display:none;align-items:flex-end;justify-content:center;z-index:50;
+}
+.mask.on{display:flex}
+.sheet{
+  width:100%;max-width:460px;background:var(--bgCard);color:var(--cream);
+  border-radius:22px 22px 0 0;border-top:1px solid var(--line-strong);
+  max-height:82vh;display:flex;flex-direction:column;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom));
+  animation:up .24s ease both;
+}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-grip{width:38px;height:4px;border-radius:4px;background:rgba(243,235,216,.3);margin:10px auto 4px}
+.sheet-head{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 18px}
+.sheet-head .when{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--faint);flex:1}
+.sheet-head svg{width:13px;height:13px}
+.sheet-body{overflow-y:auto;padding:2px 20px 10px}
+.sheet-q{font-family:var(--serif);font-size:19px;font-weight:700;line-height:1.6;margin:0 0 14px}
+.sheet-a{font-size:14px;line-height:1.9;color:var(--dim);white-space:pre-wrap}
+.sheet-hr{height:1px;background:var(--line);margin:14px 0}
+.dialog{
+  width:min(320px,86vw);background:var(--bgCard);border:1px solid var(--line);
+  border-radius:18px;padding:22px 22px 14px;color:var(--cream);
+  animation:up .2s ease both;
+}
+.dialog h3{font-size:16px;font-weight:500;margin:0 0 8px}
+.dialog p{font-size:13px;color:var(--dim);line-height:1.75;margin:0 0 14px}
+.dialog-acts{display:flex;justify-content:flex-end;gap:6px}
+.dialog-acts button{font-size:14px;padding:9px 14px;border-radius:10px}
+.dialog-acts .cancel{color:var(--dim)}
+.dialog-acts .danger{color:#E08A6A}
+.mask.center{align-items:center}
+.toast{
+  position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+  background:rgba(29,53,38,.96);border:1px solid var(--line-strong);color:var(--cream);
+  font-size:12.5px;padding:9px 16px;border-radius:99px;opacity:0;pointer-events:none;
+  transition:.24s;z-index:80;white-space:nowrap;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ===== 顶栏（聊天视图） ===== -->
+  <header class="top" id="chatTop">
+    <div class="avatar"><img src="assets/jiamo/jiamo-avatar.png" width="80" height="80" alt="芥末的头像"></div>
+    <div class="who">
+      <div class="who-line">
+        <span class="who-name">芥末</span>
+        <span class="tag">智能体</span>
       </div>
+      <div class="who-sub">芥菜种教会 · 只回答网站里的内容</div>
+    </div>
+    <div class="top-acts">
+      <button class="icon-btn" id="btnHistory" aria-label="问答记录">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.6V9h4.4"/><path d="M12 8v4.4l3 1.7"/></svg>
+        <span class="badge" id="badge" hidden>0</span>
+      </button>
+      <button class="icon-btn" id="btnAbout" aria-label="关于芥末">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+      </button>
+    </div>
   </header>
 
-  <!-- ===== Hero ===== -->
-  <section class="hero">
-    <div class="sprout" aria-hidden="true"></div>
-    <h1>网站问答</h1>
-    <p class="hero-verse">只依据本网站里的内容回答</p>
-    <div class="hero-rule"></div>
-  </section>
+  <div class="body" id="scroller">
 
-  <!-- ===== 支持与合作 ===== -->
-  <div class="contact-row">
-    <a class="contact-link" href="mailto:xiaodongdaniel@icloud.com" data-i18n-aria="contact.label" aria-label="支持与合作">
-      <span class="contact-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span>
-      <span data-i18n="contact.label">支持与合作</span>
-    </a>
-  <div class="ms-player" id="msPlayer">
-    <div class="ms-chip">
-      <span class="ms-name">Alleluia</span>
-      <span class="ms-time" id="msTime">0:00</span>
-    </div>
-    <button class="ms-btn" id="msPlay" data-i18n-aria="ms.play" aria-label="播放背景音乐">
-            <span class="ms-btn-inner">
-        <svg class="ms-ic-play" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor"/></svg>
-        <svg class="ms-ic-pause" viewBox="0 0 24 24" style="display:none"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>
-      </span>
-    </button>
-  </div>
-  </div>
-
-  <!-- ===== 站点主导航（本页不单独占导航位） ===== -->
-  <nav class="site-nav" data-i18n-aria="nav.aria" aria-label="站点导航" id="siteNav"></nav>
-
-  <main>
-
-    <!-- ===== 问答主体：与首页首页问答同一组件、同一接口、同一知识库 ===== -->
-    <section class="ms-chat is-page" id="msChat" data-restore aria-label="网站问答">
-      <div class="ms-chat-head">
-        <span class="ms-chat-title">网站问答</span>
-        <span class="ms-chat-sub">只回答本网站里的内容</span>
+    <!-- ===== 视图：聊天 ===== -->
+    <section class="view view-chat on" id="viewChat">
+      <div class="hello" id="hello">
+        <div class="hello-art"><img src="assets/jiamo/jiamo-avatar.png" width="300" height="300" alt="芥末：一个卡通小女孩，头顶长着一棵小树苗"></div>
+        <h1>我是芥末</h1>
+        <p>芥菜种教会的智能体。教会简介、信仰告白、讲道文字稿、见证、聚会时间，或者一节经文，都可以问我。我只依据网站里的内容回答。</p>
+        <div class="chips" id="chips">
+          <button type="button" class="chip" data-q="教会什么时候开始聚会的？">教会什么时候开始聚会的？</button>
+          <button type="button" class="chip" data-q="我们信什么？">我们信什么？</button>
+          <button type="button" class="chip" data-q="有哪些讲道文字稿？">有哪些讲道文字稿？</button>
+          <button type="button" class="chip" data-q="约翰福音 3:16 说什么？">约翰福音 3:16 说什么？</button>
+        </div>
+        <div class="privacy-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>
+          <p>你问过的每一句都只留在这台设备上，按日期归档，可以随时自己删掉。</p>
+        </div>
       </div>
-      <div class="ms-chat-log" id="msChatLog" role="log" aria-live="polite">
-        <div class="ms-chat-msg bot">您好，我是本站问答助手。可以问我教会简介、信仰告白、讲道、见证、聚会时间，或圣经经文（中文英王钦定本）。我只根据本网站内容回答。</div>
-      </div>
-      <div class="ms-chat-chips" id="msChatChips">
-        <button type="button" class="ms-chat-chip">聚会时间是什么时候？</button>
-        <button type="button" class="ms-chat-chip">我们信什么？</button>
-        <button type="button" class="ms-chat-chip">约翰福音3:16 说什么？</button>
-        <button type="button" class="ms-chat-chip">有哪些讲道题目？</button>
-      </div>
-      <form class="ms-chat-form" id="msChatForm">
-        <input class="ms-chat-input" id="msChatInput" type="text" maxlength="300" placeholder="输入关于本网站的问题…" autocomplete="off" aria-label="输入问题">
-        <button class="ms-chat-send" id="msChatSend" type="submit" aria-label="发送">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
-        </button>
-      </form>
-      <p class="ms-chat-note">回答仅基于本网站内容；网站没有的信息会如实告知，不会编造。这一页和首页的问答共用同一个知识库，回答与首页一致。</p>
+      <div class="msgs" id="msgs"></div>
     </section>
 
-    <!-- ===== 可以这样问：点一下直接提问 ===== -->
-    <div class="ask-grid">
-      <button type="button" class="ask-card" data-ask="教会是什么时候开始聚会的？">
-        <span class="ask-k">教会</span>
-        <span class="ask-t">教会与聚会</span>
-        <span class="ask-q">什么时候开始聚会、在哪里聚会？</span>
-      </button>
-      <button type="button" class="ask-card" data-ask="网站上有哪些讲道题目？">
-        <span class="ask-k">讲道</span>
-        <span class="ask-t">讲道文字稿</span>
-        <span class="ask-q">一共多少篇、都讲些什么？</span>
-      </button>
-      <button type="button" class="ask-card" data-ask="网站上有哪些医治的见证？">
-        <span class="ask-k">见证</span>
-        <span class="ask-t">医治与见证</span>
-        <span class="ask-q">有哪些人得医治的记载？</span>
-      </button>
-      <button type="button" class="ask-card" data-ask="罗马书8:5-7 说什么？">
-        <span class="ask-k">经文</span>
-        <span class="ask-t">圣经经文</span>
-        <span class="ask-q">查一节经文怎么说的。</span>
-      </button>
-    </div>
+    <!-- ===== 视图：记录 ===== -->
+    <section class="view" id="viewHistory">
+      <div class="sub-top">
+        <button class="icon-btn" data-go="chat" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <div>
+          <h2>问答记录</h2>
+          <div class="count" id="histCount">共 0 条 · 按日期归档 · 只在这台设备</div>
+        </div>
+        <span class="sp"></span>
+        <button class="link-btn" id="btnClear">清空</button>
+      </div>
+      <div id="histList"></div>
+    </section>
 
-  </main>
+    <!-- ===== 视图：关于 ===== -->
+    <section class="view" id="viewAbout">
+      <div class="sub-top">
+        <button class="icon-btn" data-go="chat" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <div><h2>关于芥末</h2></div>
+      </div>
+      <div class="about">
+        <div class="about-avatar"><img src="assets/jiamo/jiamo-avatar.png" width="224" height="224" alt="芥末"></div>
+        <h2>芥末</h2>
+        <div class="role">芥菜种教会的智能体</div>
+        <div class="intro">
+          <p>她是一个住在你手边的小助手。头顶长着一棵芥菜种的小树苗——那是耶稣说过的、长大能成为树的信心。你问教会的事，她照着教会已经写下来的内容回答你。</p>
 
-    <footer>
-    <nav id="siteNavFoot" class="foot-nav"></nav>mustard<span class="seed">·</span>seed — <span data-i18n="footer.tag">让每个分享都像种子，落进土壤</span> <a class="foot-privacy" href="privacy.html" data-i18n="footer.privacy">隐私政策 <a class="foot-app" href="download.html" data-i18n="footer.app">App 下载</a></footer>
+          <div class="sec-title">可以问她什么</div>
+          <div class="bullet">教会的来历、异象、核心价值与十二项信仰告白</div>
+          <div class="bullet">每一篇讲道文字稿：经文、摘要与全文</div>
+          <div class="bullet">医治见证、交流讨论题目、聚会与联系方式</div>
+          <div class="bullet">圣经经文（中文英王钦定本）</div>
 
+          <div class="sec-title">她怎么回答</div>
+          <p>芥末不凭自己的想象说话。她只在芥菜种网站的资料里找答案，找到多少说多少；网站里没有的，她会直接告诉你没有，不会编一个出来。</p>
+
+          <div class="sec-title">你问过的话，留在你手里</div>
+          <p>每一句问答都只保存在这台设备上，按日期归档，随时可以一条一条删掉，也可以一次清空。没有账号，记录不会上传、也不会同步到别的设备。只有你正在问的这一句，会发给教会的服务器去查答案，和网站上的问答一样。</p>
+
+          <div class="sec-title">内容来源</div>
+          <p>zhuzhouchurch.com —— 芥菜种教会的网站。讲道、见证与介绍都以那里为准。</p>
+          <a class="web-link" href="https://zhuzhouchurch.com" target="_blank" rel="noopener">访问芥菜种网站 ↗</a>
+
+          <div class="ver">版本 1.0.0 · 网页版</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 输入条 ===== -->
+  <form class="composer" id="composer" autocomplete="off">
+    <input id="input" type="text" maxlength="300" placeholder="问芥末一个问题…" aria-label="输入问题">
+    <button class="send" id="send" type="submit" aria-label="发送">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
+    </button>
+  </form>
 </div>
 
-  <audio id="msAudio" src="mp3/Alleluia.mp3" preload="metadata" loop></audio>
+<!-- ===== 记录详情 ===== -->
+<div class="mask" id="detailMask">
+  <div class="sheet">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <span class="when">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>
+        <span id="detailWhen"></span>
+      </span>
+      <button class="icon-btn" id="detailDel" aria-label="删除这条">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#E0A085" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14"/><path d="M9.5 7V5h5v2"/><path d="M7 7l1 12h8l1-12"/></svg>
+      </button>
+      <button class="icon-btn" id="detailClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="sheet-q" id="detailQ"></div>
+      <div class="sheet-hr"></div>
+      <div class="sheet-a" id="detailA"></div>
+    </div>
+  </div>
+</div>
 
-<script>/* ===== 语言字典（仅 zh-CN）：本页沿用语种跳转，不做翻译 ===== */window.I18N = {"zh-CN": {"title": "网站问答 · mustardseed"}};</script>
-<script src="src/i18n.js"></script>
-<script src="src/shared.js?v=20261130a"></script>
+<!-- ===== 确认框 ===== -->
+<div class="mask center" id="confirmMask">
+  <div class="dialog">
+    <h3 id="confirmTitle">删除这一条？</h3>
+    <p id="confirmText">只删这一条问答，其它记录不受影响。删除后不能恢复。</p>
+    <div class="dialog-acts">
+      <button class="cancel" id="confirmNo">取消</button>
+      <button class="danger" id="confirmYes">删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-/* 本页目前只有简体版本：其余语言入口改跳该语言主页，避免 404 */
 (function(){
-  var bar = document.getElementById('langBar');
-  if(!bar) return;
-  var other = bar.querySelectorAll('.lang-btn[data-lang]');
-  for(var i=0;i<other.length;i++){
-    var lang = other[i].getAttribute('data-lang');
-    if(lang === 'zh-CN') continue;
-    other[i].setAttribute('href', lang + '/index.html');
-    other[i].setAttribute('title', '该语言暂无本页，前往' + other[i].textContent);
+  'use strict';
+
+  /* ===== 常量与状态 ===== */
+  var KEY = 'jiemo.history.v1';
+  var MAX = 500;
+  var ENDPOINT = '/api/chat';
+
+  var store = [];
+  var view = 'chat';
+  var busy = false;
+  var pendingId = null;
+  var detailId = null;
+  var confirmCb = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var scroller = $('scroller');
+
+  /* ===== 本地存储 ===== */
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      store = Array.isArray(arr) ? arr.filter(function(r){
+        return r && typeof r.q === 'string' && typeof r.a === 'string' && typeof r.at === 'number';
+      }) : [];
+    }catch(e){ store = []; }
+    if(store.length > MAX) store = store.slice(0, MAX);
   }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){}
+  }
+
+  /* ===== 时间格式 ===== */
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function hhmm(ts){
+    var d = new Date(ts);
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function dayKey(ts){
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  }
+  function dayLabel(ts){
+    var d = new Date(ts);
+    var now = new Date();
+    var a = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var diff = Math.round((a - b) / 86400000);
+    if(diff === 0) return '今天';
+    if(diff === 1) return '昨天';
+    if(diff === 2) return '前天';
+    return (d.getMonth()+1) + '月' + d.getDate() + '日';
+  }
+  function fullWhen(ts){
+    var d = new Date(ts);
+    return dayLabel(ts) + ' ' + hhmm(ts);
+  }
+
+  /* ===== 提示 ===== */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 1600);
+  }
+
+  /* ===== 视图切换 ===== */
+  function go(v){
+    view = v;
+    ['Chat','History','About'].forEach(function(k){
+      $('view' + k).classList.toggle('on', k.toLowerCase() === v);
+    });
+    $('chatTop').style.display = (v === 'chat') ? 'flex' : 'none';
+    $('composer').style.display = (v === 'chat') ? 'flex' : 'none';
+    if(v === 'history') renderHistory();
+    scroller.scrollTop = 0;
+    if(location.hash !== '#/' + v) history.replaceState(null, '', '#/' + v);
+  }
+
+  /* ===== 气泡 ===== */
+  function botBubble(){
+    var wrap = document.createElement('div');
+    wrap.className = 'msg bot';
+    var av = document.createElement('div');
+    av.className = 'avatar';
+    av.innerHTML = '<img src="assets/jiamo/jiamo-avatar.png" width="60" height="60" alt="">';
+    var b = document.createElement('div');
+    b.className = 'bubble';
+    wrap.appendChild(av); wrap.appendChild(b);
+    return {wrap: wrap, bubble: b};
+  }
+
+  function pushUser(text){
+    var wrap = document.createElement('div');
+    wrap.className = 'msg user';
+    var b = document.createElement('div');
+    b.className = 'bubble';
+    b.textContent = text;
+    wrap.appendChild(b);
+    $('msgs').appendChild(wrap);
+  }
+
+  function pushBot(text){
+    var m = botBubble();
+    m.bubble.textContent = text;
+    m.bubble.addEventListener('click', function(){
+      copy(text);
+    });
+    $('msgs').appendChild(m.wrap);
+    return m;
+  }
+
+  function pushTyping(){
+    var m = botBubble();
+    m.bubble.classList.add('typing');
+    m.bubble.innerHTML = '<i></i><i></i><i></i>';
+    $('msgs').appendChild(m.wrap);
+    return m;
+  }
+
+  function scrollBottom(smooth){
+    requestAnimationFrame(function(){
+      scroller.scrollTo({top: scroller.scrollHeight, behavior: smooth ? 'smooth' : 'auto'});
+    });
+  }
+
+  function copy(text){
+    if(!text) return;
+    var done = function(){ toast('已复制这句话'); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+    }else{
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ toast('复制失败，请长按选择'); }
+    document.body.removeChild(ta);
+  }
+
+  /* ===== 提问 ===== */
+  var ERRORS = {
+    'message-required': '先写一句想问的话，我再去找答案。',
+    'rate-limited': '问得有点快了，歇一会儿再问我吧。',
+    'ai-failed': '我这边一时没答上来，稍后再试一次好吗？'
+  };
+
+  function ask(q){
+    q = (q || '').trim();
+    if(!q || busy) return;
+    busy = true;
+    $('send').disabled = true;
+    $('hello').style.display = 'none';
+
+    pushUser(q);
+    scrollBottom(true);
+    var typing = pushTyping();
+    scrollBottom(true);
+
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 60000);
+
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: q}),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(res){
+      return res.json().catch(function(){ return {ok:false, error:'ai-failed'}; });
+    }).then(function(data){
+      clearTimeout(timer);
+      typing.wrap.remove();
+      var answer = '';
+      if(data && data.ok && data.answer){
+        answer = String(data.answer);
+      }else{
+        answer = ERRORS[(data && data.error) || 'ai-failed'] || ERRORS['ai-failed'];
+      }
+      pushBot(answer);
+      scrollBottom(true);
+      if(data && data.ok && data.answer){
+        store.unshift({id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), q: q, a: answer, at: Date.now()});
+        if(store.length > MAX) store.length = MAX;
+        save(); paintBadge();
+      }
+    }).catch(function(){
+      clearTimeout(timer);
+      typing.wrap.remove();
+      var msg = '网络好像不太稳定，请稍后再试。';
+      if(ctrl && ctrl.signal.aborted) msg = '等太久了，这次没等到答案，再问一次试试。';
+      pushBot(msg);
+      scrollBottom(true);
+    }).then(function(){
+      busy = false;
+      $('send').disabled = false;
+    });
+  }
+
+  /* ===== 角标 ===== */
+  function paintBadge(){
+    var el = $('badge');
+    if(store.length > 0){
+      el.hidden = false;
+      el.textContent = store.length > 99 ? '99+' : String(store.length);
+    }else{
+      el.hidden = true;
+    }
+  }
+
+  /* ===== 记录列表 ===== */
+  function renderHistory(){
+    var list = $('histList');
+    $('histCount').textContent = '共 ' + store.length + ' 条 · 按日期归档 · 只在这台设备';
+    $('btnClear').style.display = store.length ? 'inline-block' : 'none';
+    list.innerHTML = '';
+
+    if(!store.length){
+      list.innerHTML = '<div class="empty">'
+        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5h15v11h-9l-4 3.5v-3.5h-2z"/></svg>'
+        + '<b>还没有记录</b><span>回去问芥末一句，记录就会出现在这里。</span></div>';
+      return;
+    }
+
+    var groups = [], map = {};
+    store.forEach(function(r){
+      var k = dayKey(r.at);
+      if(!map[k]){ map[k] = {at: r.at, items: []}; groups.push(map[k]); }
+      map[k].items.push(r);
+    });
+
+    groups.forEach(function(g){
+      var head = document.createElement('div');
+      head.className = 'day-head';
+      head.innerHTML = '<span class="day-dot"></span><span class="day-name"></span>'
+        + '<span class="day-n"></span><span class="day-rule"></span>';
+      head.querySelector('.day-name').textContent = dayLabel(g.at);
+      head.querySelector('.day-n').textContent = g.items.length + ' 条';
+      list.appendChild(head);
+
+      g.items.forEach(function(r){
+        var row = document.createElement('div');
+        row.className = 'rec';
+        var main = document.createElement('button');
+        main.type = 'button';
+        main.className = 'rec-main';
+        main.innerHTML = '<div class="rec-q"></div><div class="rec-a"></div>';
+        main.querySelector('.rec-q').textContent = r.q;
+        main.querySelector('.rec-a').textContent = String(r.a).replace(/\n/g, ' ');
+        main.addEventListener('click', function(){ openDetail(r); });
+
+        var time = document.createElement('span');
+        time.className = 'rec-time';
+        time.textContent = hhmm(r.at);
+
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'rec-del';
+        del.setAttribute('aria-label', '删除这条');
+        del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14"/><path d="M9.5 7V5h5v2"/><path d="M7 7l1 12h8l1-12"/></svg>';
+        del.addEventListener('click', function(e){
+          e.stopPropagation();
+          askConfirm('删除这一条？', '只删这一条问答，其它记录不受影响。删除后不能恢复。', function(){
+            removeOne(r.id || r.at, r.at);
+          });
+        });
+
+        row.appendChild(main);
+        row.appendChild(time);
+        row.appendChild(del);
+        list.appendChild(row);
+      });
+    });
+  }
+
+  function removeOne(id, at){
+    var i = -1;
+    for(var k = 0; k < store.length; k++){
+      if((store[k].id && store[k].id === id) || store[k].at === at){ i = k; break; }
+    }
+    if(i >= 0) store.splice(i, 1);
+    save(); paintBadge(); renderHistory(); toast('已删除');
+  }
+
+  /* ===== 详情 ===== */
+  function openDetail(r){
+    detailId = r.at;
+    $('detailWhen').textContent = fullWhen(r.at);
+    $('detailQ').textContent = r.q;
+    $('detailA').textContent = r.a;
+    $('detailMask').classList.add('on');
+  }
+  function closeDetail(){ $('detailMask').classList.remove('on'); detailId = null; }
+
+  $('detailClose').addEventListener('click', closeDetail);
+  $('detailMask').addEventListener('click', function(e){
+    if(e.target === this) closeDetail();
+  });
+  $('detailDel').addEventListener('click', function(){
+    var at = detailId;
+    if(at == null) return;
+    askConfirm('删除这一条？', '只删这一条问答，其它记录不受影响。删除后不能恢复。', function(){
+      closeDetail();
+      removeOne(null, at);
+    });
+  });
+
+  /* ===== 确认框 ===== */
+  function askConfirm(title, text, onYes){
+    $('confirmTitle').textContent = title;
+    $('confirmText').textContent = text;
+    confirmCb = onYes;
+    $('confirmMask').classList.add('on');
+  }
+  $('confirmNo').addEventListener('click', function(){
+    $('confirmMask').classList.remove('on'); confirmCb = null;
+  });
+  $('confirmYes').addEventListener('click', function(){
+    $('confirmMask').classList.remove('on');
+    var cb = confirmCb; confirmCb = null;
+    if(cb) cb();
+  });
+  $('confirmMask').addEventListener('click', function(e){
+    if(e.target === this){ this.classList.remove('on'); confirmCb = null; }
+  });
+
+  /* ===== 清空 ===== */
+  $('btnClear').addEventListener('click', function(){
+    if(!store.length) return;
+    askConfirm('清空全部记录？', '本机的 ' + store.length + ' 条问答会全部删除，删除后不能恢复。', function(){
+      store = []; save(); paintBadge(); renderHistory(); toast('记录已清空');
+    });
+  });
+
+  /* ===== 事件绑定 ===== */
+  $('chips').addEventListener('click', function(e){
+    var btn = e.target.closest('.chip');
+    if(btn) ask(btn.dataset.q);
+  });
+
+  $('composer').addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = $('input').value;
+    $('input').value = '';
+    ask(v);
+  });
+
+  $('btnHistory').addEventListener('click', function(){ go('history'); });
+  $('btnAbout').addEventListener('click', function(){ go('about'); });
+  document.querySelectorAll('[data-go]').forEach(function(b){
+    b.addEventListener('click', function(){ go(b.dataset.go); });
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      if($('confirmMask').classList.contains('on')){ $('confirmMask').classList.remove('on'); confirmCb = null; }
+      else if($('detailMask').classList.contains('on')) closeDetail();
+      else if(view !== 'chat') go('chat');
+    }
+  });
+
+  window.addEventListener('hashchange', function(){
+    var h = (location.hash || '').replace('#/', '');
+    if(h === 'history' || h === 'about') go(h);
+    else if(h === 'chat') go('chat');
+  });
+
+  /* ===== 启动 ===== */
+  load(); paintBadge();
+  var start = (location.hash || '').replace('#/', '');
+  if(start === 'history' || start === 'about') go(start); else go('chat');
 })();
 </script>
-<script src="src/site-chat.js?v=20261130a"></script>
 </body>
 </html>

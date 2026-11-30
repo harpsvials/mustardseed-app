@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16281C">
+<title>芥末 · 芥菜种教会的智能体</title>
+<meta name="description" content="芥末是芥菜种教会的智能体，住在你手机里的小助手：问她教会的信仰告白、讲道要点、见证、聚会时间与圣经经文，她只依据网站内容回答。问答记录只保存在本机，按日期归档，可随时删除。">
+<meta name="keywords" content="芥末,芥菜种教会,教会智能体,株洲教会,讲道,信仰告白,圣经经文">
+<meta property="og:title" content="芥末 · 芥菜种教会的智能体">
+<meta property="og:description" content="问她教会的事，她只依据芥菜种网站的内容回答。记录只存在你手机上。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mustardseed">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://www.zhuzhouchurch.com/assets/jiamo/jiamo-avatar.png">
+<link rel="canonical" href="https://www.zhuzhouchurch.com/jiemo.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316281C'/%3E%3Cpath d='M32 50V32' stroke='%238FBF5F' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M32 33c-1-8-6-12-14-13 0 8 5 13 14 13z' fill='%238FBF5F'/%3E%3Cpath d='M32 36c1-6 5-10 12-11 0 7-4 11-12 11z' fill='%23C9DC8E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&amp;family=Noto+Sans+SC:wght@300;400;500&amp;display=swap" media="print" onload="this.media='all'">
+<style>
+/* ===== 基础 ===== */
+:root{
+  --bg:#16281C; --bg2:#1A3122; --bg3:#1D3526;
+  --cream:#F3EBD8; --dim:#C6D2C1; --faint:#A3B49D;
+  --mustard:#E0AE33; --mustard-dark:#C4941F; --sprout:#8FBF5F;
+  --line:rgba(224,174,51,.16); --line-strong:rgba(224,174,51,.34);
+  --serif:'Noto Serif SC','Songti SC',serif;
+  --sans:'Noto Sans SC','PingFang SC','Hiragino Sans GB',system-ui,sans-serif;
+  --max:1080px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--cream);
+  font-family:var(--sans);font-weight:300;line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block;height:auto}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0;letter-spacing:.02em}
+p{margin:0}
+.eyebrow{
+  font-size:11.5px;letter-spacing:.22em;color:var(--mustard);
+  text-transform:uppercase;font-weight:500;
+}
+
+/* ===== 顶栏 ===== */
+.top{
+  position:sticky;top:0;z-index:30;
+  background:rgba(22,40,28,.88);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(224,174,51,.12);
+}
+.top-in{
+  max-width:var(--max);margin:0 auto;padding:13px 24px;
+  display:flex;align-items:center;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-mark{
+  width:28px;height:28px;border-radius:9px;flex:none;
+  background:radial-gradient(circle at 50% 30%,#3c6a41,#1d3b26 70%);
+  display:grid;place-items:center;border:1px solid rgba(143,191,95,.35);
+}
+.brand-mark svg{width:16px;height:16px}
+.brand-name{font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.08em;white-space:nowrap}
+.brand-sub{font-size:11.5px;color:var(--faint);letter-spacing:.06em;white-space:nowrap}
+.top-sp{flex:1}
+.top-link{
+  font-size:13px;color:var(--dim);padding:6px 2px;white-space:nowrap;
+  border-bottom:1px solid transparent;transition:.2s;
+}
+.top-link:hover{color:var(--cream);border-bottom-color:var(--line-strong)}
+.btn-sm{
+  font-size:13px;font-weight:500;color:#1B2A16;background:var(--mustard);
+  padding:8px 16px;border-radius:999px;white-space:nowrap;
+  transition:transform .18s ease,background .2s;
+}
+.btn-sm:hover{background:#EDBE4C;transform:translateY(-1px)}
+
+/* ===== Hero ===== */
+.hero{padding:64px 0 24px;position:relative;overflow:hidden}
+.hero::before{
+  content:"";position:absolute;right:-140px;top:-180px;width:640px;height:640px;
+  background:radial-gradient(circle,rgba(224,174,51,.13),rgba(224,174,51,0) 62%);
+  pointer-events:none;
+}
+.hero-in{display:grid;grid-template-columns:1.08fr .92fr;gap:48px;align-items:center;position:relative}
+.hero h1{
+  font-size:clamp(52px,7vw,78px);letter-spacing:.06em;margin:14px 0 6px;
+  line-height:1.1;
+}
+.hero-sub{
+  font-family:var(--serif);font-size:clamp(17px,2.2vw,20px);color:var(--mustard);
+  font-weight:600;letter-spacing:.06em;
+}
+.hero-lede{
+  margin-top:22px;max-width:34em;font-size:15.5px;color:var(--dim);line-height:2;
+}
+.hero-acts{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:30px}
+.btn-main{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--mustard);color:#1B2A16;font-weight:500;font-size:15px;
+  padding:14px 24px;border-radius:999px;
+  box-shadow:0 10px 26px -12px rgba(224,174,51,.75);
+  transition:transform .18s ease,background .2s;
+}
+.btn-main:hover{background:#EDBE4C;transform:translateY(-2px)}
+.btn-main svg{width:18px;height:18px;flex:none}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:14px;color:var(--cream);padding:12px 4px;
+  border-bottom:1px solid var(--line-strong);transition:.2s;
+}
+.btn-ghost:hover{border-bottom-color:var(--mustard);color:var(--mustard)}
+.hero-meta{margin-top:16px;font-size:12.5px;color:var(--faint);letter-spacing:.02em}
+
+.hero-art{position:relative;display:grid;place-items:center;min-height:340px}
+.halo{
+  position:absolute;width:min(100%,360px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(224,174,51,.30),rgba(224,174,51,.06) 55%,transparent 70%);
+  filter:blur(6px);
+}
+.portrait{
+  position:relative;width:min(100%,320px);aspect-ratio:1;border-radius:50%;
+  overflow:hidden;border:1px solid rgba(224,174,51,.28);
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.9),0 0 0 6px rgba(224,174,51,.05);
+}
+.portrait img{width:100%;height:100%;object-fit:cover}
+.float-seed{
+  position:absolute;width:7px;height:7px;border-radius:50%;
+  background:var(--sprout);opacity:.55;
+  animation:float 9s ease-in-out infinite;
+}
+.float-seed.s1{left:8%;top:22%}
+.float-seed.s2{right:6%;top:38%;width:5px;height:5px;background:var(--mustard);opacity:.4;animation-delay:-3s}
+.float-seed.s3{left:16%;bottom:16%;width:4px;height:4px;animation-delay:-6s;opacity:.35}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+
+/* ===== 截图区 ===== */
+.shots{padding:64px 0 72px}
+.sec-head{text-align:center;margin-bottom:44px}
+.sec-head h2{font-size:clamp(24px,3.4vw,31px);letter-spacing:.04em}
+.sec-head p{margin-top:10px;color:var(--faint);font-size:13.5px;letter-spacing:.02em}
+.shot-row{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;align-items:start}
+.phone{
+  background:var(--bg3);border:1px solid var(--line);border-radius:26px;
+  padding:9px;box-shadow:0 26px 50px -30px rgba(0,0,0,.85);
+}
+.phone img{border-radius:19px;width:100%;height:auto}
+.shot-cap{margin-top:14px;text-align:center}
+.shot-cap b{display:block;font-family:var(--serif);font-size:14.5px;font-weight:600;letter-spacing:.04em}
+.shot-cap span{font-size:12px;color:var(--faint)}
+.shot-hint{display:none;text-align:center;margin-top:18px;font-size:11.5px;color:var(--faint);letter-spacing:.1em}
+
+/* ===== 能力 ===== */
+.ability{padding:12px 0 76px}
+.ab-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.ab-copy{padding-top:18px}
+.ab-copy h2{font-size:clamp(23px,3.2vw,29px);margin-bottom:16px;letter-spacing:.03em}
+.ab-copy p{color:var(--dim);font-size:15px;line-height:2;max-width:32em}
+.quote{
+  margin-top:26px;padding-left:16px;border-left:2px solid var(--mustard);
+  font-family:var(--serif);font-size:15.5px;color:var(--cream);line-height:1.95;
+}
+.q-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.q-list li{
+  display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;
+  padding:16px 18px;border-radius:12px;background:var(--bg2);
+  border:1px solid rgba(224,174,51,.10);
+}
+.q-list li + li{margin-top:8px}
+.q-ic{color:var(--sprout);padding-top:2px}
+.q-ic svg{width:18px;height:18px}
+.q-list b{display:block;font-weight:500;font-size:14.5px;color:var(--cream);letter-spacing:.02em}
+.q-list span{font-size:12.5px;color:var(--faint);line-height:1.8}
+
+/* ===== 树苗来历 ===== */
+.origin{padding:0 0 78px}
+.or-card{
+  background:linear-gradient(160deg,#20382a,#16281c 72%);
+  border:1px solid var(--line);border-radius:22px;
+  display:grid;grid-template-columns:.82fr 1.18fr;overflow:hidden;
+}
+.or-art{background:#EFE7D6;overflow:hidden;display:grid;place-items:center;min-height:100%}
+.or-art img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.or-txt{padding:44px 44px 44px 40px}
+.or-txt .eyebrow{margin-bottom:14px;display:block}
+.or-txt h2{font-size:clamp(21px,2.8vw,26px);margin-bottom:18px;letter-spacing:.03em}
+.verse{
+  font-family:var(--serif);font-size:14.5px;line-height:2.05;color:var(--cream);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:16px 0;margin-bottom:18px;
+}
+.verse cite{display:block;margin-top:10px;font-style:normal;font-size:12px;color:var(--mustard);letter-spacing:.08em}
+.or-txt p{font-size:14.5px;color:var(--dim);line-height:2}
+.or-txt p + p{margin-top:12px}
+
+/* ===== 隐私 ===== */
+.privacy{padding:0 0 82px}
+.pv-head{max-width:660px;margin-bottom:36px}
+.pv-head h2{font-size:clamp(23px,3.2vw,29px);margin-bottom:12px;letter-spacing:.03em}
+.pv-head > p{color:var(--dim);font-size:14.5px;line-height:2}
+.pv-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pv-card{
+  background:var(--bg2);border:1px solid rgba(224,174,51,.11);
+  border-radius:14px;padding:24px 22px 26px;
+}
+.pv-card .pv-num{
+  width:32px;height:32px;border-radius:50%;border:1px solid var(--line-strong);
+  display:grid;place-items:center;font-family:var(--serif);font-size:13px;color:var(--mustard);
+  margin-bottom:16px;
+}
+.pv-card b{display:block;font-weight:500;font-size:15px;margin-bottom:6px;letter-spacing:.02em}
+.pv-card .d{font-size:13px;color:var(--faint);line-height:1.9}
+.pv-note{
+  margin-top:26px;font-size:12.5px;color:var(--faint);line-height:1.95;
+  border-top:1px solid var(--line);padding-top:16px;max-width:820px;
+}
+
+/* ===== 下载 ===== */
+.dl{padding:0 0 82px}
+.dl-card{
+  border:1px solid var(--line-strong);border-radius:24px;
+  background:radial-gradient(120% 140% at 12% 0%,rgba(224,174,51,.10),transparent 55%),var(--bg2);
+  padding:44px;
+  display:grid;grid-template-columns:1.15fr .85fr;gap:44px;
+}
+.dl-card h2{font-size:clamp(23px,3vw,28px);margin-bottom:12px;letter-spacing:.03em}
+.dl-card > div > p{color:var(--dim);font-size:14px;line-height:1.95;max-width:30em}
+.dl-btn{display:flex;align-items:center;gap:14px;margin-top:26px;flex-wrap:wrap}
+.dl-file{font-size:12px;color:var(--faint);letter-spacing:.02em}
+.steps{margin-top:30px;display:grid;gap:14px}
+.step{display:grid;grid-template-columns:22px 1fr;gap:12px;font-size:13.5px;color:var(--dim)}
+.step em{
+  font-style:normal;font-family:var(--serif);color:var(--mustard);font-size:13px;
+}
+.dl-side{border-left:1px solid var(--line);padding-left:38px}
+.dl-side h3{font-size:15px;margin-bottom:12px;letter-spacing:.04em}
+.dl-side p{font-size:13px;color:var(--faint);line-height:1.95}
+.dl-side .ios-tag{
+  display:inline-block;font-size:11px;color:var(--mustard);
+  border:1px solid var(--line-strong);border-radius:999px;padding:2px 10px;margin-bottom:12px;
+}
+.dl-side a{color:var(--mustard);border-bottom:1px solid rgba(224,174,51,.35)}
+.btn-alt{
+  display:inline-flex;align-items:center;gap:9px;padding:11px 18px;border-radius:999px;
+  border:1px solid var(--line-strong);color:var(--cream);font-size:13.5px;
+  background:rgba(224,174,51,.06);transition:.2s;margin-top:16px;
+}
+.btn-alt:hover{border-color:var(--mustard);background:rgba(224,174,51,.14)}
+.btn-alt svg{width:16px;height:16px}
+.dl-alt{margin-top:24px;font-size:13px;color:var(--faint);line-height:1.9}
+.dl-alt a{color:var(--mustard);border-bottom:1px solid rgba(224,174,51,.35)}
+.dl-side .steps{margin-top:14px;gap:10px}
+.dl-side .step{font-size:12.5px;line-height:1.8}
+.dl-side .step em{font-size:12px}
+.dl-side .note{font-size:12px;color:#8FA089;margin-top:12px;line-height:1.8}
+
+/* ===== FAQ ===== */
+.faq{padding:0 0 72px}
+.faq h2{font-size:clamp(22px,3vw,27px);text-align:center;margin-bottom:32px;letter-spacing:.04em}
+.faq-list{max-width:720px;margin:0 auto;border-top:1px solid var(--line)}
+.faq-list details{border-bottom:1px solid var(--line)}
+.faq-list summary{
+  list-style:none;cursor:pointer;padding:18px 30px 18px 0;position:relative;
+  font-size:14.5px;font-weight:500;color:var(--cream);letter-spacing:.02em;
+}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary::after{
+  content:"";position:absolute;right:6px;top:50%;width:9px;height:9px;
+  border-right:1.4px solid var(--mustard);border-bottom:1.4px solid var(--mustard);
+  transform:translateY(-70%) rotate(45deg);transition:transform .22s;
+}
+.faq-list details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+.faq-list p{padding:0 30px 20px 0;font-size:13.5px;color:var(--dim);line-height:1.95}
+
+/* ===== 页脚 ===== */
+footer{border-top:1px solid rgba(224,174,51,.12);padding:30px 0 40px}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.foot p{font-size:12px;color:var(--faint);letter-spacing:.03em}
+.foot a{color:var(--dim);border-bottom:1px solid transparent;transition:.2s}
+.foot a:hover{color:var(--mustard);border-bottom-color:var(--line-strong)}
+
+/* ===== 响应式 ===== */
+@media (max-width:900px){
+  .hero-in{grid-template-columns:1fr;gap:36px}
+  .hero-art{order:-1;min-height:0}
+  .portrait{width:210px}
+  .halo{width:240px}
+  .hero{padding:34px 0 10px;text-align:center}
+  .hero-acts{justify-content:center}
+  .hero-lede{margin-left:auto;margin-right:auto}
+  .ab-grid{grid-template-columns:1fr;gap:32px}
+  .or-card{grid-template-columns:1fr}
+  .or-art{padding:0;height:auto;min-height:0}
+  .or-art img{max-width:none;width:100%;height:auto;object-fit:contain}
+  .or-txt{padding:30px 24px 34px}
+  .pv-cards{grid-template-columns:1fr}
+  .pv-head{margin-bottom:26px}
+  .dl-card{grid-template-columns:1fr;padding:30px 24px;gap:30px}
+  .dl-side{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:24px}
+}
+@media (max-width:780px){
+  .brand-sub{display:none}
+  .shot-row{
+    display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;
+    padding:0 18px 6px;margin:0 -18px;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .shot-row::-webkit-scrollbar{display:none}
+  .shot-row > div{flex:0 0 78%;max-width:300px;scroll-snap-align:center}
+  .shot-row > div:first-child{margin-left:2px}
+  .shot-cap{text-align:left;padding-left:4px}
+  .shot-cap span{white-space:normal;display:block;line-height:1.6}
+  .shot-hint{display:block}
+}
+@media (max-width:520px){
+  .wrap{padding:0 18px}
+  .top-in{padding:11px 18px;gap:8px}
+  .top-link{display:none}
+  .hero h1{font-size:46px}
+  .dl-card{padding:26px 20px}
+  .btn-main{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .float-seed{animation:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 顶栏 ===== -->
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html" aria-label="回到芥菜种教会网站">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 20v-7" stroke="#8FBF5F" stroke-width="1.8" stroke-linecap="round"/><path d="M12 14c-.6-4.2-3.2-6.3-7.4-6.8 0 4.2 2.6 6.8 7.4 6.8z" fill="#8FBF5F"/><path d="M12 15.4c.6-3.2 2.8-5 6.4-5.6 0 3.6-2.2 5.6-6.4 5.6z" fill="#C9DC8E"/></svg>
+      </span>
+      <span class="brand-name">芥末</span>
+      <span class="brand-sub">芥菜种教会的智能体</span>
+    </a>
+    <span class="top-sp"></span>
+    <a class="top-link" href="https://zhuzhouchurch.com" target="_blank" rel="noopener">回主站 ↗</a>
+    <a class="btn-sm" href="#download">下载</a>
+  </div>
+</header>
+
+<main>
+<!-- ===== Hero ===== -->
+<section class="hero">
+  <div class="wrap hero-in">
+    <div>
+      <span class="eyebrow">Android · iOS · v1.0.0</span>
+      <h1>芥末</h1>
+      <div class="hero-sub">芥菜种教会的智能体</div>
+      <p class="hero-lede">
+        她住在你的手机里。你问她教会的事——十二项信仰告白、某一篇讲道的要点、
+        聚会在什么时候、一节经文的意思——她会去芥菜种网站已经写下来的资料里找，
+        找到多少，说多少。
+      </p>
+      <div class="hero-acts">
+        <a class="btn-main" href="#download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>
+          下载安装包
+        </a>
+        <a class="btn-ghost" href="#shots">看看她怎么回答</a>
+      </div>
+      <div class="hero-meta">不用注册 · 不收费 · 记录只存在这台手机上</div>
+    </div>
+    <div class="hero-art">
+      <span class="halo" aria-hidden="true"></span>
+      <span class="float-seed s1" aria-hidden="true"></span>
+      <span class="float-seed s2" aria-hidden="true"></span>
+      <span class="float-seed s3" aria-hidden="true"></span>
+      <div class="portrait">
+        <img src="assets/jiamo/jiamo-avatar.png" width="640" height="640" alt="芥末：一个卡通小女孩，头顶长着一棵小树苗">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 截图 ===== -->
+<section class="shots" id="shots">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>她在手机上长这样</h2>
+      <p>打开就能问，不用登录，不用选菜单</p>
+    </div>
+    <div class="shot-row">
+      <div>
+        <div class="phone"><img src="assets/jiamo/shot-empty.jpg" width="720" height="1558" loading="lazy" alt="芥末的首页：头像、自我介绍与四个可以先问的问题"></div>
+        <div class="shot-cap"><b>初见</b><span>四个问题起个头</span></div>
+      </div>
+      <div>
+        <div class="phone"><img src="assets/jiamo/shot-chat.jpg" width="720" height="1558" loading="lazy" alt="向芥末提问「网站上有哪些讲道」，她列出讲道篇数与最近一篇"></div>
+        <div class="shot-cap"><b>问答</b><span>答完可以接着追问</span></div>
+      </div>
+      <div>
+        <div class="phone"><img src="assets/jiamo/shot-history.jpg" width="720" height="1558" loading="lazy" alt="问答记录页：按「今天」分组，显示提问时间与回答摘要"></div>
+        <div class="shot-cap"><b>记录</b><span>按日期归档</span></div>
+      </div>
+    </div>
+    <p class="shot-hint">左右滑动看三张</p>
+  </div>
+</section>
+
+<!-- ===== 能力 ===== -->
+<section class="ability">
+  <div class="wrap ab-grid">
+    <div class="ab-copy">
+      <h2>她只说自己知道的事</h2>
+      <p>
+        芥末不凭想象说话。她的答案来自芥菜种教会这些年写下来的东西：
+        教会的来历与异象、十二项信仰告白、每一篇讲道文字稿、医治见证、
+        交流讨论的题目、聚会与联系方式，还有网站上的圣经经文。
+      </p>
+      <div class="quote">网站里没有的，她会直接告诉你没有，<br>不会替你编一个出来。</div>
+    </div>
+    <ul class="q-list">
+      <li>
+        <span class="q-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h7v13H4z"/><path d="M13 5.5h7v13h-7z"/><path d="M11 8.5h2M11 12h2"/></svg></span>
+        <div><b>教会的信仰</b><span>简介、异象、核心价值、十二项信仰告白</span></div>
+      </li>
+      <li>
+        <span class="q-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11l3 3v12H5z"/><path d="M8.5 9.5h7M8.5 13h7M8.5 16.5h4"/></svg></span>
+        <div><b>每一篇讲道</b><span>经文、摘要、全文要点，二十八篇都能问</span></div>
+      </li>
+      <li>
+        <span class="q-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg></span>
+        <div><b>见证与聚会</b><span>医治见证、交流讨论题目、聚会时间和地点</span></div>
+      </li>
+      <li>
+        <span class="q-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16v11H4z"/><path d="M12 6.5v11M8 10h1.5M14.5 10H16"/></svg></span>
+        <div><b>一节经文</b><span>约翰福音 3:16 说什么、诗篇里怎么讲安息</span></div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 树苗来历 ===== -->
+<section class="origin">
+  <div class="wrap">
+    <div class="or-card">
+      <div class="or-art">
+        <img src="assets/jiamo/jiamo-full.jpg" width="900" height="1200" loading="lazy" alt="芥末的全身立绘：深绿连衣裙、芥末黄袜子，头顶一棵嫩芽">
+      </div>
+      <div class="or-txt">
+        <span class="eyebrow">头顶那棵小树苗</span>
+        <h2>起初只是一粒种子</h2>
+        <div class="verse">
+          天国好像一粒芥菜种，有人拿去种在田里。这原是百种里最小的，等到长起来，
+          却比各样的菜都大，且成了树，天上的飞鸟来宿在它的枝上。
+          <cite>马太福音 13:31–32</cite>
+        </div>
+        <p>
+          教会的名字就从这粒种子来。它小得几乎看不见，种下去，却长成能让人歇脚的树。
+        </p>
+        <p>
+          芥末头上那棵小苗，就是这件事的记号。她不是牧师，也不是答案本身；
+          她只是一粒种子那么大的小帮手，把你带到教会已经写下来的话面前，
+          剩下的，交给读的人自己。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 隐私 ===== -->
+<section class="privacy">
+  <div class="wrap">
+    <div class="pv-head">
+      <h2>你问过的话，留在你手里</h2>
+      <p>芥末没有账号，也不需要登录。你和她的每一段问答，只存在这一台手机上。</p>
+    </div>
+    <div class="pv-cards">
+      <div class="pv-card">
+        <span class="pv-num">一</span>
+        <b>只在这台设备</b>
+        <span class="d">换一台手机，记录不会跟过去；卸载应用，它们就一起消失。</span>
+      </div>
+      <div class="pv-card">
+        <span class="pv-num">二</span>
+        <b>按日期归档</b>
+        <span class="d">今天、昨天、前天，再往前按日期排；每一条都带着提问的时间。</span>
+      </div>
+      <div class="pv-card">
+        <span class="pv-num">三</span>
+        <b>想删就删</b>
+        <span class="d">左滑删一条，进详情删一条，或者一次清空全部，都会先问你一句。</span>
+      </div>
+    </div>
+    <p class="pv-note">
+      诚实地说清楚：只有你正在问的那一句，会发给教会的服务器去查答案，
+      和网站上的问答走同一条路；历史记录不上传，也不会同步到别的设备。
+    </p>
+  </div>
+</section>
+
+<!-- ===== 下载 ===== -->
+<section class="dl" id="download">
+  <div class="wrap">
+    <div class="dl-card">
+      <div>
+        <span class="eyebrow">下载</span>
+        <h2 style="margin-top:12px">把芥末装进手机</h2>
+        <p>安卓手机可以直接装，不需要应用商店，也不需要注册账号。iPhone 也能装，只是要多一步签名。</p>
+        <div class="dl-btn">
+          <a class="btn-main" href="dist/jiemo-android-v1.0.0.apk" download="jiemo-android-v1.0.0.apk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>
+            下载安卓 APK · 18.7 MB
+          </a>
+          <span class="dl-file">v1.0.0 · Android 7.0 及以上 · arm64</span>
+        </div>
+        <div class="steps">
+          <div class="step"><em>1</em><div>点上面的按钮下载安装包，等浏览器下载完成。</div></div>
+          <div class="step"><em>2</em><div>点开文件。如果提示「禁止安装未知来源应用」，在弹窗里允许浏览器安装即可。</div></div>
+          <div class="step"><em>3</em><div>安装完打开，图标是一个头顶长着树苗的小女孩。</div></div>
+        </div>
+        <p class="dl-alt">
+          不想装包也可以直接用
+          <a href="ai.html">网页版芥末</a>：
+          界面和应用一模一样，记录同样只存在这台设备上。
+        </p>
+      </div>
+      <div class="dl-side">
+        <span class="ios-tag">iOS</span>
+        <h3>iPhone 需要签一次名</h3>
+        <p>
+          安装包没有经过苹果商店签名，不能双击直接装。
+          用电脑上的 Sideloadly、AltStore 或 Xcode，拿你自己的 Apple ID 签一次名，
+          就能装进手机。
+        </p>
+        <a class="btn-alt" href="dist/jiemo-ios-v1.0.0-unsigned.ipa" download="jiemo-ios-v1.0.0-unsigned.ipa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>
+          下载未签名 IPA · 9.2 MB
+        </a>
+        <div class="steps">
+          <div class="step"><em>1</em><div>电脑装 Sideloadly，连上 iPhone，把 IPA 拖进去。</div></div>
+          <div class="step"><em>2</em><div>填 Apple ID 签好名，装到手机。首次打开去「设置 → 通用 → VPN与设备管理」里信任开发者。</div></div>
+          <div class="step"><em>3</em><div>免费签名七天有效，过期重新签一次；想省事就先用网页版。</div></div>
+        </div>
+        <p class="note">
+          iOS 15 及以上。装不上、打不开，或者想问的内容她答不出来，
+          写信给 <a href="mailto:xiaodongdaniel@icloud.com">xiaodongdaniel@icloud.com</a>。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="faq">
+  <div class="wrap">
+    <h2>还有几个常被问到的</h2>
+    <div class="faq-list">
+      <details open>
+        <summary>要联网吗？</summary>
+        <p>要。每次提问都会送到教会的服务器去查一次答案，通常几秒钟回来；网络不好时会提示稍后再试。</p>
+      </details>
+      <details>
+        <summary>收费吗？要注册吗？</summary>
+        <p>不收费，也不用注册。打开就能问，没有会员，没有广告。</p>
+      </details>
+      <details>
+        <summary>她会不会答错？</summary>
+        <p>她只依据网站上的资料回答，资料里没有的会说没有。但整理和表达仍可能有偏差，涉及信仰与生活的重要决定，请以圣经原文和教会牧者的带领为准。</p>
+      </details>
+      <details>
+        <summary>我的问题会被别人看到吗？</summary>
+        <p>问答记录只保存在你的手机上，别人拿到你的手机才看得到。提问的那一句会经过教会服务器用来生成回答，不用于其它用途。你可以随时删掉任何一条，或清空全部。</p>
+      </details>
+      <details>
+        <summary>iPhone 怎么装？</summary>
+        <p>下载未签名的 IPA，用电脑上的 Sideloadly、AltStore 或 Xcode 拿自己的 Apple ID 签一次名再装。没有电脑的话，直接用网页版，功能和界面是一样的。</p>
+      </details>
+      <details>
+        <summary>内容多久更新一次？</summary>
+        <p>网站新增讲道或见证后，她会跟着更新，不需要你重新下载应用。</p>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p>© 2026 芥菜种教会 · 内容来自 zhuzhouchurch.com</p>
+    <p><a href="index.html">回主站</a> · <a href="ai.html">网页版问答</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
