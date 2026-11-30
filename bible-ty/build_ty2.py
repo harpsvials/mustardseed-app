@@ -4,6 +4,15 @@
 import os, re, json, sys
 from collections import Counter
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tools_align_nt as ALIGN
+
+NT_NUM = {'马太福音':40,'马可福音':41,'路加福音':42,'约翰福音':43,'使徒行传':44,'罗马书':45,
+ '哥林多前书':46,'哥林多后书':47,'加拉太书':48,'以弗所书':49,'腓立比书':50,'歌罗西书':51,
+ '帖撒罗尼迦前书':52,'帖撒罗尼迦后书':53,'提摩太前书':54,'提摩太后书':55,'提多书':56,
+ '腓利门书':57,'希伯来书':58,'雅各书':59,'彼得前书':60,'彼得后书':61,'约翰一书':62,
+ '约翰二书':63,'约翰三书':64,'犹大书':65,'启示录':66}
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(BASE, '_raw2')
 OUT = os.path.join(BASE, 'dist-ty2')
@@ -150,11 +159,38 @@ def build_file(path, name, aliases, part, order):
     limit = CHAPN.get(name, 180)
     chain, sections = anchors(paras)
     marks = [(i, ch) for i, ch in chain if 1 <= ch <= limit]
+    # 新约：以和合本经文逐句对齐的结果为主序列（比标题锚点可靠），对齐失败才用标题锚点
+    nt_num = NT_NUM.get(name)
+    if nt_num:
+        try:
+            al, _, _, _ = ALIGN.anchors_for(path, nt_num)
+            al_marks = [(a['para'], a['ch']) for a in al if 1 <= a['ch'] <= limit]
+            if len(al_marks) >= 2:
+                marks = al_marks  # 纯对齐序列：实测覆盖率最高，混入标题锚点会打乱单调链
+        except Exception as e:
+            print('  align-fail', name, e)
+    # 合并后按位置排序，用最长严格递增子序列挑出可信章序列（避免冲突锚点相互压制）
+    seqm = [(idx, ch) for idx, ch in sorted(marks, key=lambda z: z[0]) if ch]
+    if seqm:
+        import bisect as _bs
+        tails, tidx, prev = [], [], [-1] * len(seqm)
+        for k, (idx, ch) in enumerate(seqm):
+            p2 = _bs.bisect_left(tails, ch)
+            if p2 == len(tails):
+                tails.append(ch); tidx.append(k)
+            else:
+                tails[p2] = ch; tidx[p2] = k
+            prev[k] = tidx[p2 - 1] if p2 > 0 else -1
+        keep, k = [], tidx[-1]
+        while k != -1:
+            keep.append(seqm[k]); k = prev[k]
+        keep.reverse()
+    else:
+        keep = []
     starts = {}
-    for idx, ch in marks:
-        if ch and ch not in starts:
-            starts[ch] = idx
-    if len(starts) < 4 or len(starts) / max(limit, 1) < 0.35:
+    for idx, ch in keep:
+        starts.setdefault(ch, idx)
+    if len(starts) < 3 or len(starts) / max(limit, 1) < 0.35:
         starts = {}                     # 锚点不足：整卷退为卷级（ch=0），不硬标章
     bounds = []
     if not starts:
@@ -197,13 +233,13 @@ def main():
         if not os.path.exists(path):
             print('MISSING', key); continue
         order += 1
-        part = 'ot' if order <= 39 else 'nt'
+        part = 'nt' if name in NT_NUM else 'ot'
         data = build_file(path, name, aliases, part, order)
         fname = 'b%02d' % order
         json.dump(data['chunks'], open(os.path.join(OUT, 'books', fname + '.json'), 'w'), ensure_ascii=False)
         lim = CHAPN.get(name, 0)
         cov = len([c for c in data['chs'] if c])
-        books.append({'name': name, 'aliases': aliases, 'part': part, 'file': fname,
+        books.append({'name': name, 'aliases': aliases, 'part': part, 'file': fname + '.json',
                       'n': data['n'], 'chs': data['chs'], 'limit': lim, 'anchors': data['anchors']})
         print(f"{name:8s} 锚{data['anchors']:4d} 覆盖{cov:4d}/{lim:<4d} 块{data['n']:5d}")
     idx = {'books': books, 'chunks': sum(b['n'] for b in books), 'ver': 2}
