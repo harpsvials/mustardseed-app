@@ -64,7 +64,7 @@ class HomePage extends StatelessWidget {
                   border: Border.all(color: AppColors.line)),
               child: Row(
                 children: [
-                  const Icon(Icons.forum_outlined,
+                  Icon(Icons.forum_outlined,
                       size: 22, color: AppColors.mustard),
                   const SizedBox(width: 12),
                   Expanded(
