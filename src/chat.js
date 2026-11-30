@@ -1,6 +1,6 @@
-// ===== 首页中文问答：AI + 网站知识库（含中文英王钦定本圣经） =====
-// 只答网站内容；超纲诚实说没有；只聊教会/信仰/圣经相关；按 IP 与全局每日限流。
-// 知识库：chat-kb.json（网站中文内容切块）；圣经：bible/ckjv/（现有经文库）。
+// ===== 首页中文问答：AI + 网站知识库 + 中文英王钦定本圣经 + 圣经背景注释 =====
+// 只答教会/信仰/圣经相关；超纲诚实说没有；按 IP 与全局每日限流。
+// 知识库：chat-kb.json（网站中文内容切块）；圣经：bible/ckjv/；背景注释：KV bg:*（《旧约/新约圣经背景注释》切块）
 
 const CHAT_MODELS = ['@cf/qwen/qwen3.8-27b', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
 const RAW_BASE = 'https://raw.githubusercontent.com/harpsvials/mustardseed-app/main/';
@@ -11,6 +11,8 @@ const STOP = new Set(['的', '了', '是', '我', '你', '他', '她', '它', '�
 
 let kbCache = null;
 let bibleCache = null;
+let bgIdxCache = null;
+const bgBookCache = new Map();
 
 async function loadJson(env, path) {
   // 优先穿透回源 main（KV 边缘副本可能滞后钉住旧内容），KV 仅作兜底。
@@ -60,6 +62,120 @@ async function loadBible(env) {
   }
   bibleCache = { books, bookNames, verses, byFile };
   return bibleCache;
+}
+
+// ===== 圣经背景注释（KV bg:index + bg:<file>，两级检索）=====
+async function kvJson(env, key) {
+  const kv = env.MUSTARDSEED_DATA;
+  if (!kv || typeof kv.get !== 'function') return null;
+  try {
+    const t = await kv.get(key, 'text');
+    return t ? JSON.parse(t) : null;
+  } catch (_) { return null; }
+}
+
+async function loadBgIndex(env) {
+  if (bgIdxCache) return bgIdxCache;
+  bgIdxCache = await kvJson(env, 'bg:index');
+  return bgIdxCache;
+}
+
+async function loadBgBook(env, file) {
+  if (bgBookCache.has(file)) return bgBookCache.get(file);
+  const d = await kvJson(env, 'bg:' + file);
+  const chunks = (d && Array.isArray(d.chunks)) ? d.chunks : null;
+  if (chunks) bgBookCache.set(file, chunks);
+  return chunks;
+}
+
+const CN_D = '零一二三四五六七八九';
+function cnNum(t) {
+  if (!t) return 0;
+  if (/^\d+$/.test(t)) return +t;
+  if (t === '十') return 10;
+  if (t.includes('十')) {
+    const p = t.split('十');
+    return (p[0] ? CN_D.indexOf(p[0]) : 1) * 10 + (p[1] ? CN_D.indexOf(p[1]) : 0);
+  }
+  return CN_D.indexOf(t) >= 0 ? CN_D.indexOf(t) : 0;
+}
+
+function bgParseRef(q) {
+  let m = q.match(/(\d{1,3})\s*[:：]\s*(\d{1,3})/);
+  if (m) return [+m[1], +m[2]];
+  m = q.match(/([一二三四五六七八九十\d]{1,3})\s*(?:章|篇)\s*(?:([一二三四五六七八九十]{1,3}|\d{1,3})\s*节)?/);
+  if (m) return [cnNum(m[1]), m[2] ? cnNum(m[2]) : 0];
+  return [0, 0];
+}
+
+async function retrieveBg(q, env) {
+  const idx = await loadBgIndex(env);
+  if (!idx || !Array.isArray(idx.books) || !idx.sections) return [];
+  const terms = [];
+  for (const g of grams(q)) {
+    const post = idx.sections[g];
+    if (post && post.length <= 120) terms.push([g, 1 / Math.sqrt(post.length), post]);
+  }
+  if (!terms.length) return [];
+  const bookScore = new Map();
+  for (const [, w, post] of terms) {
+    const seen = new Set();
+    for (const p of post.slice(0, 60)) {
+      const bi = parseInt(String(p), 10);
+      if (seen.has(bi)) continue;
+      seen.add(bi);
+      bookScore.set(bi, (bookScore.get(bi) || 0) + w);
+    }
+  }
+  const [ch, vs] = bgParseRef(q);
+  const named = new Set();
+  idx.books.forEach((b, i) => {
+    if (b.name && q.includes(b.name)) { named.add(i); bookScore.set(i, (bookScore.get(i) || 0) + 5); }
+  });
+  const order = [...bookScore.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]);
+  const loaded = [];
+  for (const bi of order) {
+    const chunks = await loadBgBook(env, idx.books[bi].file);
+    if (chunks) loaded.push({ bi, chunks });
+  }
+  const scored = [];
+  for (const { bi, chunks } of loaded) {
+    const isNamed = named.has(bi);
+    chunks.forEach((c, ci) => {
+      const t = c.text || '';
+      const sec = c.section || '';
+      let s = 0;
+      for (const [g, w] of terms) {
+        if (sec.includes(g)) s += w * 2;
+        if (t.includes(g)) s += w;
+      }
+      if (isNamed) s += 4;
+      if (ch && Array.isArray(c.ch) && c.ch.includes(ch)) {
+        const cv = c.ref ? +String(c.ref).split(':')[1] : 0;
+        s += 8 - (vs && cv ? Math.min(Math.abs(cv - vs), 12) * 0.4 : 0);
+      }
+      if (s > 0) scored.push({ s, bi, c });
+    });
+  }
+  scored.sort((a, b) => b.s - a.s);
+  const out = [];
+  const usedBook = new Set();
+  for (const x of scored) {
+    if (usedBook.has(x.bi)) continue;
+    usedBook.add(x.bi);
+    const b = idx.books[x.bi];
+    out.push({ book: b.name, part: b.part, ref: x.c.ref || '', section: x.c.section || '', text: x.c.text || '' });
+    if (out.length >= 2) break;
+  }
+  if (!out.length && named.size) {
+    const bi = [...named][0];
+    const chunks = await loadBgBook(env, idx.books[bi].file);
+    if (chunks && chunks[0]) {
+      const b = idx.books[bi];
+      out.push({ book: b.name, part: b.part, ref: chunks[0].ref || '', section: chunks[0].section || '', text: chunks[0].text || '' });
+    }
+  }
+  return out;
 }
 
 function grams(s) {
@@ -115,20 +231,20 @@ function retrieve(q, kb, bible) {
     .map((c) => ({ c, s: scoreText(qg, c.text) + scoreText(qg, c.title) * 2 }))
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s)
-    .slice(0, 4)
+    .slice(0, 3)
     .map((x) => x.c);
   let verses = [];
   const refs = parseRefs(q, bible);
   if (refs.length) {
-    for (const r of refs) verses = verses.concat(refVerses(bible, r, 30));
-    return { site: [], verses: verses.slice(0, 12) };
+    for (const r of refs) verses = verses.concat(refVerses(bible, r, 12));
+    return { site, verses: verses.slice(0, 12) };
   }
   if (verses.length < 6 && qg.size) {
     const scored = bible.verses
       .map((v) => ({ v, s: scoreText(qg, v.text) }))
       .filter((x) => x.s >= 2)
       .sort((a, b) => b.s - a.s)
-      .slice(0, 10)
+      .slice(0, 8)
       .map((x) => x.v);
     const seen = new Set(verses.map((v) => v.book + v.ch + ':' + v.v));
     for (const v of scored) if (!seen.has(v.book + v.ch + ':' + v.v)) verses.push(v);
@@ -137,17 +253,26 @@ function retrieve(q, kb, bible) {
   return { site, verses };
 }
 
-function buildContext(site, verses) {
+const BG_SRC = { OT: '旧约圣经背景注释', NT: '新约圣经背景注释' };
+
+function buildContext(site, verses, bg) {
   let ctx = '';
   // 经文优先：引用类问题的答案在经文里，避免被网站块挤掉截断。
   for (const v of verses) ctx += '【圣经·' + v.book + ' ' + v.ch + ':' + v.v + '】' + v.text + '\n';
+  // 背景注释：历史、地理、风俗、宗教习俗、考古
+  for (const b of (bg || [])) {
+    const src = BG_SRC[b.part] || '圣经背景注释';
+    ctx += '【背景注释·《' + src + '》' + (b.book || '') + (b.ref ? ' ' + b.ref : '') + (b.section ? ' · ' + b.section : '') + '】\n' + String(b.text || '').slice(0, 430) + '\n\n';
+  }
   for (const c of site) ctx += '【网站·' + c.title + '】\n' + c.text + '\n\n';
   return ctx.slice(0, 2600);
 }
 
 const SYSTEM = [
   '你是 mustardseed 教会网站（zhuzhouchurch.com）的中文问答助手。',
-  '你只能依据下面提供的【网站资料】与【圣经经文（中文英王钦定本）】回答，不得使用资料之外的知识，不得编造。',
+  '你只能依据下面提供的【网站资料】、【圣经经文（中文英王钦定本）】与【背景注释】回答，不得使用资料之外的知识，不得编造。',
+  '【背景注释】出自《旧约圣经背景注释》《新约圣经背景注释》，用来说明古代历史、地理、风俗、节期、宗教习俗、社会制度与考古发现，可作为理解经文的参考。',
+  '回答背景类问题时，优先用背景注释说明当时的处境与习俗，并注明出处，例如“据《新约圣经背景注释》马太福音 3:13”。',
   '只回答与本站、教会、信仰、圣经相关的问题。',
   '若资料中没有与问题相关的信息，必须诚实回答：“这个网站没有相关的信息。”不要猜测或编造。',
   '若问题与教会/网站/信仰/圣经无关（例如编程、炒股、娱乐、通用闲聊等），礼貌拒绝，说明你只回答本网站相关内容。',
@@ -198,14 +323,14 @@ export async function handleChat(request, env) {
     return reply({ ok: false, error: 'rate-limited', answer: '提问太频繁了，请稍后再试。' }, 429);
   }
   if (!env.AI || typeof env.AI.run !== 'function') return reply({ ok: false, error: 'no-ai' }, 503);
-  const [kb, bible] = await Promise.all([loadKB(env), loadBible(env)]);
+  const [kb, bible, bg] = await Promise.all([loadKB(env), loadBible(env), retrieveBg(q, env)]);
   const { site, verses } = retrieve(q, kb, bible);
-  const ctx = buildContext(site, verses);
+  const ctx = buildContext(site, verses, bg);
   // 上下文过长可能超出模型输入上限：先试完整上下文，失败再降级到更短上下文。
   let lastErr = '';
   for (const limit of [2600, 1200]) {
     const c = ctx.slice(0, limit);
-    const user = '【网站资料与圣经经文】\n' + (c || '（无相关资料）') + '\n【访客问题】\n' + q;
+    const user = '【网站资料、圣经经文与背景注释】\n' + (c || '（无相关资料）') + '\n【访客问题】\n' + q;
     for (const model of CHAT_MODELS) {
       try {
         const params = {
@@ -229,4 +354,4 @@ export async function handleChat(request, env) {
 }
 
 // 仅供本地检索逻辑测试使用（Worker 运行时不引用）
-export const __internal = { grams, parseRefs, retrieve, buildContext };
+export const __internal = { grams, parseRefs, retrieve, buildContext, bgParseRef, cnNum };

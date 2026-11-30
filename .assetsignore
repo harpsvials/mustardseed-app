@@ -26,3 +26,8 @@ dist/
 .dmg_staging/
 .dmg_staging2/
 .dmg_staging3/
+
+# 受系统保护的媒体库与暂存目录（扫描权限不足）
+.dmg_staging*
+**/*.photoslibrary
+**/Photos Library*
