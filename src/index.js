@@ -5,6 +5,7 @@
 // 4) 其余请求全部转交静态资源托管（[assets]），含自定义 404
 
 import { updateDaily } from './daily.js';
+import { handleChat } from './chat.js';
 
 /* ==================== 兜底 404 页面 ====================
  * 与仓库根目录 404.html 内容同步（修改 404.html 后请同步更新此常量），
@@ -222,6 +223,10 @@ export default {
       if (request.method === 'GET') return getPrayers(env);
       if (request.method === 'POST') return addPrayer(request, env);
       return json({ ok: false, error: 'method-not-allowed' }, 405);
+    }
+    // —— 首页中文问答（AI + 网站知识库，含中文英王钦定本） ——
+    if (url.pathname === '/api/chat') {
+      return handleChat(request, env);
     }
     // —— App 取数/取图接口 ——
     // 背景：站点绑自定义域名后，静态文件会命中 Cloudflare 托管验证（challenge），
