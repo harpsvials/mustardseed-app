@@ -215,6 +215,49 @@ html[data-theme="light"] .qt-sheet{
   .qt-ref-block p,.qt-letter{font-size:calc(18px * var(--qt-ts));line-height:1.9}
   .qt-ref-block .qt-ref-q{font-size:calc(15.5px * var(--qt-ts))}
 }
+/* ===== 往期灵修：近 7 天记录 ===== */
+.qt-history{
+  position:relative;
+  margin-top:clamp(28px,7vw,42px);
+  background:var(--qt-paper);
+  color:var(--qt-ink);
+  border-radius:4px;
+  padding:clamp(22px,5vw,32px) clamp(16px,4.4vw,28px) clamp(16px,4vw,22px);
+  box-shadow:0 22px 50px rgba(0,0,0,.38);
+}
+html[data-theme="light"] .qt-history{
+  border:1px solid rgba(176,138,42,.22);
+  box-shadow:0 18px 40px rgba(84,62,24,.16);
+}
+.qt-history[hidden]{display:none}
+.qt-history .qt-kicker{color:var(--qt-terra)}
+.qt-hist-list{display:flex;flex-direction:column;gap:10px}
+.qt-hist-item{border:1px solid rgba(58,84,63,.16);border-radius:4px;background:rgba(255,253,247,.5);overflow:hidden}
+html[data-theme="light"] .qt-hist-item{background:#fffdf7}
+.qt-hist-head{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:12px 14px;background:none;border:0;cursor:pointer;text-align:left;
+  font-family:inherit;color:var(--qt-ink);
+}
+.qt-hist-head:hover{background:rgba(176,138,42,.08)}
+.qt-hist-date{flex:none;font-size:12.5px;color:var(--qt-ink-faint);font-variant-numeric:tabular-nums;min-width:96px}
+.qt-hist-main{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.qt-hist-title{font-family:var(--font-serif);font-weight:700;font-size:calc(16px * var(--qt-ts));line-height:1.5;color:#2f3b31}
+.qt-hist-reading{font-size:12px;color:var(--qt-gold-deep);font-variant-numeric:tabular-nums}
+.qt-hist-chev{flex:none;width:16px;height:16px;color:var(--qt-ink-faint);transition:transform .2s var(--ease-out)}
+.qt-hist-item.open .qt-hist-chev{transform:rotate(180deg)}
+.qt-hist-body{padding:2px 16px 16px;border-top:1px dashed rgba(58,84,63,.16)}
+.qt-hist-body[hidden]{display:none}
+.qt-hist-body .qt-verses{margin:12px 0 0;padding:14px 14px 12px}
+.qt-hist-body .qt-ref-block{margin:12px 0 0}
+.qt-hist-body .qt-ref-block:first-child{margin-top:12px}
+.qt-hist-body .qt-letter{margin:12px 0 0}
+.qt-hist-body .qt-reflect-src{margin:12px 0 0;padding-top:9px;border-top:1px dashed rgba(58,84,63,.16);font-size:11px;line-height:1.7;color:#8b978c}
+@media (max-width:640px){
+  .qt-hist-head{gap:10px;padding:11px 12px}
+  .qt-hist-date{min-width:84px;font-size:12px}
+  .qt-hist-body{padding:2px 12px 14px}
+}
 /* ===== RPG 每日经文：贴在纸卡下方的卡片照片 ===== */
 .qt-rpg{
   position:relative;
@@ -392,6 +435,15 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
           <span class="qt-sep">·</span>
           <span>资料来源：<a href="https://www.youtube.com/@CGNChinese_%E6%B4%BB%E6%BD%91%E7%9A%84%E7%94%9F%E5%91%BD" target="_blank" rel="noopener">CGN Chinese · 活潑的生命（YouTube）</a></span>
         </p>
+      </section>
+
+      <!-- ===== 往期灵修：近 7 天记录 ===== -->
+      <section class="qt-history" id="qtHistory" hidden aria-label="往期灵修记录">
+        <div class="qt-rpg-head">
+          <span class="qt-kicker">往期灵修 · 近7天</span>
+          <span class="qt-day">保留最近 7 天记录</span>
+        </div>
+        <div class="qt-hist-list" id="qtHistList"></div>
       </section>
 
       <!-- ===== RPG 每日经文：当天卡片原图 + 最近 7 天 ===== -->
@@ -727,6 +779,95 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
       .then(function(j){ if(j && j.reflection){ reflectData = j; renderReflection(data); } })
       .catch(function(){});
   }catch(e){}
+
+  /* ===== 往期灵修：近 7 天记录（经文/默想/祷文按 7 天留档，可展开回看） ===== */
+  (function loadHistory(){
+    var sec = document.getElementById('qtHistory');
+    var list = document.getElementById('qtHistList');
+    if(!sec || !list) return;
+    function escapeHtml(s){
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function getJson(f){
+      return fetch('/api/data?f=' + f, {cache:'no-store'})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .catch(function(){ return null; });
+    }
+    Promise.all([getJson('qt-reflection-history.json'), getJson('qt-data-history.json')])
+      .then(function(res){
+        var refl = res[0], qd = res[1];
+        var items = (refl && refl.items) || [];
+        if(!items.length) return;
+        var qmap = {};
+        ((qd && qd.items) || []).forEach(function(it){ if(it && it.date) qmap[it.date] = it; });
+        var html = '';
+        items.forEach(function(it, i){
+          var meta = qmap[it.date] || {};
+          var reading = meta.reading || '';
+          var title = it.title || meta.topic || '';
+          var dateLabel = it.dateLabel || meta.dateLabel || it.date;
+          html += '<article class="qt-hist-item">';
+          html += '<button type="button" class="qt-hist-head" aria-expanded="false">';
+          html += '<span class="qt-hist-date">' + escapeHtml(dateLabel) + '</span>';
+          html += '<span class="qt-hist-main"><span class="qt-hist-title">' + escapeHtml(title) + '</span>';
+          if(reading) html += '<span class="qt-hist-reading">' + escapeHtml(reading) + '</span>';
+          html += '</span>';
+          html += '<svg class="qt-hist-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+          html += '</button>';
+          html += '<div class="qt-hist-body" hidden>';
+          if(reading) html += '<section class="qt-verses"><h3>经文</h3><ol class="qt-hist-verses"></ol></section>';
+          html += '<div class="qt-hist-refl"></div>';
+          if(it.letter) html += '<p class="qt-letter">' + escapeHtml(it.letter) + '</p>';
+          html += '<p class="qt-reflect-src">默想与祷文译自 Duranno · Living Life（英文 QT）· 中文由本站翻译</p>';
+          html += '</div></article>';
+        });
+        list.innerHTML = html;
+        sec.hidden = false;
+        var cards = list.querySelectorAll('.qt-hist-item');
+        items.forEach(function(it, i){
+          var card = cards[i]; if(!card) return;
+          var meta = qmap[it.date] || {};
+          var reading = meta.reading || '';
+          var rhtml = '';
+          (it.reflection || []).forEach(function(blk){
+            if(!blk) return;
+            rhtml += '<div class="qt-ref-block">';
+            if(blk.heading) rhtml += '<h4>' + escapeHtml(blk.heading) + '</h4>';
+            (blk.paragraphs || []).forEach(function(p){ if(p) rhtml += '<p>' + escapeHtml(p) + '</p>'; });
+            if(blk.question) rhtml += '<p class="qt-ref-q">思考：' + escapeHtml(blk.question) + '</p>';
+            rhtml += '</div>';
+          });
+          var rbox = card.querySelector('.qt-hist-refl');
+          if(rbox) rbox.innerHTML = rhtml;
+          if(reading){
+            var ol = card.querySelector('.qt-hist-verses');
+            var sp = parseReading(reading);
+            if(sp && ol){
+              loadVerseIndex().then(function(idx){
+                if(!idx || !idx.books || !idx.books[sp.book]) return;
+                return fetch('/bible/ckjv/' + idx.books[sp.book].file, {cache:'force-cache'})
+                  .then(function(r){ return r.ok ? r.json() : null; })
+                  .then(function(book){
+                    if(!book) return;
+                    var ch = book[String(sp.chapter)]; if(!ch) return;
+                    var vh = '';
+                    for(var v = sp.start; v <= sp.end; v++){ if(ch[String(v)]) vh += '<li><b>' + v + '</b><span>' + ch[String(v)] + '</span></li>'; }
+                    if(vh){ ol.innerHTML = vh; }
+                    else { var vs = card.querySelector('.qt-verses'); if(vs) vs.hidden = true; }
+                  });
+              }).catch(function(){});
+            }
+          }
+          var head = card.querySelector('.qt-hist-head');
+          var body = card.querySelector('.qt-hist-body');
+          head.addEventListener('click', function(){
+            var open = card.classList.toggle('open');
+            body.hidden = !open;
+            head.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+        });
+      }).catch(function(){});
+  })();
 
   /* ===== RPG 每日经文：当天卡片原图，可切换最近 7 天 ===== */
   var rpgSheet = document.getElementById('rpgSheet');

@@ -294,6 +294,29 @@ async function updateQT(env) {
   data.updated = tpeStamp();
   data.updatedLabel = tpeLabel();
   await kv.put('qt-data.json', JSON.stringify(data, null, 2) + '\n');
+
+  // 灵修正文按 7 天留档，供网页“往期灵修”回看（与默想/祷文存档一致）
+  try {
+    let hist = [];
+    const rawHist = await kv.get('qt-data-history.json', 'text');
+    if (rawHist) {
+      const pHist = JSON.parse(rawHist);
+      if (pHist && Array.isArray(pHist.items)) hist = pHist.items;
+    }
+    const snap = {
+      date: data.date, dateLabel: data.dateLabel, weekday: data.weekday,
+      topic: data.topic, subtitle: data.subtitle || '', reading: data.reading,
+      sourceUrl: data.sourceUrl || '', sourceName: data.sourceName || ''
+    };
+    const items = [snap, ...hist.filter((it) => it && it.date && it.date !== data.date)]
+      .sort((a, b) => (a.date < b.date ? 1 : -1))
+      .slice(0, KEEP_DAYS);
+    await kv.put(
+      'qt-data-history.json',
+      JSON.stringify({ keepDays: KEEP_DAYS, updated: tpeStamp(), items }, null, 2) + '\n'
+    );
+  } catch (_) {}
+
   return `qt-ok: ${data.dateLabel} ${data.topic}｜${data.reading}`;
 }
 
