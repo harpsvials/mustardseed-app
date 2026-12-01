@@ -215,7 +215,7 @@ html[data-theme="light"] .qt-sheet{
   .qt-ref-block p,.qt-letter{font-size:calc(18px * var(--qt-ts));line-height:1.9}
   .qt-ref-block .qt-ref-q{font-size:calc(15.5px * var(--qt-ts))}
 }
-/* ===== 往期灵修：近 7 天记录 ===== */
+/* ===== 往期灵修：近 3 天记录 ===== */
 .qt-history{
   position:relative;
   margin-top:clamp(28px,7vw,42px);
@@ -437,11 +437,11 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
         </p>
       </section>
 
-      <!-- ===== 往期灵修：近 7 天记录 ===== -->
+      <!-- ===== 往期灵修：近 3 天记录 ===== -->
       <section class="qt-history" id="qtHistory" hidden aria-label="往期灵修记录">
         <div class="qt-rpg-head">
-          <span class="qt-kicker">往期灵修 · 近7天</span>
-          <span class="qt-day">保留最近 7 天记录</span>
+          <span class="qt-kicker">往期灵修 · 近3天</span>
+          <span class="qt-day">保留最近 3 天记录</span>
         </div>
         <div class="qt-hist-list" id="qtHistList"></div>
       </section>
@@ -780,7 +780,7 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
       .catch(function(){});
   }catch(e){}
 
-  /* ===== 往期灵修：近 7 天记录（经文/默想/祷文按 7 天留档，可展开回看） ===== */
+  /* ===== 往期灵修：近 3 天记录（经文/默想/祷文按 3 天留档，可展开回看） ===== */
   (function loadHistory(){
     var sec = document.getElementById('qtHistory');
     var list = document.getElementById('qtHistList');
@@ -796,7 +796,7 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
     Promise.all([getJson('qt-reflection-history.json'), getJson('qt-data-history.json')])
       .then(function(res){
         var refl = res[0], qd = res[1];
-        var items = (refl && refl.items) || [];
+        var items = ((refl && refl.items) || []).slice(0, 3);
         if(!items.length) return;
         var qmap = {};
         ((qd && qd.items) || []).forEach(function(it){ if(it && it.date) qmap[it.date] = it; });
