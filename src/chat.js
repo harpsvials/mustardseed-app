@@ -4,8 +4,8 @@
 
 const CHAT_MODELS = ['@cf/qwen/qwen3.8-27b', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
 const RAW_BASE = 'https://raw.githubusercontent.com/harpsvials/mustardseed-app/main/';
-const PER_IP_HOUR = 12;      // 每 IP 每小时提问上限
-const GLOBAL_DAY = 120;      // 全站每日提问上限（免费 1 万 neurons/天，留余量给每日 QT 翻译）
+const PER_IP_HOUR = 120;     // 每 IP 每小时提问上限
+const GLOBAL_DAY = 1200;     // 全站每日提问上限
 const MAX_Q = 300;           // 单条提问字数上限
 const MAX_ANSWER_TOKENS = 400;   // 单条回答上限（降低单次 neurons 消耗）
 const CTX_LIMITS = [1600, 800];  // 送入模型的资料上下文长度，失败时降级
