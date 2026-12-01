@@ -5,8 +5,11 @@
 const CHAT_MODELS = ['@cf/qwen/qwen3.8-27b', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
 const RAW_BASE = 'https://raw.githubusercontent.com/harpsvials/mustardseed-app/main/';
 const PER_IP_HOUR = 12;      // 每 IP 每小时提问上限
-const GLOBAL_DAY = 300;      // 全站每日提问上限（保护 AI 额度）
+const GLOBAL_DAY = 120;      // 全站每日提问上限（免费 1 万 neurons/天，留余量给每日 QT 翻译）
 const MAX_Q = 300;           // 单条提问字数上限
+const MAX_ANSWER_TOKENS = 400;   // 单条回答上限（降低单次 neurons 消耗）
+const CTX_LIMITS = [1600, 800];  // 送入模型的资料上下文长度，失败时降级
+const CACHE_TTL = 14 * 86400;    // 答案缓存 14 天：重复问题不再消耗 AI 额度
 const STOP = new Set(['的', '了', '是', '我', '你', '他', '她', '它', '们', '吗', '呢', '吧', '啊', '什么', '怎么', '如何', '请问', '告诉', '一下', '可以', '能', '会', '有', '和', '与', '在', '为', '对', '请', '想', '知道', '关于', '网站', '里面', '内容']);
 
 let kbCache = null;
@@ -401,25 +404,74 @@ function pickText(r) {
 
 async function rateLimited(env, ip) {
   const kv = env.MUSTARDSEED_DATA;
-  if (!kv) return false;
+  if (!kv) return '';
   const now = Date.now();
   try {
     const k = 'chat-rl:' + ip;
     const cur = await kv.get(k, 'text');
     let o = cur ? JSON.parse(cur) : null;
     if (!o || now - o.t > 3600000) o = { n: 0, t: now };
-    if (o.n >= PER_IP_HOUR) return true;
+    if (o.n >= PER_IP_HOUR) return 'ip';
     o.n++;
     await kv.put(k, JSON.stringify(o), { expirationTtl: 3600 });
     const day = new Date(now + 8 * 3600000).toISOString().slice(0, 10);
     const gk = 'chat-g:' + day;
     const gcur = await kv.get(gk, 'text');
     let g = gcur ? JSON.parse(gcur) : { n: 0 };
-    if (g.n >= GLOBAL_DAY) return true;
+    if (g.n >= GLOBAL_DAY) return 'day';
     g.n++;
     await kv.put(gk, JSON.stringify(g), { expirationTtl: 172800 });
   } catch (_) {}
-  return false;
+  return '';
+}
+
+// 答案缓存：同一问题（忽略空格与标点）直接复用，省下 AI 额度
+function normQuestion(q) {
+  return String(q).toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+}
+
+async function cacheKey(q) {
+  const data = new TextEncoder().encode(normQuestion(q));
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return 'chat-a:' + [...new Uint8Array(buf)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// 调用失败（额度用尽 / 模型全挂）时回退计数，避免失败请求把每日额度吃掉
+async function rollbackRate(env, ip) {
+  const kv = env.MUSTARDSEED_DATA;
+  if (!kv) return;
+  try {
+    const k = 'chat-rl:' + ip;
+    const cur = await kv.get(k, 'text');
+    if (cur) {
+      const o = JSON.parse(cur);
+      if (o && o.n > 0) { o.n--; await kv.put(k, JSON.stringify(o), { expirationTtl: 3600 }); }
+    }
+    const day = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+    const gk = 'chat-g:' + day;
+    const gcur = await kv.get(gk, 'text');
+    if (gcur) {
+      const g = JSON.parse(gcur);
+      if (g && g.n > 0) { g.n--; await kv.put(gk, JSON.stringify(g), { expirationTtl: 172800 }); }
+    }
+  } catch (_) {}
+}
+
+async function readCache(env, q) {
+  const kv = env.MUSTARDSEED_DATA;
+  if (!kv) return '';
+  try {
+    const v = await kv.get(await cacheKey(q), 'text');
+    if (!v) return '';
+    const o = JSON.parse(v);
+    return (o && o.a) || '';
+  } catch (_) { return ''; }
+}
+
+async function writeCache(env, q, a) {
+  const kv = env.MUSTARDSEED_DATA;
+  if (!kv || !a) return;
+  try { await kv.put(await cacheKey(q), JSON.stringify({ a, t: Date.now() }), { expirationTtl: CACHE_TTL }); } catch (_) {}
 }
 
 export async function handleChat(request, env) {
@@ -430,8 +482,14 @@ export async function handleChat(request, env) {
   try { body = await request.json(); } catch (_) { return reply({ ok: false, error: 'bad-json' }, 400); }
   const q = String((body && body.message) || '').trim().slice(0, MAX_Q);
   if (!q) return reply({ ok: false, error: 'message-required' }, 400);
+  const cached = await readCache(env, q);
+  if (cached) return reply({ ok: true, answer: cached, cached: true });
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-  if (await rateLimited(env, ip)) {
+  const why = await rateLimited(env, ip);
+  if (why === 'day') {
+    return reply({ ok: false, error: 'daily-limit', answer: '今天的问答额度已用完，明天 08:00 后再来～' }, 429);
+  }
+  if (why === 'ip') {
     return reply({ ok: false, error: 'rate-limited', answer: '提问太频繁了，请稍后再试。' }, 429);
   }
   if (!env.AI || typeof env.AI.run !== 'function') return reply({ ok: false, error: 'no-ai' }, 503);
@@ -440,7 +498,7 @@ export async function handleChat(request, env) {
   const ctx = buildContext(site, verses, bg, ty);
   // 上下文过长可能超出模型输入上限：先试完整上下文，失败再降级到更短上下文。
   let lastErr = '';
-  for (const limit of [2600, 1200]) {
+  for (const limit of CTX_LIMITS) {
     const c = ctx.slice(0, limit);
     const user = '【网站资料、圣经经文与背景注释】\n' + (c || '（无相关资料）') + '\n【访客问题】\n' + q;
     for (const model of CHAT_MODELS) {
@@ -450,18 +508,31 @@ export async function handleChat(request, env) {
             { role: 'system', content: SYSTEM },
             { role: 'user', content: user }
           ],
-          max_tokens: 500,
+          max_tokens: MAX_ANSWER_TOKENS,
           temperature: 0.3
         };
         if (model.includes('qwen')) params.chat_template_kwargs = { enable_thinking: false };
         const r = await env.AI.run(model, params);
         const text = String(pickText(r) || '').trim();
-        if (text) return reply({ ok: true, answer: text });
+        if (text) {
+          await writeCache(env, q, text);
+          return reply({ ok: true, answer: text });
+        }
         lastErr = model + ':empty:' + JSON.stringify(r).slice(0, 200);
-      } catch (e) { lastErr = model + ':' + String(e && e.message || e); }
+      } catch (e) {
+        const msg = String(e && e.message || e);
+        lastErr = model + ':' + msg;
+        // 4006 = 免费 neurons 用完，换模型也没用，直接给出明确提示
+        if (msg.includes('4006') || msg.includes('neurons')) {
+          console.error('chat-ai-quota', msg.slice(0, 200));
+          await rollbackRate(env, ip);
+          return reply({ ok: false, error: 'quota', answer: '今天的 AI 额度已用完，明天 08:00 后恢复，抱歉。' }, 503);
+        }
+      }
     }
   }
   if (lastErr) console.error('chat-ai-error', lastErr);
+  await rollbackRate(env, ip);
   return reply({ ok: false, error: 'ai-failed', answer: '抱歉，暂时无法回答，请稍后再试。' }, 502);
 }
 
