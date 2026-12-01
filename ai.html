@@ -595,9 +595,12 @@ input{font-family:inherit}
   }
 
   /* ===== 提问 ===== */
+  // 与服务端 / App 保持同一套文案（服务端会直接返回 answer，这里只是兜底）
   var ERRORS = {
     'message-required': '先写一句想问的话，我再去找答案。',
-    'rate-limited': '问得有点快了，歇一会儿再问我吧。',
+    'rate-limited': '提问太频繁了，请稍后再试。',
+    'daily-limit': '今天的问答额度已用完，明天 08:00 后再来～',
+    'quota': '今天的 AI 额度已用完，明天 08:00 后恢复，抱歉。',
     'ai-failed': '我这边一时没答上来，稍后再试一次好吗？'
   };
 
@@ -629,6 +632,9 @@ input{font-family:inherit}
       var answer = '';
       if(data && data.ok && data.answer){
         answer = String(data.answer);
+      }else if(data && typeof data.answer === 'string' && data.answer.trim()){
+        // 限流 / 额度用尽时服务端会带回与 App 完全一致的提示语，优先展示
+        answer = data.answer.trim();
       }else{
         answer = ERRORS[(data && data.error) || 'ai-failed'] || ERRORS['ai-failed'];
       }
