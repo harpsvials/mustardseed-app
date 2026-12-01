@@ -2,7 +2,7 @@ name: mustardseed_app
 description: "芥菜种教会 mustardseed · 双语 App"
 publish_to: 'none'
 
-version: 1.0.0+1796073879
+version: 1.0.0+1796093427
 
 environment:
   sdk: ^3.13.5
@@ -30,4 +30,5 @@ flutter:
   assets:
     - assets/appdata.json
     - assets/logo.png
+    - assets/jiamo.png
     - assets/music/

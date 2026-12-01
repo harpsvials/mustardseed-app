@@ -5,7 +5,7 @@ import '../data/app_data.dart';
 import '../widgets/shared.dart';
 import 'about_page.dart';
 import 'testify_page.dart';
-import 'chat_page.dart';
+import '../jiamo/pages/chat_screen.dart';
 
 class HomePage extends StatelessWidget {
   final AppData data;
@@ -56,7 +56,7 @@ class HomePage extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ChatPage())),
+                MaterialPageRoute(builder: (_) => const JiamoChatScreen())),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
@@ -64,20 +64,20 @@ class HomePage extends StatelessWidget {
                   border: Border.all(color: AppColors.line)),
               child: Row(
                 children: [
-                  Icon(Icons.forum_outlined,
+                  Icon(Icons.auto_awesome_outlined,
                       size: 22, color: AppColors.mustard),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('网站问答',
+                        Text('芥末智能体',
                             style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.cream)),
                         const SizedBox(height: 3),
-                        Text('关于教会、讲道、见证、聚会与圣经，问我',
+                        Text('芥末 · 只回答这个网站里的内容',
                             style: TextStyle(
                                 fontSize: 12.5, color: AppColors.creamDim)),
                       ],
