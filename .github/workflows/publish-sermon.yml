@@ -1,0 +1,28 @@
+name: Publish pending sermon
+
+on:
+  schedule:
+    # 北京时间 2026-12-06 20:00（UTC 12:00）开放讲章
+    - cron: '0 12 6 12 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 合入讲章并重建知识库
+        run: python3 tools/publish_pending_sermon.py
+      - name: 提交
+        run: |
+          git config user.name "mustardseed-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add appdata/appdata.json app/assets/appdata.json chat-kb.json tools/hidden_sermons.txt
+          git diff --cached --quiet || git commit -m "讲章《圣经中十一和奉献》开放：同步 App 数据与知识库"
+          git push
