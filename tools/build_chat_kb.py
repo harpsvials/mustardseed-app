@@ -56,8 +56,15 @@ def main():
         if not os.path.exists(p):
             continue
         raw = open(p, encoding='utf-8').read()
+        raw = re.sub(r'<article[^>]*data-publish-at="[^"]*"[^>]*>[\s\S]*?</article>', ' ', raw)
         chunks += chunks_from(strip_html(raw), fn, title_of(raw, fb))
+    hidden = set()
+    hp = os.path.join(ROOT, 'tools', 'hidden_sermons.txt')
+    if os.path.exists(hp):
+        hidden = {ln.strip() for ln in open(hp, encoding='utf-8') if ln.strip()}
     for p in sorted(glob.glob(os.path.join(ROOT, 'sermons', '*.html'))):
+        if os.path.basename(p) in hidden:
+            continue
         raw = open(p, encoding='utf-8').read()
         fn = 'sermons/' + os.path.basename(p)
         chunks += chunks_from(strip_html(raw), fn, title_of(raw, os.path.basename(p)[:-5]))
