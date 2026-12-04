@@ -1,7 +1,30 @@
-name: Retime
-on: workflow_dispatch
+name: Retime sermon
+
+on:
+  push:
+    paths:
+      - tools/retime.trigger
+
+permissions:
+  contents: write
+
 jobs:
-  noop:
+  retime:
     runs-on: ubuntu-latest
     steps:
-      - run: echo ok
+      - uses: actions/checkout@v4
+      - name: 讲章开放时间改为 12 月 6 日 20:00
+        run: |
+          set -e
+          for f in "sermons.html" "en/sermons.html" "sermons/圣经中十一和奉献.html" "en/sermons/圣经中十一和奉献.html" "index.html" "en/index.html"; do
+            sed -i 's/2026-12-06T08:00:00+08:00/2026-12-06T20:00:00+08:00/g; s/2026-12-06 08:00/2026-12-06 20:00/g' "$f"
+          done
+          sed -i 's/12 月 6 日上午 8:00 开放/12 月 6 日晚上 8:00 开放/g' "sermons/圣经中十一和奉献.html"
+          sed -i 's/December 6 at 8:00 a.m./December 6 at 8:00 p.m./g' "en/sermons/圣经中十一和奉献.html"
+          rm -f tools/retime.trigger
+          git rm -q .github/workflows/retime.yml || true
+          git config user.name "mustardseed-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "讲章《圣经中十一和奉献》开放时间改为 12 月 6 日 20:00"
+          git push
