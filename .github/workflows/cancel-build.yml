@@ -7,6 +7,7 @@ on:
 
 permissions:
   actions: write
+  contents: write
 
 jobs:
   cancel:
@@ -16,6 +17,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh run list --workflow=build-apk.yml --limit 20 --json databaseId,status \
-            --jq '.[] | select(.status=="queued" or .status=="in_progress" or .status=="requested" or .status=="waiting") | .databaseId' \
-            | while read id; do echo "cancel $id"; gh run cancel "$id" || true; done
+          set -eu
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?per_page=100" --paginate \
+            --jq '.workflow_runs[] | select(.name=="Build App") | select(.status=="queued" or .status=="in_progress" or .status=="requested" or .status=="waiting") | .id' \
+            | tee /tmp/ids
+          while read -r id; do
+            [ -n "$id" ] && gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/cancel" -q '.status' || true
+          done < /tmp/ids
