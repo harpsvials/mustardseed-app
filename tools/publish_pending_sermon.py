@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # 把 tools/pending_sermon_29.json 合入 App 数据（幂等，可重复运行）。
-# 用途：讲章《圣经中十一和奉献》定时开放（2026-12-06 08:00 北京时间）。
+# 用途：讲章《圣经中十一和奉献》定时开放（2026-12-06 20:00 北京时间）。
 import json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
