@@ -8716,6 +8716,34 @@
     "topics": [
       {
         "label": {
+          "zh": "关于十一",
+          "en": "About the tithe"
+        },
+        "q": {
+          "zh": "在十一上你经历到怎样的祝福？你觉得为什么会有这样的经历？",
+          "en": "What blessing have you experienced through tithing? Why do you think that happened?"
+        },
+        "prompt": {
+          "zh": "十一不是失去，是把属于神的归给神。",
+          "en": "The tithe is not a loss; it is returning to God what belongs to Him."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于奉献",
+          "en": "About giving"
+        },
+        "q": {
+          "zh": "你知道奉献和十一各自代表什么吗？你觉得奉献是和上帝在交换祝福，还是甘心乐意的摆上呢？你对奉献有什么理解吗？",
+          "en": "Do you know what the tithe and giving each represent? Do you think giving is an exchange for blessing, or a willing offering? What is your understanding of giving?"
+        },
+        "prompt": {
+          "zh": "奉献不是交换，是看见需要之后的回应。",
+          "en": "Giving is not an exchange; it is a response to a need seen."
+        }
+      },
+      {
+        "label": {
           "zh": "关于敬拜：降服与亲密",
           "en": "About worship: surrender and intimacy"
         },
