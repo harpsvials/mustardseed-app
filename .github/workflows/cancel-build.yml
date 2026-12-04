@@ -1,0 +1,21 @@
+name: Cancel app builds
+
+on:
+  push:
+    paths:
+      - tools/cancel-build.trigger
+
+permissions:
+  actions: write
+
+jobs:
+  cancel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取消所有排队/运行中的 Build App
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run list --workflow=build-apk.yml --limit 20 --json databaseId,status \
+            --jq '.[] | select(.status=="queued" or .status=="in_progress" or .status=="requested" or .status=="waiting") | .databaseId' \
+            | while read id; do echo "cancel $id"; gh run cancel "$id" || true; done
