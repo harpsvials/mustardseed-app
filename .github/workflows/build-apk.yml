@@ -1,8 +1,7 @@
 name: Build App
 
 on:
-  push:
-    branches: [ main ]
+  # 默认不随每次推送打包 App；需要发版时在 Actions 里手动运行本工作流
   workflow_dispatch:
 
 jobs:
