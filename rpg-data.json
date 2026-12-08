@@ -1,9 +1,20 @@
 {
-  "updated": "2026-12-07 10:44",
-  "updatedLabel": "2026年12月7日 10:44",
+  "updated": "2026-12-08 15:11",
+  "updatedLabel": "2026年12月8日 15:11",
   "sourceUrl": "https://www.rpg-move.tw/category/rpg-daily/",
   "keepDays": 7,
   "items": [
+    {
+      "date": "2026-12-08",
+      "dateLabel": "2026年12月8日",
+      "weekday": "星期二",
+      "verseImage": "daily_20261208-1.jpg",
+      "verseImageUrl": "https://harpsvials.github.io/mustardseed-app/images/rpg/daily_20261208-1.jpg",
+      "prayerImage": "daily_20261208-2.jpg",
+      "prayerImageUrl": "https://harpsvials.github.io/mustardseed-app/images/rpg/daily_20261208-2.jpg",
+      "sourceUrl": "https://www.rpg-move.tw/daily1208/",
+      "title": "每日经文1208 - RPG复兴祷告总动员"
+    },
     {
       "date": "2026-12-07",
       "dateLabel": "2026年12月7日",
@@ -69,17 +80,6 @@
       "prayerImageUrl": "https://harpsvials.github.io/mustardseed-app/images/rpg/daily_20261202-2.jpg",
       "sourceUrl": "https://www.rpg-move.tw/daily1202/",
       "title": "每日经文1202 - RPG复兴祷告总动员"
-    },
-    {
-      "date": "2026-12-01",
-      "dateLabel": "2026年12月1日",
-      "weekday": "星期二",
-      "verseImage": "daily_20261201-1.jpg",
-      "verseImageUrl": "https://harpsvials.github.io/mustardseed-app/images/rpg/daily_20261201-1.jpg",
-      "prayerImage": "daily_20261201-2.jpg",
-      "prayerImageUrl": "https://harpsvials.github.io/mustardseed-app/images/rpg/daily_20261201-2.jpg",
-      "sourceUrl": "https://www.rpg-move.tw/daily1201/",
-      "title": "每日经文1201 - RPG复兴祷告总动员"
     }
   ]
 }
