@@ -1,0 +1,62 @@
+name: Reorder Discussion Topics
+
+# 一次性任务：把讨论题卡片改为倒序（最新的在最前），同步 App 数据。
+# 完成后本文件会被删除。
+on:
+  push:
+    paths:
+      - '.github/workflows/reorder-discussion.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  reorder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 讨论题改为倒序
+        run: |
+          python3 - <<'PY'
+          import re, json
+
+          PAGES = ["discussion.html", "en/discussion.html", "zh-Hant/discussion.html",
+                   "fr/discussion.html", "it/discussion.html", "ja/discussion.html", "ko/discussion.html"]
+
+          def reorder_page(path):
+              s = open(path, encoding="utf-8").read()
+              a = s.index('<div class="topics">') + len('<div class="topics">')
+              b = s.index('<!-- ===== 参与方式')
+              seg = s[a:b]
+              units = re.findall(r'(?:<!--[^\n]*-->\s*)?<section class="topic-card[\s\S]*?</section>', seg)
+              assert len(units) == 26, (path, len(units))
+              badges = [re.search(r'badge[^>]*>(Q\d+)<', u).group(1) for u in units]
+              if badges[0] == "Q26":
+                  print(path, "already"); return 0
+              assert badges == ["Q%d" % i for i in range(1, 27)], (path, badges[:3], badges[-3:])
+              out = s[:a] + "\n    " + "\n\n    ".join(reversed(units)) + "\n  " + s[b:]
+              json.loads(re.search(r'window.I18N = (\{.*\});</script>', out, re.S).group(1))
+              open(path, "w", encoding="utf-8").write(out)
+              print(path, "reversed"); return 1
+
+          changed = sum(reorder_page(p) for p in PAGES)
+          for p in ("appdata/appdata.json", "app/assets/appdata.json"):
+              d = json.load(open(p, encoding="utf-8")); t = d["discussion"]["topics"]
+              if t[0]["label"]["zh"] == "关于借贷":
+                  print(p, "already"); continue
+              t.reverse()
+              open(p, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+              print(p, "reversed"); changed += 1
+          print("changed", changed)
+          PY
+
+      - name: 提交
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo "无变化，跳过"; exit 0; fi
+          git config user.name "reorder-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add discussion.html en/discussion.html zh-Hant/discussion.html fr/discussion.html it/discussion.html ja/discussion.html ko/discussion.html appdata/appdata.json app/assets/appdata.json
+          git commit -m "讨论题改为倒序排列（新题在前，7 语言 + App 数据） [skip ci]"
+          git push
