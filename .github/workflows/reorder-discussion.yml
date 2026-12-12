@@ -1,6 +1,6 @@
 name: Reorder Discussion Topics
 
-# 一次性任务：把讨论题卡片改为倒序（最新的在最前），同步 App 数据。
+# 一次性任务 v2：把讨论题卡片改为倒序（最新的在最前），同步 App 数据。
 # 完成后本文件会被删除。
 on:
   push:
