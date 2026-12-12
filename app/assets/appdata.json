@@ -9049,6 +9049,34 @@
           "zh": "开心常常藏在很小的事里，说出来的那一刻，它会变得更亮。",
           "en": "Happiness often hides in the smallest things; the moment you say it out loud, it shines even brighter."
         }
+      },
+      {
+        "label": {
+          "zh": "关于钱财与心安",
+          "en": "About money and a settled heart"
+        },
+        "q": {
+          "zh": "“少有财宝，敬畏耶和华，强如多有财宝，烦乱不安”（箴 15:16）—— 你经历过“钱多了、心却更乱”的时刻吗？",
+          "en": "“Better is a little with the fear of Yahweh, than great treasure with trouble.” (Proverbs 15:16) — Have you ever had a season when you had more money but your heart grew more restless?"
+        },
+        "prompt": {
+          "zh": "财宝加增，心若没有安放之处，就只剩烦乱。",
+          "en": "When treasure grows and the heart has nowhere to rest, all that is left is turmoil."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于借贷",
+          "en": "About lending and borrowing"
+        },
+        "q": {
+          "zh": "向弟兄姊妹借钱、或借钱给弟兄姊妹，什么情况该借、什么情况该婉拒？“不指望偿还”是否等于不必事先说清约定？",
+          "en": "When is it right to lend to or borrow from brothers and sisters, and when is it right to decline? Does “not expecting repayment” mean we don’t need to agree on terms in advance?"
+        },
+        "prompt": {
+          "zh": "爱心要真，约定也要清；说清楚了，关系才走得远。",
+          "en": "Love should be sincere and terms should be clear; saying it plainly is what lets a relationship go the distance."
+        }
       }
     ]
   },
