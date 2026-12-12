@@ -8716,338 +8716,16 @@
     "topics": [
       {
         "label": {
-          "zh": "关于十一",
-          "en": "About the tithe"
+          "zh": "关于借贷",
+          "en": "About lending and borrowing"
         },
         "q": {
-          "zh": "在十一上你经历到怎样的祝福？你觉得为什么会有这样的经历？",
-          "en": "What blessing have you experienced through tithing? Why do you think that happened?"
+          "zh": "向弟兄姊妹借钱、或借钱给弟兄姊妹，什么情况该借、什么情况该婉拒？“不指望偿还”是否等于不必事先说清约定？",
+          "en": "When is it right to lend to or borrow from brothers and sisters, and when is it right to decline? Does “not expecting repayment” mean we don’t need to agree on terms in advance?"
         },
         "prompt": {
-          "zh": "十一不是失去，是把属于神的归给神。",
-          "en": "The tithe is not a loss; it is returning to God what belongs to Him."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于奉献",
-          "en": "About giving"
-        },
-        "q": {
-          "zh": "你知道奉献和十一各自代表什么吗？你觉得奉献是和上帝在交换祝福，还是甘心乐意的摆上呢？你对奉献有什么理解吗？",
-          "en": "Do you know what the tithe and giving each represent? Do you think giving is an exchange for blessing, or a willing offering? What is your understanding of giving?"
-        },
-        "prompt": {
-          "zh": "奉献不是交换，是看见需要之后的回应。",
-          "en": "Giving is not an exchange; it is a response to a need seen."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于敬拜：降服与亲密",
-          "en": "About worship: surrender and intimacy"
-        },
-        "q": {
-          "zh": "“屈膝跪拜”是把自己降服在主的主权下；“向着主亲嘴”指向与主亲密的关系。你的敬拜里「降服」和「亲密」哪一面更薄弱？是更容易顺服主，还是更容易亲近主？",
-          "en": "“Bowing the knee” is placing yourself under the Lord’s authority; “kissing the Lord” points to intimacy with Him. In your worship, which side is weaker—surrender or intimacy? Is it easier for you to obey the Lord, or to draw near to Him?"
-        },
-        "prompt": {
-          "zh": "真正的敬拜，既俯伏，也亲近。",
-          "en": "True worship both bows low and draws near."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于日常敬拜",
-          "en": "About everyday worship"
-        },
-        "q": {
-          "zh": "回想自己平时的敬拜，是从与主亲密的关系里自然流露出来的，还是更多在履行聚会的本分、完成仪式？本周可以用哪一件具体的小事来亲近主、维护这份关系？",
-          "en": "When you think of your usual worship, does it flow naturally from an intimate relationship with the Lord, or is it more about fulfilling the duty of attending gatherings and completing rituals? What one concrete little thing can you do this week to draw near to the Lord and nurture this relationship?"
-        },
-        "prompt": {
-          "zh": "敬拜不只在聚会里，也在日常小事里亲近主。",
-          "en": "Worship is not only in the gathering; it is also drawing near in the small things of daily life."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于门徒",
-          "en": "About discipleship"
-        },
-        "q": {
-          "zh": "你是否愿意委身在教会跟随耶稣的话语，成为耶稣基督的门徒？如果你愿意，你有什么方面需要调整的吗？",
-          "en": "Are you willing to commit yourself in the church, following Jesus' words, and become a disciple of Jesus Christ? If you are willing, what areas in your life need adjusting?"
-        },
-        "prompt": {
-          "zh": "门徒不是头衔，是每天都重新跟上去的选择。",
-          "en": "Discipleship is not a title; it is the choice to follow again each day."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于传福音",
-          "en": "About evangelism"
-        },
-        "q": {
-          "zh": "耶稣要求教会传福音和教导人成为祂的门徒，对此你有什么想法吗？你想要向谁传福音，你觉得自己要怎样做？",
-          "en": "Jesus asked the church to preach the gospel and teach people to become His disciples—what do you think about that? Who would you like to share the gospel with, and how do you think you should do it?"
-        },
-        "prompt": {
-          "zh": "福音先是传给人听，再是陪人走成门徒。",
-          "en": "The gospel reaches ears first, then walks with people until they become disciples."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于 AI",
-          "en": "About AI"
-        },
-        "q": {
-          "zh": "你使用过 AI 吗？你认为 AI 最有用的是什么？",
-          "en": "Have you ever used AI? What do you think is the most useful thing about AI?"
-        },
-        "prompt": {
-          "zh": "工具是中性的，关键在用它的人，为什么要用、怎么用。",
-          "en": "The tool is neutral; what matters is who uses it—and why, and how."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于 AI 与末世",
-          "en": "AI and the Last Days"
-        },
-        "q": {
-          "zh": "你认为未来的兽会不会是以 AI 智能体的形式出现？基督徒应该怎么面对 AI 带来的挑战。",
-          "en": "Do you think the coming “beast” could appear in the form of AI agents? How should Christians face the challenges that AI brings?"
-        },
-        "prompt": {
-          "zh": "技术会更新，掌权的仍是那位不改变的主。",
-          "en": "Technology is updated; the Lord who reigns does not change."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于管教",
-          "en": "On Discipline"
-        },
-        "q": {
-          "zh": "你被天父用以上三种方法管教过吗？如果有，请分享。（1. 微声的责备；2. 承受自然的结果；3. 苦难与环境的磨炼）",
-          "en": "Have you ever been disciplined by the Father through the three ways above? If so, please share. (1. A quiet rebuke; 2. Living with the natural consequences; 3. Refinement through hardship and circumstances)"
-        },
-        "prompt": {
-          "zh": "管教不是天父放手不管，而是他不肯让你走远。",
-          "en": "Discipline is not the Father letting go of you—it is His refusal to let you drift far."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于改变",
-          "en": "On Change"
-        },
-        "q": {
-          "zh": "你被天父管教过后，有什么改变吗？",
-          "en": "After the Father disciplined you, what changed?"
-        },
-        "prompt": {
-          "zh": "改变，是管教留下的印记。",
-          "en": "Change is the mark that discipline leaves behind."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于五饼二鱼",
-          "en": "Five Loaves and Two Fish"
-        },
-        "q": {
-          "zh": "你生命里那个“五饼二鱼”是什么？你愿意摆上和奉献让耶稣来使用吗？",
-          "en": "What is the “five loaves and two fish” in your life? Are you willing to offer it up and let Jesus use it?"
-        },
-        "prompt": {
-          "zh": "摆上的虽小，神迹却大。",
-          "en": "What we offer may be small, but the miracle is great."
-        }
-      },
-      {
-        "label": {
-          "zh": "在争战中得胜",
-          "en": "Victory in the Battle"
-        },
-        "q": {
-          "zh": "你最近感受到的“争战”，是在和谁争战？要怎样才能让耶稣在争战中得胜呢？",
-          "en": "The “battle” you have felt recently—who are you really fighting? How can you let Jesus gain the victory in that battle?"
-        },
-        "prompt": {
-          "zh": "你争战的对象，从来不是身边的人。",
-          "en": "The one you fight against is never the people beside you."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于两个王",
-          "en": "Two Kings"
-        },
-        "q": {
-          "zh": "你有没有觉得自己心中有两个王？如果有，哪个在你的生命中更强盛一些？生命中不同的王如何影响我们的选择和内心争战？",
-          "en": "Do you ever feel there are two kings in your heart? If so, which one is stronger in your life right now? How do the different kings in our lives shape our choices and the battle within?"
-        },
-        "prompt": {
-          "zh": "心里的王，决定你脚下的路与心里的平安。",
-          "en": "The king in your heart decides the road you walk and the peace within."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于争战",
-          "en": "The Battle Within"
-        },
-        "q": {
-          "zh": "我们该如何面对并处理内心的各种冲突与争战？分享最近一件让你在争战的事情。",
-          "en": "How should we face and handle the conflicts and battles within us? Share one recent thing you are battling with."
-        },
-        "prompt": {
-          "zh": "争战不是羞耻，而是把内心真实带到神面前的开始。",
-          "en": "The battle is not shame — it is the beginning of bringing your heart honestly before God."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于天堂地狱",
-          "en": "Heaven & Hell"
-        },
-        "q": {
-          "zh": "结合“叛逆孩子拒绝父母之爱”的比喻，我们该如何帮助大家理解“上帝是慈爱的，但拒绝神的人会陷入痛苦/地狱的光景”这一难题？",
-          "en": "Using the parable of the rebellious child who rejects his parents’ love, how can we help people understand this difficulty — “God is loving, yet those who reject Him fall into pain/hell”?"
-        },
-        "prompt": {
-          "zh": "不是上帝要人受苦，而是拒绝爱，让人活在痛苦里。",
-          "en": "It is not God who makes people suffer; rejecting love keeps them in pain."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于五个词",
-          "en": "Five Words"
-        },
-        "q": {
-          "zh": "在了解“欣嫩子谷”、“塔塔鲁斯”、“阴间/哈迪斯”、“乐园”与“火湖”的差异后，这对你认识死后的审判与神的拯救有什么新澄清？",
-          "en": "After learning the differences between “the Valley of Hinnom,” “Tartarus,” “Hades,” “Paradise,” and “the Lake of Fire,” what new clarity does this bring to your understanding of judgment after death and God’s salvation?"
-        },
-        "prompt": {
-          "zh": "把词语看清楚，才知道神要救的是什么。",
-          "en": "When you see the words clearly, you see what God came to save."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于神的国",
-          "en": "The Kingdom of God"
-        },
-        "q": {
-          "zh": "耶稣说“神的国就在你们心里”，你如何在日常生活或教会彼此相爱中，真实体会神掌权的平安与天国的实际？",
-          "en": "Jesus said, “the kingdom of God is within you.” How can you truly experience the peace of God’s reign and the reality of the kingdom in daily life or in loving one another in the church?"
-        },
-        "prompt": {
-          "zh": "神的国不在远方，就在你心里掌权。",
-          "en": "The kingdom of God is not far away; it reigns within you."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于饶恕",
-          "en": "Forgiveness"
-        },
-        "q": {
-          "zh": "活在仇恨和苦毒中就像“浅尝地狱的滋味”。面对关系中的伤害，我们如何靠着基督的爱迈出饶恕的第一步？",
-          "en": "Living in hatred and bitterness is like “tasting a foretaste of hell.” Facing hurts in relationships, how can we take the first step of forgiveness through the love of Christ?"
-        },
-        "prompt": {
-          "zh": "饶恕不是忘记，而是把审判交给爱。",
-          "en": "Forgiveness is not forgetting; it is handing judgment over to love."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于医治",
-          "en": "About Healing"
-        },
-        "q": {
-          "zh": "在你的心中，你觉得上帝会医治什么样的人，你觉得上帝为什么要医治我们？",
-          "en": "In your heart, who do you think God heals, and why do you think God heals us?"
-        },
-        "prompt": {
-          "zh": "每个被医治的生命，都是神爱我们的证明。",
-          "en": "Every healed life is proof of God's love for us."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于见证",
-          "en": "About Testimony"
-        },
-        "q": {
-          "zh": "我们得医治之后，为什么要作见证？当你亲耳听到、亲眼看见别人得到上帝医治的时候，你会有怎样的感受或者想法？",
-          "en": "After we are healed, why should we give testimony? When you hear or see someone else being healed by God, how do you feel, and what do you think?"
-        },
-        "prompt": {
-          "zh": "见证不是我们的功劳，而是把荣耀归给那一位医治者。",
-          "en": "Testimony is not our own credit, but giving glory to the Healer."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于撑船",
-          "en": "About pushing the boat out"
-        },
-        "q": {
-          "zh": "当你处在又疲劳、又软弱的境况中的时候，好像彼得整夜劳力却什么都没有捕获，你还愿意为耶稣撑船吗？说说你的感受。",
-          "en": "When you are weary and weak, like Peter who toiled all night and caught nothing, are you still willing to push the boat out for Jesus? Tell us how you feel."
-        },
-        "prompt": {
-          "zh": "整夜一无所获之后，耶稣仍邀请你再一次把船开到水深之处。",
-          "en": "After a night of catching nothing, Jesus still invites you to push out once more into the deep."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于呼召",
-          "en": "About the call"
-        },
-        "q": {
-          "zh": "当你想到耶稣两次教导彼得他们捕鱼的时候，在你记忆重合这两次相似的事件的时候，你内心是怎样感受？",
-          "en": "When you think of Jesus teaching Peter and the others to fish twice, when these two similar events overlap in your memory, how do you feel inside?"
-        },
-        "prompt": {
-          "zh": "两次相似的水深之处，是耶稣不变的爱与耐心的呼召。",
-          "en": "Two similar deep waters are Jesus’ unchanging call of love and patience."
-        }
-      },
-      {
-        "label": {
-          "zh": "关于梦想",
-          "en": "About dreams"
-        },
-        "q": {
-          "zh": "如果你有用不完的钱，你最想做什么事情？",
-          "en": "If you had more money than you could ever spend, what would you most want to do?"
-        },
-        "prompt": {
-          "zh": "钱不用来花，就只是一串数字——你想用它，换什么？",
-          "en": "Money that isn’t spent is just a string of digits—what would you trade it for?"
-        }
-      },
-      {
-        "label": {
-          "zh": "关于开心",
-          "en": "About happiness"
-        },
-        "q": {
-          "zh": "分享你最近最开心\n的一件事？",
-          "en": "Share the happiest thing\nthat happened to you lately?"
-        },
-        "prompt": {
-          "zh": "开心常常藏在很小的事里，说出来的那一刻，它会变得更亮。",
-          "en": "Happiness often hides in the smallest things; the moment you say it out loud, it shines even brighter."
+          "zh": "爱心要真，约定也要清；说清楚了，关系才走得远。",
+          "en": "Love should be sincere and terms should be clear; saying it plainly is what lets a relationship go the distance."
         }
       },
       {
@@ -9066,16 +8744,338 @@
       },
       {
         "label": {
-          "zh": "关于借贷",
-          "en": "About lending and borrowing"
+          "zh": "关于开心",
+          "en": "About happiness"
         },
         "q": {
-          "zh": "向弟兄姊妹借钱、或借钱给弟兄姊妹，什么情况该借、什么情况该婉拒？“不指望偿还”是否等于不必事先说清约定？",
-          "en": "When is it right to lend to or borrow from brothers and sisters, and when is it right to decline? Does “not expecting repayment” mean we don’t need to agree on terms in advance?"
+          "zh": "分享你最近最开心\n的一件事？",
+          "en": "Share the happiest thing\nthat happened to you lately?"
         },
         "prompt": {
-          "zh": "爱心要真，约定也要清；说清楚了，关系才走得远。",
-          "en": "Love should be sincere and terms should be clear; saying it plainly is what lets a relationship go the distance."
+          "zh": "开心常常藏在很小的事里，说出来的那一刻，它会变得更亮。",
+          "en": "Happiness often hides in the smallest things; the moment you say it out loud, it shines even brighter."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于梦想",
+          "en": "About dreams"
+        },
+        "q": {
+          "zh": "如果你有用不完的钱，你最想做什么事情？",
+          "en": "If you had more money than you could ever spend, what would you most want to do?"
+        },
+        "prompt": {
+          "zh": "钱不用来花，就只是一串数字——你想用它，换什么？",
+          "en": "Money that isn’t spent is just a string of digits—what would you trade it for?"
+        }
+      },
+      {
+        "label": {
+          "zh": "关于呼召",
+          "en": "About the call"
+        },
+        "q": {
+          "zh": "当你想到耶稣两次教导彼得他们捕鱼的时候，在你记忆重合这两次相似的事件的时候，你内心是怎样感受？",
+          "en": "When you think of Jesus teaching Peter and the others to fish twice, when these two similar events overlap in your memory, how do you feel inside?"
+        },
+        "prompt": {
+          "zh": "两次相似的水深之处，是耶稣不变的爱与耐心的呼召。",
+          "en": "Two similar deep waters are Jesus’ unchanging call of love and patience."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于撑船",
+          "en": "About pushing the boat out"
+        },
+        "q": {
+          "zh": "当你处在又疲劳、又软弱的境况中的时候，好像彼得整夜劳力却什么都没有捕获，你还愿意为耶稣撑船吗？说说你的感受。",
+          "en": "When you are weary and weak, like Peter who toiled all night and caught nothing, are you still willing to push the boat out for Jesus? Tell us how you feel."
+        },
+        "prompt": {
+          "zh": "整夜一无所获之后，耶稣仍邀请你再一次把船开到水深之处。",
+          "en": "After a night of catching nothing, Jesus still invites you to push out once more into the deep."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于见证",
+          "en": "About Testimony"
+        },
+        "q": {
+          "zh": "我们得医治之后，为什么要作见证？当你亲耳听到、亲眼看见别人得到上帝医治的时候，你会有怎样的感受或者想法？",
+          "en": "After we are healed, why should we give testimony? When you hear or see someone else being healed by God, how do you feel, and what do you think?"
+        },
+        "prompt": {
+          "zh": "见证不是我们的功劳，而是把荣耀归给那一位医治者。",
+          "en": "Testimony is not our own credit, but giving glory to the Healer."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于医治",
+          "en": "About Healing"
+        },
+        "q": {
+          "zh": "在你的心中，你觉得上帝会医治什么样的人，你觉得上帝为什么要医治我们？",
+          "en": "In your heart, who do you think God heals, and why do you think God heals us?"
+        },
+        "prompt": {
+          "zh": "每个被医治的生命，都是神爱我们的证明。",
+          "en": "Every healed life is proof of God's love for us."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于饶恕",
+          "en": "Forgiveness"
+        },
+        "q": {
+          "zh": "活在仇恨和苦毒中就像“浅尝地狱的滋味”。面对关系中的伤害，我们如何靠着基督的爱迈出饶恕的第一步？",
+          "en": "Living in hatred and bitterness is like “tasting a foretaste of hell.” Facing hurts in relationships, how can we take the first step of forgiveness through the love of Christ?"
+        },
+        "prompt": {
+          "zh": "饶恕不是忘记，而是把审判交给爱。",
+          "en": "Forgiveness is not forgetting; it is handing judgment over to love."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于神的国",
+          "en": "The Kingdom of God"
+        },
+        "q": {
+          "zh": "耶稣说“神的国就在你们心里”，你如何在日常生活或教会彼此相爱中，真实体会神掌权的平安与天国的实际？",
+          "en": "Jesus said, “the kingdom of God is within you.” How can you truly experience the peace of God’s reign and the reality of the kingdom in daily life or in loving one another in the church?"
+        },
+        "prompt": {
+          "zh": "神的国不在远方，就在你心里掌权。",
+          "en": "The kingdom of God is not far away; it reigns within you."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于五个词",
+          "en": "Five Words"
+        },
+        "q": {
+          "zh": "在了解“欣嫩子谷”、“塔塔鲁斯”、“阴间/哈迪斯”、“乐园”与“火湖”的差异后，这对你认识死后的审判与神的拯救有什么新澄清？",
+          "en": "After learning the differences between “the Valley of Hinnom,” “Tartarus,” “Hades,” “Paradise,” and “the Lake of Fire,” what new clarity does this bring to your understanding of judgment after death and God’s salvation?"
+        },
+        "prompt": {
+          "zh": "把词语看清楚，才知道神要救的是什么。",
+          "en": "When you see the words clearly, you see what God came to save."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于天堂地狱",
+          "en": "Heaven & Hell"
+        },
+        "q": {
+          "zh": "结合“叛逆孩子拒绝父母之爱”的比喻，我们该如何帮助大家理解“上帝是慈爱的，但拒绝神的人会陷入痛苦/地狱的光景”这一难题？",
+          "en": "Using the parable of the rebellious child who rejects his parents’ love, how can we help people understand this difficulty — “God is loving, yet those who reject Him fall into pain/hell”?"
+        },
+        "prompt": {
+          "zh": "不是上帝要人受苦，而是拒绝爱，让人活在痛苦里。",
+          "en": "It is not God who makes people suffer; rejecting love keeps them in pain."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于争战",
+          "en": "The Battle Within"
+        },
+        "q": {
+          "zh": "我们该如何面对并处理内心的各种冲突与争战？分享最近一件让你在争战的事情。",
+          "en": "How should we face and handle the conflicts and battles within us? Share one recent thing you are battling with."
+        },
+        "prompt": {
+          "zh": "争战不是羞耻，而是把内心真实带到神面前的开始。",
+          "en": "The battle is not shame — it is the beginning of bringing your heart honestly before God."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于两个王",
+          "en": "Two Kings"
+        },
+        "q": {
+          "zh": "你有没有觉得自己心中有两个王？如果有，哪个在你的生命中更强盛一些？生命中不同的王如何影响我们的选择和内心争战？",
+          "en": "Do you ever feel there are two kings in your heart? If so, which one is stronger in your life right now? How do the different kings in our lives shape our choices and the battle within?"
+        },
+        "prompt": {
+          "zh": "心里的王，决定你脚下的路与心里的平安。",
+          "en": "The king in your heart decides the road you walk and the peace within."
+        }
+      },
+      {
+        "label": {
+          "zh": "在争战中得胜",
+          "en": "Victory in the Battle"
+        },
+        "q": {
+          "zh": "你最近感受到的“争战”，是在和谁争战？要怎样才能让耶稣在争战中得胜呢？",
+          "en": "The “battle” you have felt recently—who are you really fighting? How can you let Jesus gain the victory in that battle?"
+        },
+        "prompt": {
+          "zh": "你争战的对象，从来不是身边的人。",
+          "en": "The one you fight against is never the people beside you."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于五饼二鱼",
+          "en": "Five Loaves and Two Fish"
+        },
+        "q": {
+          "zh": "你生命里那个“五饼二鱼”是什么？你愿意摆上和奉献让耶稣来使用吗？",
+          "en": "What is the “five loaves and two fish” in your life? Are you willing to offer it up and let Jesus use it?"
+        },
+        "prompt": {
+          "zh": "摆上的虽小，神迹却大。",
+          "en": "What we offer may be small, but the miracle is great."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于改变",
+          "en": "On Change"
+        },
+        "q": {
+          "zh": "你被天父管教过后，有什么改变吗？",
+          "en": "After the Father disciplined you, what changed?"
+        },
+        "prompt": {
+          "zh": "改变，是管教留下的印记。",
+          "en": "Change is the mark that discipline leaves behind."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于管教",
+          "en": "On Discipline"
+        },
+        "q": {
+          "zh": "你被天父用以上三种方法管教过吗？如果有，请分享。（1. 微声的责备；2. 承受自然的结果；3. 苦难与环境的磨炼）",
+          "en": "Have you ever been disciplined by the Father through the three ways above? If so, please share. (1. A quiet rebuke; 2. Living with the natural consequences; 3. Refinement through hardship and circumstances)"
+        },
+        "prompt": {
+          "zh": "管教不是天父放手不管，而是他不肯让你走远。",
+          "en": "Discipline is not the Father letting go of you—it is His refusal to let you drift far."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于 AI 与末世",
+          "en": "AI and the Last Days"
+        },
+        "q": {
+          "zh": "你认为未来的兽会不会是以 AI 智能体的形式出现？基督徒应该怎么面对 AI 带来的挑战。",
+          "en": "Do you think the coming “beast” could appear in the form of AI agents? How should Christians face the challenges that AI brings?"
+        },
+        "prompt": {
+          "zh": "技术会更新，掌权的仍是那位不改变的主。",
+          "en": "Technology is updated; the Lord who reigns does not change."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于 AI",
+          "en": "About AI"
+        },
+        "q": {
+          "zh": "你使用过 AI 吗？你认为 AI 最有用的是什么？",
+          "en": "Have you ever used AI? What do you think is the most useful thing about AI?"
+        },
+        "prompt": {
+          "zh": "工具是中性的，关键在用它的人，为什么要用、怎么用。",
+          "en": "The tool is neutral; what matters is who uses it—and why, and how."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于传福音",
+          "en": "About evangelism"
+        },
+        "q": {
+          "zh": "耶稣要求教会传福音和教导人成为祂的门徒，对此你有什么想法吗？你想要向谁传福音，你觉得自己要怎样做？",
+          "en": "Jesus asked the church to preach the gospel and teach people to become His disciples—what do you think about that? Who would you like to share the gospel with, and how do you think you should do it?"
+        },
+        "prompt": {
+          "zh": "福音先是传给人听，再是陪人走成门徒。",
+          "en": "The gospel reaches ears first, then walks with people until they become disciples."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于门徒",
+          "en": "About discipleship"
+        },
+        "q": {
+          "zh": "你是否愿意委身在教会跟随耶稣的话语，成为耶稣基督的门徒？如果你愿意，你有什么方面需要调整的吗？",
+          "en": "Are you willing to commit yourself in the church, following Jesus' words, and become a disciple of Jesus Christ? If you are willing, what areas in your life need adjusting?"
+        },
+        "prompt": {
+          "zh": "门徒不是头衔，是每天都重新跟上去的选择。",
+          "en": "Discipleship is not a title; it is the choice to follow again each day."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于日常敬拜",
+          "en": "About everyday worship"
+        },
+        "q": {
+          "zh": "回想自己平时的敬拜，是从与主亲密的关系里自然流露出来的，还是更多在履行聚会的本分、完成仪式？本周可以用哪一件具体的小事来亲近主、维护这份关系？",
+          "en": "When you think of your usual worship, does it flow naturally from an intimate relationship with the Lord, or is it more about fulfilling the duty of attending gatherings and completing rituals? What one concrete little thing can you do this week to draw near to the Lord and nurture this relationship?"
+        },
+        "prompt": {
+          "zh": "敬拜不只在聚会里，也在日常小事里亲近主。",
+          "en": "Worship is not only in the gathering; it is also drawing near in the small things of daily life."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于敬拜：降服与亲密",
+          "en": "About worship: surrender and intimacy"
+        },
+        "q": {
+          "zh": "“屈膝跪拜”是把自己降服在主的主权下；“向着主亲嘴”指向与主亲密的关系。你的敬拜里「降服」和「亲密」哪一面更薄弱？是更容易顺服主，还是更容易亲近主？",
+          "en": "“Bowing the knee” is placing yourself under the Lord’s authority; “kissing the Lord” points to intimacy with Him. In your worship, which side is weaker—surrender or intimacy? Is it easier for you to obey the Lord, or to draw near to Him?"
+        },
+        "prompt": {
+          "zh": "真正的敬拜，既俯伏，也亲近。",
+          "en": "True worship both bows low and draws near."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于奉献",
+          "en": "About giving"
+        },
+        "q": {
+          "zh": "你知道奉献和十一各自代表什么吗？你觉得奉献是和上帝在交换祝福，还是甘心乐意的摆上呢？你对奉献有什么理解吗？",
+          "en": "Do you know what the tithe and giving each represent? Do you think giving is an exchange for blessing, or a willing offering? What is your understanding of giving?"
+        },
+        "prompt": {
+          "zh": "奉献不是交换，是看见需要之后的回应。",
+          "en": "Giving is not an exchange; it is a response to a need seen."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于十一",
+          "en": "About the tithe"
+        },
+        "q": {
+          "zh": "在十一上你经历到怎样的祝福？你觉得为什么会有这样的经历？",
+          "en": "What blessing have you experienced through tithing? Why do you think that happened?"
+        },
+        "prompt": {
+          "zh": "十一不是失去，是把属于神的归给神。",
+          "en": "The tithe is not a loss; it is returning to God what belongs to Him."
         }
       }
     ]
