@@ -704,6 +704,14 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
 
   // ===== 默想与写给神的信：按日期取 qt-reflection.json =====
   var reflectData = null;
+  // 个别日期抓取时思考题被并进了正文段落（question 为空、正文多出一段），
+  // 渲染时若 question 为空且正文 >=2 段，把最后一段按思考题样式显示。
+  function normalizeReflBlock(sec){
+    var ps = (sec.paragraphs || []).filter(Boolean);
+    var q = sec.question || '';
+    if(!q && ps.length >= 2) q = ps.pop();
+    return { heading: sec.heading || '', paragraphs: ps, question: q };
+  }
   function renderReflection(d){
     var box = document.getElementById('qtReflect');
     var body = document.getElementById('qtReflectBody');
@@ -714,10 +722,11 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
     if(r.date && d && d.date && r.date !== d.date){ box.hidden = true; return; }
     var html = '';
     r.reflection.forEach(function(sec){
+      var nb = normalizeReflBlock(sec);
       html += '<div class="qt-ref-block">';
-      if(sec.heading) html += '<h4>' + sec.heading + '</h4>';
-      (sec.paragraphs || []).forEach(function(p){ html += '<p>' + p + '</p>'; });
-      if(sec.question) html += '<p class="qt-ref-q">' + sec.question + '</p>';
+      if(nb.heading) html += '<h4>' + nb.heading + '</h4>';
+      nb.paragraphs.forEach(function(p){ html += '<p>' + p + '</p>'; });
+      if(nb.question) html += '<p class="qt-ref-q">' + nb.question + '</p>';
       html += '</div>';
     });
     body.innerHTML = html;
@@ -831,10 +840,11 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
           var rhtml = '';
           (it.reflection || []).forEach(function(blk){
             if(!blk) return;
+            var nb = normalizeReflBlock(blk);
             rhtml += '<div class="qt-ref-block">';
-            if(blk.heading) rhtml += '<h4>' + escapeHtml(blk.heading) + '</h4>';
-            (blk.paragraphs || []).forEach(function(p){ if(p) rhtml += '<p>' + escapeHtml(p) + '</p>'; });
-            if(blk.question) rhtml += '<p class="qt-ref-q">思考：' + escapeHtml(blk.question) + '</p>';
+            if(nb.heading) rhtml += '<h4>' + escapeHtml(nb.heading) + '</h4>';
+            nb.paragraphs.forEach(function(p){ if(p) rhtml += '<p>' + escapeHtml(p) + '</p>'; });
+            if(nb.question) rhtml += '<p class="qt-ref-q">思考：' + escapeHtml(nb.question) + '</p>';
             rhtml += '</div>';
           });
           var rbox = card.querySelector('.qt-hist-refl');

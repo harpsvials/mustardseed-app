@@ -550,7 +550,7 @@ function parseEnQT(html) {
     .filter(Boolean);
 
   const headingRe = /^(.{1,80}?)\s*\((\d+)\s*:\s*(\d+)\s*[–\-—~]\s*(\d+)\)$/;
-  const cueRe = /^(Think|Reflect|Ponder|Meditate|Consider|Examine|Imagine|Recall|Remember|Evaluate|Assess|Identify|What|How|Do you|Have you|In what|Where|Why|When|Ask|Is there|Can you|Take a moment|Pray|Thank|Praise|Confess|Commit|Choose|Seek|Name|List|Write|Share|Describe|Discuss|Explain)/i;
+  const cueRe = /^(Think|Reflect|Ponder|Meditate|Consider|Examine|Imagine|Recall|Remember|Evaluate|Assess|Identify|What|How|Do you|Have you|In what|Where|Why|When|Ask|Is there|Can you|Take a moment|Pray|Thank|Praise|Confess|Commit|Choose|Seek|Name|List|Write|Share|Describe|Discuss|Explain|Pause|Picture|Read|Re-read|Reread|Review|Look at|Look back|Look closely|Stop and|Stop for|Spend|Set aside|Journal)/i;
 
   const sections = [];
   for (let i = 0; i < blocks.length; i++) {
