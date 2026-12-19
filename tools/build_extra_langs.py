@@ -205,6 +205,10 @@ def patch_locale_qt(html, lang):
     html = html.replace("'/api/data?f=qt-reflection.json'", "'/api/data?f=off.json'")
     html = html.replace("'qt-reflection-history.json'", "'off-reflection-history.json'")
     html = html.replace("'qt-data-history.json'", "'off-data-history.json'")
+    # 静态兜底：经文出处直接写成该语言的通行译本，避免加载前闪出旧的 CKJV 占位文字
+    cfg0 = QT_LANG_CFG[lang]
+    vlabel = cfg0['versePrefix'] + cfg0['qtName']
+    html = re.sub(r'(<p class="qt-verses-src">)[\s\S]*?(</p>)', lambda m: m.group(1) + vlabel + m.group(2), html, count=1)
     js = open(os.path.join(ROOT, 'tools', 'l10n', 'qt_lang.js'), encoding='utf-8').read()
     cfg = json.dumps(QT_LANG_CFG[lang], ensure_ascii=False)
     block = '<script>window.__QT_LANG_CFG__=' + cfg + ';</script>\n<script>\n' + js + '\n</script>'
