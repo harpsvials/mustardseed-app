@@ -534,6 +534,29 @@ function parseEnQT(html) {
   const mRead = html.match(/class="sub_title">([\s\S]*?)<\/div>/);
   if (!mDate || !mTitle || !mRead) throw new Error('en-qt-structure');
 
+  // 日期行：Dec 19, 2026 (SAT)
+  const mDay = html.match(/class="today_m">([\s\S]*?)<\/div>/);
+  let dateLabel = '', weekday = '';
+  if (mDay) {
+    const t = plainText(mDay[1]);
+    const wm = t.match(/^(.*?)\s*\(([A-Za-z]{3})\)\s*$/);
+    const WD3 = { MON: 'Monday', TUE: 'Tuesday', WED: 'Wednesday', THU: 'Thursday', FRI: 'Friday', SAT: 'Saturday', SUN: 'Sunday' };
+    dateLabel = wm ? wm[1].trim() : t;
+    weekday = wm ? (WD3[wm[2].toUpperCase()] || wm[2]) : '';
+  }
+
+  // 经文正文（NIV）：bible words 区的 listTxt（节号）+ listCon（经文）
+  const iBible = html.indexOf('id="max_content"');
+  const iReflScan = html.indexOf('<!-- Reflection-->');
+  const scoped = iBible >= 0 && iReflScan > iBible ? html.slice(iBible, iReflScan) : html;
+  const verses = [];
+  for (const m of scoped.matchAll(/<div class="listTxt">\s*(\d+)\s*<\/div>\s*<div class="listCon">([\s\S]*?)<\/div>/g)) {
+    const body = m[2].replace(/<span[^>]*>\s*ORD\s*<\/span>/gi, 'ORD');
+    verses.push({ n: Number(m[1]), text: plainText(body) });
+  }
+  const mCopy = html.match(/THE HOLY BIBLE[^<]+/);
+  const copyright = mCopy ? plainText(mCopy[0]) : '';
+
   const iRefl = html.indexOf('<!-- Reflection-->');
   const iLetter = html.indexOf('<!--  Letter to God -->');
   const reflPart = iRefl >= 0 && iLetter > iRefl ? html.slice(iRefl, iLetter) : '';
@@ -572,10 +595,15 @@ function parseEnQT(html) {
 
   return {
     date: mDate[1],
+    dateLabel,
+    weekday,
     title: plainText(mTitle[1]),
     reading: plainText(mRead[1]),
+    verses,
+    copyright,
     sections: sections.filter((s) => s.heading),
     letter,
+    sourceUrl: QT_EN_HOME + '?OD=' + mDate[1],
     chars: reflectionText.length + letter.length
   };
 }
@@ -798,9 +826,57 @@ function tpeLabelDate(ymd) {
   return `${y}年${m}月${d}日`;
 }
 
+// —— 英文 QT 原版：抓 Duranno Living Life 英文页，原样存 qt-en.json（不经过翻译），供 en/qt.html 直接展示 ——
+async function updateEnQT(env) {
+  const kv = env.MUSTARDSEED_DATA;
+  if (!kv) return 'en-qt: no-kv';
+  let en;
+  try {
+    en = parseEnQT(await fetchEnQT());
+  } catch (e) {
+    return `en-qt-fail: ${e.message}`;
+  }
+  if (!en.title || !en.verses.length || !en.sections.length) return 'en-qt-skip: incomplete';
+  const now = tpe();
+  const hhmm = `${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}`;
+  const data = {
+    date: en.date,
+    dateLabel: en.dateLabel,
+    weekday: en.weekday,
+    title: en.title,
+    reading: en.reading,
+    verses: en.verses,
+    copyright: en.copyright || '',
+    sections: en.sections,
+    letter: en.letter,
+    sourceUrl: en.sourceUrl,
+    sourceLabel: 'Duranno · Living Life (English QT)',
+    updated: `${tpeDate()} ${hhmm}`,
+    updatedLabel: `${en.dateLabel || tpeDate()} ${hhmm}`.trim(),
+  };
+  let prev = null;
+  try { prev = JSON.parse(await kv.get('qt-en.json', 'text')); } catch (_) {}
+  if (prev && prev.date === data.date && prev.title === data.title && prev.letter === data.letter &&
+      JSON.stringify(prev.sections) === JSON.stringify(data.sections) &&
+      JSON.stringify(prev.verses) === JSON.stringify(data.verses)) {
+    return 'en-qt-unchanged';
+  }
+  let history = [];
+  try {
+    const rawHistory = await kv.get('qt-en-history.json', 'text');
+    const parsed = rawHistory ? JSON.parse(rawHistory) : null;
+    if (parsed && Array.isArray(parsed.items)) history = parsed.items;
+  } catch (_) {}
+  const items = [data, ...history.filter((it) => it && it.date && it.date !== data.date)]
+    .slice(0, REFLECTION_KEEP_DAYS);
+  await kv.put('qt-en-history.json', JSON.stringify({ keepDays: REFLECTION_KEEP_DAYS, updated: data.updated, items }, null, 2) + '\n');
+  await kv.put('qt-en.json', JSON.stringify(data, null, 2) + '\n');
+  return `en-qt-ok: ${data.date} ${data.title}`;
+}
+
 export async function updateDaily(env) {
   const qt = await updateQT(env);
-  const results = await Promise.allSettled([updateRPG(env), updateReflection(env)]);
+  const results = await Promise.allSettled([updateRPG(env), updateReflection(env), updateEnQT(env)]);
   const tails = results.map((r) => (r.status === 'fulfilled' ? r.value : `error: ${r.reason}`));
   return [qt, ...tails];
 }

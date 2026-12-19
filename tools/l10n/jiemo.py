@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """jiemo.html 的 en / ja / ko 译文表。每条: (简体, English, 日本語, 한국어)"""
 PAGE = 'jiemo.html'
-ANCHOR = '</footer>'
+ANCHOR = '<button class="theme-toggle" id="themeToggle"'
 
 META = {
     'en': {

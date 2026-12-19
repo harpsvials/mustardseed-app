@@ -392,6 +392,8 @@ const API_DATA_FILES = [
   'qt-data-history.json',
   'qt-reflection.json',
   'qt-reflection-history.json',
+  'qt-en.json',
+  'qt-en-history.json',
   'rpg-data.json',
   'notice.json',
   'version.json',

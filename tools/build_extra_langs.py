@@ -120,13 +120,15 @@ else if(n.nodeType===1){if(n.tagName==='SCRIPT'||n.tagName==='STYLE')return;if(n
 try{walk(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')walk(m.target);else for(var i=0;i<m.addedNodes.length;i++)walk(m.addedNodes[i]);});}).observe(document.body,{childList:true,subtree:true,characterData:true});}catch(e){}
 })();</script>"""
 
-LANG_BAR_CSS = ('<style>\n/* 语言切换（简/英/日/韩） */\n'
-                '.ms-langs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;'
-                'font-size:12px;line-height:1.6;margin:14px auto 0;padding:0 12px;max-width:680px;opacity:.9}\n'
-                '.ms-langs a{color:inherit;padding:3px 10px;border:1px solid currentColor;border-radius:999px;'
-                'text-decoration:none;opacity:.75}\n'
+LANG_BAR_CSS = ('<style>\n/* 语言切换（简/英/日/韩）：页头紧凑药丸，与全站语言栏同步 */\n'
+                '.ms-langs{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;align-items:center;'
+                'font-size:12px;line-height:1.5;margin:0;padding:0}\n'
+                '.ms-langs a{color:inherit;padding:2px 8px;border:1px solid currentColor;border-radius:999px;'
+                'text-decoration:none;opacity:.72;white-space:nowrap}\n'
                 '.ms-langs a:hover{opacity:1;border-color:#E0AE33;color:#E0AE33}\n'
                 '.ms-langs a.on{border-color:#E0AE33;color:#E0AE33;font-weight:600;opacity:1}\n'
+                '@media (max-width:640px){.top,.top-in,.dl-header{flex-wrap:wrap}.top .ms-langs,.top-in .ms-langs,.dl-header .ms-langs{flex-basis:100%;justify-content:center;order:9}}\n'
+                '@media (min-width:641px){.top .ms-langs{margin:0 4px}}\n'
                 '</style>\n')
 
 
@@ -150,20 +152,46 @@ def inject_css_before_head_end(html):
     return html.replace('</head>', LANG_BAR_CSS + '</head>', 1)
 
 
+def patch_en_qt(html):
+    """英文灵修页改用 Duranno 英文原版 QT：停掉中文数据源，清空中文占位，追加英文渲染脚本。"""
+    # 空 boot，避免先闪出中文占位内容
+    html = re.sub(r'(<script type="application/json" id="qt-boot">)[\s\S]*?(</script>)',
+                  r'\1{"date":"","topic":"","reading":"","dateLabel":"","weekday":""}\2', html, count=1)
+    # 清空静态中文占位文字（由英文脚本填入）
+    for pid in ['qtTopic', 'qtSubtitle', 'headDate', 'dateA', 'weekA', 'dateB', 'weekB', 'qtBook', 'qtNum', 'updated']:
+        html = re.sub(r'(<(\w+)[^>]*id="%s"[^>]*>)[\s\S]*?(</\2>)' % pid, r'\1\3', html, count=1)
+    # 停掉中文数据源（日/韩页仍用中文数据 + 本地化界面）
+    html = html.replace("'/api/data?f=qt-data.json'", "'/api/data?f=off.json'")
+    html = html.replace("'/qt-data.json?ts='", "'/__off__.json?ts='")
+    html = html.replace("'/api/data?f=qt-reflection.json'", "'/api/data?f=off.json'")
+    html = html.replace("'qt-reflection-history.json'", "'off-reflection-history.json'")
+    html = html.replace("'qt-data-history.json'", "'off-data-history.json'")
+    js = open(os.path.join(ROOT, 'tools', 'l10n', 'qt_en.js'), encoding='utf-8').read()
+    block = '<script>\n' + js + '\n</script>'
+    assert '</body>' in html
+    return html.replace('</body>', block + '\n</body>', 1)
+
+
 def build(root_page, lang, data, anchor):
     """anchor: 子串，语言栏插在其前面（如 '</footer>' 或 '</section>\n  </div>\n </div>'）。"""
     src = open(os.path.join(ROOT, root_page), encoding='utf-8').read()
     src = re.sub(r'\n?\s*<nav class="ms-langs"[^>]*>.*?</nav>', '', src, flags=re.S)
-    src = re.sub(r'<style>\n/\* 语言切换（简/英/日/韩） \*/.*?</style>\n', '', src, flags=re.S)
+    src = re.sub(r'<style>\n/\* 语言切换（简/英/日/韩）[^\n]*\*/.*?</style>\n', '', src, flags=re.S)
     page = os.path.basename(root_page)
     html = translate_markup(src, lang, data['texts'], data.get('attrs', []), data.get('js', []))
     html = fix_head(html, lang, page, data['meta'])
     html = add_hreflang(html, page)
     html = prefix_assets(html, lang)
-    html = inject_css_before_head_end(html)
-    assert anchor in html, (root_page, anchor)
-    html = html.replace(anchor, '  ' + langbar(page, lang) + '\n' + anchor, 1)
+    if page == 'qt.html':
+        # 灵修页的语言切换用 shared.js 注入的页头 #langBar，不插 ms-langs
+        pass
+    else:
+        html = inject_css_before_head_end(html)
+        assert anchor in html, (root_page, anchor)
+        html = html.replace(anchor, langbar(page, lang) + '\n' + anchor, 1)
     if page == 'qt.html' and lang != 'zh-CN':
+        if lang == 'en':
+            html = patch_en_qt(html)
         html = html.replace('</body>', DATE_LOC_JS.replace('__LANG__', lang) + '\n</body>', 1)
     outdir = os.path.join(ROOT, lang)
     os.makedirs(outdir, exist_ok=True)
@@ -181,16 +209,17 @@ if __name__ == '__main__':
         data = {'texts': m.TEXTS, 'attrs': m.ATTRS, 'js': m.JS, 'meta': m.META}
         for lang in LANGS:
             print('built', build(m.PAGE, lang, data, m.ANCHOR))
-        # 根目录的简体页面也补上语言切换入口（qt 已有 shared.js 注入的 #langBar）
+        # 根目录的简体页面也补上页头语言切换入口（qt 已有 shared.js 注入的 #langBar）
         if name != 'qt':
             rootp = os.path.join(ROOT, m.PAGE)
             html = open(rootp, encoding='utf-8').read()
-            if 'ms-langs' not in html:
-                html = inject_css_before_head_end(html)
-                assert m.ANCHOR in html, m.PAGE
-                html = html.replace(m.ANCHOR, '  ' + langbar(m.PAGE, 'zh-CN') + '\n' + m.ANCHOR, 1)
-                open(rootp, 'w', encoding='utf-8').write(html)
-                print('root langbar added to', m.PAGE)
+            html = re.sub(r'\n?\s*<nav class="ms-langs"[^>]*>.*?</nav>', '', html, flags=re.S)
+            html = re.sub(r'<style>\n/\* 语言切换（简/英/日/韩）[^\n]*\*/.*?</style>\n', '', html, flags=re.S)
+            html = inject_css_before_head_end(html)
+            assert m.ANCHOR in html, m.PAGE
+            html = html.replace(m.ANCHOR, langbar(m.PAGE, 'zh-CN') + '\n' + m.ANCHOR, 1)
+            open(rootp, 'w', encoding='utf-8').write(html)
+            print('root langbar synced to', m.PAGE)
 
     # jiamo.html 是旧地址跳转到 jiemo.html 的小页：为三种语言各放一份
     src = open(os.path.join(ROOT, 'jiamo.html'), encoding='utf-8').read()

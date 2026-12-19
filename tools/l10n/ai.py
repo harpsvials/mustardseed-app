@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """ai.html 的 en / ja / ko 译文表。每条: (简体, English, 日本語, 한국어)"""
 PAGE = 'ai.html'
-ANCHOR = '<div class="ver">'
+ANCHOR = '<div class="top-acts">'
 
 META = {
     'en': {

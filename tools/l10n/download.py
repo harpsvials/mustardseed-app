@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """download.html 的 en / ja / ko 译文表。每条: (简体, English, 日本語, 한국어)"""
 PAGE = 'download.html'
-ANCHOR = '</footer>'
+ANCHOR = '<a class="dl-back" href="index.html">'
 
 META = {
     'en': {

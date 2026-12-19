@@ -15,7 +15,7 @@
 <link rel="icon" href="../favicon.ico">
 <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Noto+Sans:wght@300;400;500&amp;family=Noto+Serif:wght@400;600;700&amp;family=Noto+Sans+JP:wght@300;400;500;700&amp;family=Noto+Sans+KR:wght@300;400;500;700&amp;display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="../src/site.css">
+<link rel="stylesheet" href="../src/site.css?v=20261219a">
 <link rel="canonical" href="https://www.zhuzhouchurch.com/en/qt.html">
   <link rel="alternate" hreflang="zh-CN" href="https://www.zhuzhouchurch.com/qt.html">
   <link rel="alternate" hreflang="en" href="https://www.zhuzhouchurch.com/en/qt.html">
@@ -352,13 +352,6 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
   .qt-topic,.qt-reading{animation:none}
 }
 </style>
-<style>
-/* 语言切换（简/英/日/韩） */
-.ms-langs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:12px;line-height:1.6;margin:14px auto 0;padding:0 12px;max-width:680px;opacity:.9}
-.ms-langs a{color:inherit;padding:3px 10px;border:1px solid currentColor;border-radius:999px;text-decoration:none;opacity:.75}
-.ms-langs a:hover{opacity:1;border-color:#E0AE33;color:#E0AE33}
-.ms-langs a.on{border-color:#E0AE33;color:#E0AE33;font-weight:600;opacity:1}
-</style>
 </head>
 <body class="page-qt">
 <div class="page">
@@ -404,7 +397,7 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
       <section class="qt-sheet" id="qtSheet" aria-label="Today's quiet time">
         <div class="qt-head">
           <span class="qt-kicker">Quiet Time · Today</span>
-          <span class="qt-day" id="headDate">2026年11月8日 · 星期日</span>
+          <span class="qt-day" id="headDate"></span>
         </div>
 
         <div class="qt-textsize" role="group" aria-label="Text size">
@@ -417,15 +410,15 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
 
         <article class="qt-sticker qt-topic">
           <span class="qt-tag">Today's topic</span>
-          <h2 id="qtTopic">悲惨的审判</h2>
-          <p class="qt-sub" id="qtSubtitle">仅有极少数存留</p>
-          <p class="qt-stamp"><span id="dateA">2026年11月8日</span><i class="qt-dot"></i><span id="weekA">星期日</span></p>
+          <h2 id="qtTopic"></h2>
+          <p class="qt-sub" id="qtSubtitle"></p>
+          <p class="qt-stamp"><span id="dateA"></span><i class="qt-dot"></i><span id="weekA"></span></p>
         </article>
 
         <article class="qt-sticker qt-reading">
           <span class="qt-tag">Scripture reading</span>
-          <p class="qt-range"><span class="qt-book" id="qtBook">阿摩司书</span><span class="qt-num" id="qtNum">3：9～15</span></p>
-          <p class="qt-stamp"><span id="dateB">2026年11月8日</span><i class="qt-dot"></i><span id="weekB">星期日</span></p>
+          <p class="qt-range"><span class="qt-book" id="qtBook"></span><span class="qt-num" id="qtNum"></span></p>
+          <p class="qt-stamp"><span id="dateB"></span><i class="qt-dot"></i><span id="weekB"></span></p>
         </article>
 
         <section class="qt-verses" id="qtVerses" hidden aria-label="Today's Scripture text">
@@ -443,7 +436,7 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
         </section>
 
         <p class="qt-meta">
-          <span id="updated">Updated 2026年11月8日 20:32 (Taipei time)</span>
+          <span id="updated"></span>
           <span class="qt-sep">·</span>
           <span>Source:<a href="https://www.youtube.com/@CGNChinese_%E6%B4%BB%E6%BD%91%E7%9A%84%E7%94%9F%E5%91%BD" target="_blank" rel="noopener">CGN Chinese · Living Life (YouTube)</a></span>
         </p>
@@ -502,25 +495,11 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
 
   <footer>
     <nav id="siteNavFoot" class="foot-nav"></nav>mustard<span class="seed">·</span>seed — <span data-i18n="footer.tag">May every sharing fall like a seed into the soil</span> <a class="foot-privacy" href="privacy.html" data-i18n="footer.privacy">Privacy Policy</a> <a class="foot-app" href="https://zhuzhouchurch.com/api/apk" target="_blank" rel="noopener" data-i18n="footer.app">App Download</a>
-    <nav class="ms-langs" aria-label="Language"><a href="../qt.html" hreflang="zh-CN">简体</a><a class="on" href="qt.html" hreflang="en">EN</a><a href="../ja/qt.html" hreflang="ja">日本語</a><a href="../ko/qt.html" hreflang="ko">한국어</a></nav>
-</footer>
+  </footer>
 
 </div>
 
-<script type="application/json" id="qt-boot">
-{
-  "date": "2026-11-27",
-  "dateLabel": "2026年11月27日",
-  "weekday": "星期五",
-  "topic": "装在瓦器里的 天上宝贝",
-  "subtitle": "",
-  "reading": "哥林多后书4：1～10",
-  "sourceUrl": "https://www.youtube.com/watch?v=uvoiEUxyuYE",
-  "sourceName": "CGN中文台·活泼的生命",
-  "updated": "2026-11-27 04:36",
-  "updatedLabel": "2026年11月27日 04:36"
-}
-</script>
+<script type="application/json" id="qt-boot">{"date":"","topic":"","reading":"","dateLabel":"","weekday":""}</script>
 <script type="application/json" id="rpg-boot">
 {
   "updated": "2026-11-27 04:36",
@@ -608,8 +587,8 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
   ]
 }
 </script>
-<script src="../src/i18n.js"></script>
-<script src="../src/shared.js?v=20261130a"></script>
+<script src="../src/i18n.js?v=20261219a"></script>
+<script src="../src/shared.js?v=20261219a"></script>
 <script>
 (function(){
   /* ===== 正文字号：本机记忆，85%–140% ===== */
@@ -768,10 +747,10 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
 
   try{
     Promise.all([
-      fetch('/api/data?f=qt-data.json', {cache:'no-store'})
+      fetch('/api/data?f=off.json', {cache:'no-store'})
         .then(function(r){ return r.ok ? r.json() : null; })
         .catch(function(){ return null; }),
-      fetch('/qt-data.json?ts=' + Date.now(), {cache:'no-store'})
+      fetch('/__off__.json?ts=' + Date.now(), {cache:'no-store'})
         .then(function(r){ return r.ok ? r.json() : null; })
         .catch(function(){ return null; })
     ]).then(function(list){
@@ -784,7 +763,7 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
   }catch(e){}
 
   try{
-    fetch('/api/data?f=qt-reflection.json', {cache:'no-store'})
+    fetch('/api/data?f=off.json', {cache:'no-store'})
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){ if(j && j.reflection){ reflectData = j; renderReflection(data); } })
       .catch(function(){});
@@ -803,7 +782,7 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
         .then(function(r){ return r.ok ? r.json() : null; })
         .catch(function(){ return null; });
     }
-    Promise.all([getJson('qt-reflection-history.json'), getJson('qt-data-history.json')])
+    Promise.all([getJson('off-reflection-history.json'), getJson('off-data-history.json')])
       .then(function(res){
         var refl = res[0], qd = res[1];
         var items = ((refl && refl.items) || []).slice(0, 3);
@@ -1004,6 +983,157 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
       if(pick && pick.items && pick.items.length) renderRpg(pick, {fromRepo: pick === repo});
     });
   }catch(e){}
+})();
+</script>
+<script>
+/* 英文灵修页：QT 正文直接使用 Duranno Living Life 英文原版（qt-en.json），不经过中文数据与翻译 */
+(function(){
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function $(id){return document.getElementById(id);}
+  function setText(id,v){var el=$(id); if(el) el.textContent=v||'';}
+  function getJson(f){
+    return fetch('/api/data?f='+f,{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null;})
+      .catch(function(){return null;});
+  }
+  function norm(sec){
+    var ps=(sec.paragraphs||[]).filter(Boolean);
+    var q=sec.question||'';
+    if(!q&&ps.length>=2) q=ps.pop();
+    return {heading:sec.heading||'',paragraphs:ps,question:q};
+  }
+  function todayTaipei(){
+    try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date()); }catch(e){ return ''; }
+  }
+  function setStale(show,label){
+    var note=$('staleNote'); if(!note) return;
+    if(show){
+      note.innerHTML='Today\u2019s content isn\u2019t updated yet. Showing the word for <b id="staleDate">'+esc(label||'')+'</b>.';
+      note.hidden=false;
+    } else note.hidden=true;
+  }
+
+  function renderToday(d){
+    if(!d||!d.title) return;
+    setText('qtTopic',d.title);
+    var sub=$('qtSubtitle'); if(sub){sub.textContent='';sub.hidden=true;}
+    var m=String(d.reading||'').match(/^(.*?)\s*(\d+:\d+(?:\s*-\s*\d+)?)$/);
+    setText('qtBook', m?m[1]:d.reading);
+    setText('qtNum', m?m[2].replace(/\s+/g,''):'');
+    var stamp=[d.dateLabel,d.weekday].filter(Boolean).join(' · ');
+    setText('headDate',stamp);
+    setText('dateA',d.dateLabel); setText('weekA',d.weekday);
+    setText('dateB',d.dateLabel); setText('weekB',d.weekday);
+    var today=todayTaipei();
+    setStale(!!(d.date&&today&&d.date!==today), d.dateLabel);
+
+    /* 经文：NIV 原版 */
+    var vbox=$('qtVerses'), vlist=$('qtVerseList');
+    if(vbox&&vlist){
+      if(d.verses&&d.verses.length){
+        var vh='';
+        d.verses.forEach(function(v){ vh+='<li><b>'+esc(v.n)+'</b><span>'+esc(v.text)+'</span></li>'; });
+        vlist.innerHTML=vh; vbox.hidden=false;
+        var h3=vbox.querySelector('h3'); if(h3) h3.textContent="Today's Scripture";
+        var vsrc=vbox.querySelector('.qt-verses-src');
+        if(vsrc) vsrc.innerHTML='Scripture (NIV) · <a href="'+esc(d.sourceUrl||'https://www.duranno.com/livinglife/qt/')+'" target="_blank" rel="noopener">Duranno · Living Life (English QT)</a>'+(d.copyright?' · '+esc(d.copyright):'');
+      } else { vbox.hidden=true; }
+    }
+
+    /* 默想 + Letter to God：英文原版 */
+    var rbox=$('qtReflect'), rbody=$('qtReflectBody'), letter=$('qtLetter');
+    if(rbox&&rbody&&letter){
+      if(d.sections&&d.sections.length){
+        var rh='';
+        d.sections.forEach(function(sec){
+          var nb=norm(sec);
+          rh+='<div class="qt-ref-block">';
+          if(nb.heading) rh+='<h4>'+esc(nb.heading)+'</h4>';
+          nb.paragraphs.forEach(function(p){ rh+='<p>'+esc(p)+'</p>'; });
+          if(nb.question) rh+='<p class="qt-ref-q">'+esc(nb.question)+'</p>';
+          rh+='</div>';
+        });
+        rbody.innerHTML=rh;
+        letter.textContent=d.letter||'';
+        var hs=rbox.querySelectorAll('h3');
+        if(hs[0]) hs[0].textContent='Reflection';
+        if(hs[1]) hs[1].textContent='Letter to God';
+        var src=rbox.querySelector('.qt-reflect-src');
+        if(src) src.innerHTML='Reflection &amp; Letter to God from <a href="'+esc(d.sourceUrl||'https://www.duranno.com/livinglife/qt/')+'" target="_blank" rel="noopener">Duranno · Living Life (English QT)</a>';
+        rbox.hidden=false;
+      } else { rbox.hidden=true; }
+    }
+
+    /* 更新说明与资料来源 */
+    var upd=$('updated'); if(upd) upd.textContent='Updated '+(d.updatedLabel||d.dateLabel||'');
+    var meta=document.querySelector('#qtSheet .qt-meta');
+    if(meta){
+      var spans=meta.querySelectorAll('span');
+      var last=spans[spans.length-1];
+      if(last) last.innerHTML='Source: <a href="https://www.duranno.com/livinglife/qt/" target="_blank" rel="noopener">Duranno · Living Life (English QT)</a>';
+    }
+  }
+
+  /* 往期灵修：英文最近 3 天 */
+  function renderHistory(j){
+    var sec=$('qtHistory'), list=$('qtHistList');
+    if(!sec||!list) return;
+    var items=((j&&j.items)||[]).slice(0,3);
+    if(!items.length) return;
+    var html='';
+    items.forEach(function(it){
+      var title=it.title||'', reading=it.reading||'';
+      html+='<article class="qt-hist-item">';
+      html+='<button type="button" class="qt-hist-head" aria-expanded="false">';
+      html+='<span class="qt-hist-date">'+esc(it.dateLabel||it.date||'')+'</span>';
+      html+='<span class="qt-hist-main"><span class="qt-hist-title">'+esc(title)+'</span>';
+      if(reading) html+='<span class="qt-hist-reading">'+esc(reading)+'</span>';
+      html+='</span>';
+      html+='<svg class="qt-hist-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+      html+='</button>';
+      html+='<div class="qt-hist-body" hidden>';
+      if(it.verses&&it.verses.length){
+        html+='<section class="qt-verses"><h3>Scripture</h3><ol class="qt-hist-verses">';
+        it.verses.forEach(function(v){ html+='<li><b>'+esc(v.n)+'</b><span>'+esc(v.text)+'</span></li>'; });
+        html+='</ol></section>';
+      }
+      var rhtml='';
+      (it.sections||[]).forEach(function(sec2){
+        var nb=norm(sec2);
+        rhtml+='<div class="qt-ref-block">';
+        if(nb.heading) rhtml+='<h4>'+esc(nb.heading)+'</h4>';
+        nb.paragraphs.forEach(function(p){ if(p) rhtml+='<p>'+esc(p)+'</p>'; });
+        if(nb.question) rhtml+='<p class="qt-ref-q">'+esc(nb.question)+'</p>';
+        rhtml+='</div>';
+      });
+      html+='<div class="qt-hist-refl">'+rhtml+'</div>';
+      if(it.letter) html+='<p class="qt-letter">'+esc(it.letter)+'</p>';
+      html+='<p class="qt-reflect-src">From <a href="'+esc(it.sourceUrl||'https://www.duranno.com/livinglife/qt/')+'" target="_blank" rel="noopener">Duranno · Living Life (English QT)</a></p>';
+      html+='</div></article>';
+    });
+    list.innerHTML=html;
+    sec.hidden=false;
+    var cards=list.querySelectorAll('.qt-hist-item');
+    for(var i=0;i<cards.length;i++){
+      (function(card){
+        var head=card.querySelector('.qt-hist-head'), body=card.querySelector('.qt-hist-body');
+        head.addEventListener('click',function(){
+          var open=card.classList.toggle('open');
+          body.hidden=!open;
+          head.setAttribute('aria-expanded',open?'true':'false');
+        });
+      })(cards[i]);
+    }
+  }
+
+  function showUnavailable(){
+    var topic=$('qtTopic'); if(topic&&!topic.textContent) topic.textContent="Today's English quiet time is not available yet.";
+  }
+
+  getJson('qt-en.json').then(function(d){
+    if(d&&d.title){ renderToday(d); } else { showUnavailable(); }
+  });
+  getJson('qt-en-history.json').then(renderHistory).catch(function(){});
 })();
 </script>
 <script>/* 日期本地化：把数据源里的“2026年11月27日 · 星期五”转为当前语言写法 */

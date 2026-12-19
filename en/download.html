@@ -22,7 +22,7 @@
 <link rel="icon" href="../favicon.ico">
 <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&amp;family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="../src/site.css?v=20261130a">
+<link rel="stylesheet" href="../src/site.css?v=20261219a">
 <script>
 (function(){
   try{
@@ -167,11 +167,13 @@ html[data-theme="light"] .dl-btn:hover{box-shadow:0 6px 18px rgba(84,62,24,.16);
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"芥菜种教会","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, macOS, Windows","downloadUrl":["https://zhuzhouchurch.com/api/apk","https://github.com/harpsvials/mustardseed-app/releases/download/app-downloads/mustardseed-ios-unsigned.ipa","https://github.com/harpsvials/mustardseed-app/releases/download/app-downloads/mustardseed-macos.dmg","https://github.com/harpsvials/mustardseed-app/releases/download/app-downloads/mustardseed-windows.zip"],"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}
 </script>
 <style>
-/* 语言切换（简/英/日/韩） */
-.ms-langs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:12px;line-height:1.6;margin:14px auto 0;padding:0 12px;max-width:680px;opacity:.9}
-.ms-langs a{color:inherit;padding:3px 10px;border:1px solid currentColor;border-radius:999px;text-decoration:none;opacity:.75}
+/* 语言切换（简/英/日/韩）：页头紧凑药丸，与全站语言栏同步 */
+.ms-langs{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;align-items:center;font-size:12px;line-height:1.5;margin:0;padding:0}
+.ms-langs a{color:inherit;padding:2px 8px;border:1px solid currentColor;border-radius:999px;text-decoration:none;opacity:.72;white-space:nowrap}
 .ms-langs a:hover{opacity:1;border-color:#E0AE33;color:#E0AE33}
 .ms-langs a.on{border-color:#E0AE33;color:#E0AE33;font-weight:600;opacity:1}
+@media (max-width:640px){.top,.top-in,.dl-header{flex-wrap:wrap}.top .ms-langs,.top-in .ms-langs,.dl-header .ms-langs{flex-basis:100%;justify-content:center;order:9}}
+@media (min-width:641px){.top .ms-langs{margin:0 4px}}
 </style>
 </head>
 <body class="page-download">
@@ -181,7 +183,8 @@ html[data-theme="light"] .dl-btn:hover{box-shadow:0 6px 18px rgba(84,62,24,.16);
   <header class="dl-header">
     <a class="logo" href="index.html" aria-label="Mustard Seed Church home">mustard<span class="dot">·</span>seed</a>
     <div class="dl-head-actions">
-      <a class="dl-back" href="index.html">
+<nav class="ms-langs" aria-label="Language"><a href="../download.html" hreflang="zh-CN">简体</a><a class="on" href="download.html" hreflang="en">EN</a><a href="../ja/download.html" hreflang="ja">日本語</a><a href="../ko/download.html" hreflang="ko">한국어</a></nav>
+<a class="dl-back" href="index.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         <span>Back to Home</span>
       </a>
@@ -353,7 +356,6 @@ html[data-theme="light"] .dl-btn:hover{box-shadow:0 6px 18px rgba(84,62,24,.16);
       <a class="site-link" href="about.html">About</a>
     </nav>
     <p class="foot-copy">mustard<span class="seed">·</span>seed — May every sharing fall like a seed into the soil <a class="foot-privacy" href="privacy.html">Privacy Policy</a> <a class="foot-app" href="download.html" aria-current="page">App Download</a></p>
-  <nav class="ms-langs" aria-label="Language"><a href="../download.html" hreflang="zh-CN">简体</a><a class="on" href="download.html" hreflang="en">EN</a><a href="../ja/download.html" hreflang="ja">日本語</a><a href="../ko/download.html" hreflang="ko">한국어</a></nav>
 </footer>
 
 </div>

@@ -286,11 +286,13 @@ input{font-family:inherit}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <style>
-/* 语言切换（简/英/日/韩） */
-.ms-langs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:12px;line-height:1.6;margin:14px auto 0;padding:0 12px;max-width:680px;opacity:.9}
-.ms-langs a{color:inherit;padding:3px 10px;border:1px solid currentColor;border-radius:999px;text-decoration:none;opacity:.75}
+/* 语言切换（简/英/日/韩）：页头紧凑药丸，与全站语言栏同步 */
+.ms-langs{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;align-items:center;font-size:12px;line-height:1.5;margin:0;padding:0}
+.ms-langs a{color:inherit;padding:2px 8px;border:1px solid currentColor;border-radius:999px;text-decoration:none;opacity:.72;white-space:nowrap}
 .ms-langs a:hover{opacity:1;border-color:#E0AE33;color:#E0AE33}
 .ms-langs a.on{border-color:#E0AE33;color:#E0AE33;font-weight:600;opacity:1}
+@media (max-width:640px){.top,.top-in,.dl-header{flex-wrap:wrap}.top .ms-langs,.top-in .ms-langs,.dl-header .ms-langs{flex-basis:100%;justify-content:center;order:9}}
+@media (min-width:641px){.top .ms-langs{margin:0 4px}}
 </style>
 </head>
 <body>
@@ -306,8 +308,9 @@ input{font-family:inherit}
       </div>
       <div class="who-sub">からし種</div>
     </div>
-    <div class="top-acts">
-      <button class="icon-btn" id="btnHistory" aria-label="やりとりの記録">
+    <nav class="ms-langs" aria-label="Language"><a href="../ai.html" hreflang="zh-CN">简体</a><a href="../en/ai.html" hreflang="en">EN</a><a class="on" href="ai.html" hreflang="ja">日本語</a><a href="../ko/ai.html" hreflang="ko">한국어</a></nav>
+<div class="top-acts">
+<button class="icon-btn" id="btnHistory" aria-label="やりとりの記録">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.6V9h4.4"/><path d="M12 8v4.4l3 1.7"/></svg>
         <span class="badge" id="badge" hidden>0</span>
       </button>
@@ -385,7 +388,6 @@ input{font-family:inherit}
           <div class="sec-title">コンテンツの出典</div>
           <p>zhuzhouchurch.com —— からし種教会のサイトです。説教、証し、紹介はすべてそこが基準です。</p>
           <a class="web-link" href="https://zhuzhouchurch.com" target="_blank" rel="noopener">からし種のサイトへ ↗</a>
-  <nav class="ms-langs" aria-label="Language"><a href="../ai.html" hreflang="zh-CN">简体</a><a href="../en/ai.html" hreflang="en">EN</a><a class="on" href="ai.html" hreflang="ja">日本語</a><a href="../ko/ai.html" hreflang="ko">한국어</a></nav>
 <div class="ver">バージョン 1.0.0 · Web 版</div>
         </div>
       </div>
