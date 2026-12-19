@@ -8716,6 +8716,34 @@
     "topics": [
       {
         "label": {
+          "zh": "关于高举耶稣还是高举自己",
+          "en": "About exalting Jesus or exalting yourself"
+        },
+        "q": {
+          "zh": "当我们做这些事时，怎样分辨自己是在「高举耶稣」，还是在「高举自己」？",
+          "en": "When we do these things, how can we tell whether we are “exalting Jesus” or “exalting ourselves”?"
+        },
+        "prompt": {
+          "zh": "高举耶稣，是把人带到祂面前；高举自己，是让人看见我。",
+          "en": "Exalting Jesus brings people to Him; exalting yourself makes people look at you."
+        }
+      },
+      {
+        "label": {
+          "zh": "关于羞耻与懊悔",
+          "en": "About shame and remorse"
+        },
+        "q": {
+          "zh": "你更容易落在「羞耻感」里，还是「对罪的懊悔」里？两者带来的结果有什么不同？",
+          "en": "Are you more likely to fall into “shame” or into “remorse over sin”? How do the results differ?"
+        },
+        "prompt": {
+          "zh": "羞耻把人藏起来，懊悔把人带到神面前。",
+          "en": "Shame hides a person; remorse brings a person to God."
+        }
+      },
+      {
+        "label": {
           "zh": "关于借贷",
           "en": "About lending and borrowing"
         },
