@@ -826,6 +826,183 @@ function tpeLabelDate(ymd) {
   return `${y}年${m}月${d}日`;
 }
 
+
+// —— 日文 / 韩文灵修：把英文原版 QT（标题、经文、默想、祷文）译成日语 / 韩语，供 ja/qt.html、ko/qt.html 使用 ——
+const QT_TRANS_VERSION = 1;
+const EN_BOOK_JA = {
+  Genesis: '創世記', Exodus: '出エジプト記', Leviticus: 'レビ記', Numbers: '民数記', Deuteronomy: '申命記',
+  Joshua: 'ヨシュア記', Judges: '士師記', Ruth: 'ルツ記', '1 Samuel': 'サムエル記上', '2 Samuel': 'サムエル記下',
+  '1 Kings': '列王記上', '2 Kings': '列王記下', '1 Chronicles': '歴代誌上', '2 Chronicles': '歴代誌下',
+  Ezra: 'エズラ記', Nehemiah: 'ネヘミヤ記', Esther: 'エステル記', Job: 'ヨブ記', Psalms: '詩篇', Psalm: '詩篇',
+  Proverbs: '箴言', Ecclesiastes: '伝道者の書', 'Song of Songs': '雅歌', Isaiah: 'イザヤ書', Jeremiah: 'エレミヤ書',
+  Lamentations: '哀歌', Ezekiel: 'エゼキエル書', Daniel: 'ダニエル書', Hosea: 'ホセア書', Joel: 'ヨエル書',
+  Amos: 'アモス書', Obadiah: 'オバデヤ書', Jonah: 'ヨナ書', Micah: 'ミカ書', Nahum: 'ナホム書',
+  Habakkuk: 'ハバクク書', Zephaniah: 'ゼパニヤ書', Haggai: 'ハガイ書', Zechariah: 'ゼカリヤ書', Malachi: 'マラキ書',
+  Matthew: 'マタイの福音書', Mark: 'マルコの福音書', Luke: 'ルカの福音書', John: 'ヨハネの福音書', Acts: '使徒の働き',
+  Romans: 'ローマ人への手紙', '1 Corinthians': 'コリント人への手紙第一', '2 Corinthians': 'コリント人への手紙第二',
+  Galatians: 'ガラテヤ人への手紙', Ephesians: 'エペソ人への手紙', Philippians: 'ピリピ人への手紙',
+  Colossians: 'コロサイ人への手紙', '1 Thessalonians': 'テサロニケ人への手紙第一', '2 Thessalonians': 'テサロニケ人への手紙第二',
+  '1 Timothy': 'テモテへの手紙第一', '2 Timothy': 'テモテへの手紙第二', Titus: 'テトスへの手紙', Philemon: 'ピレモンへの手紙',
+  Hebrews: 'ヘブル人への手紙', James: 'ヤコブの手紙', '1 Peter': 'ペテロの手紙第一', '2 Peter': 'ペテロの手紙第二',
+  '1 John': 'ヨハネの手紙第一', '2 John': 'ヨハネの手紙第二', '3 John': 'ヨハネの手紙第三', Jude: 'ユダの手紙',
+  Revelation: 'ヨハネの黙示録'
+};
+const EN_BOOK_KO = {
+  Genesis: '창세기', Exodus: '출애굽기', Leviticus: '레위기', Numbers: '민수기', Deuteronomy: '신명기',
+  Joshua: '여호수아', Judges: '사사기', Ruth: '룻기', '1 Samuel': '사무엘상', '2 Samuel': '사무엘하',
+  '1 Kings': '열왕기상', '2 Kings': '열왕기하', '1 Chronicles': '역대상', '2 Chronicles': '역대하',
+  Ezra: '에스라', Nehemiah: '느헤미야', Esther: '에스더', Job: '욥기', Psalms: '시편', Psalm: '시편',
+  Proverbs: '잠언', Ecclesiastes: '전도서', 'Song of Songs': '아가', Isaiah: '이사야', Jeremiah: '예레미야',
+  Lamentations: '예레미야애가', Ezekiel: '에스겔', Daniel: '다니엘', Hosea: '호세아', Joel: '요엘',
+  Amos: '아모스', Obadiah: '오바댜', Jonah: '요나', Micah: '미가', Nahum: '나훔',
+  Habakkuk: '하박국', Zephaniah: '스바냐', Haggai: '학개', Zechariah: '스가랴', Malachi: '말라기',
+  Matthew: '마태복음', Mark: '마가복음', Luke: '누가복음', John: '요한복음', Acts: '사도행전',
+  Romans: '로마서', '1 Corinthians': '고린도전서', '2 Corinthians': '고린도후서', Galatians: '갈라디아서',
+  Ephesians: '에베소서', Philippians: '빌립보서', Colossians: '골로새서', '1 Thessalonians': '데살로니가전서',
+  '2 Thessalonians': '데살로니가후서', '1 Timothy': '디모데전서', '2 Timothy': '디모데후서', Titus: '디도서',
+  Philemon: '빌레몬서', Hebrews: '히브리서', James: '야고보서', '1 Peter': '베드로전서', '2 Peter': '베드로후서',
+  '1 John': '요한일서', '2 John': '요한이서', '3 John': '요한삼서', Jude: '유다서', Revelation: '요한계시록'
+};
+const QT_LANG_CFG = {
+  ja: {
+    file: 'qt-ja.json', history: 'qt-ja-history.json', bookMap: EN_BOOK_JA,
+    sourceLabel: 'Duranno · Living Life（英語 QT）· 当サイト翻訳',
+    system: '你是专业的英文到日语（日本語）的基督教灵修文字译者：忠于原意，语气庄重、自然通顺，使用日本教会惯用的圣经用语（神、主、御言葉、祈り、恵み、救い、悔い改め、教会、聖霊）。' +
+      '小标题里的经文章节标记如 (2:1–5) 保留原样的数字与括号，只翻译标题文字。逐节翻译 verses，节数不变、n 保持原数字，不要合并或省略。' +
+      'letter 要像自然的日语祷告，结尾以「イエスの御名によって祈ります。アーメン。」收束。只输出 JSON。'
+  },
+  ko: {
+    file: 'qt-ko.json', history: 'qt-ko-history.json', bookMap: EN_BOOK_KO,
+    sourceLabel: 'Duranno · Living Life(영어 QT) · 본 사이트 번역',
+    system: '你是专业的英文到韩语（한국어）的基督教灵修文字译者：忠于原意，语气庄重、自然通顺，使用韩国教会惯用的用语（하나님, 주님, 말씀, 기도, 은혜, 구원, 회개, 교회, 성령）。' +
+      '小标题里的经文章节标记如 (2:1–5) 保留原样的数字与括号，只翻译标题文字。逐节翻译 verses，节数不变、n 保持原数字，不要合并或省略。' +
+      'letter 要像自然的韩语祷告，结尾以「예수님의 이름으로 기도합니다. 아멘.」收束。只输出 JSON。'
+  }
+};
+
+function langDateInfo(ymd, lang) {
+  const [y, m, d] = String(ymd || '').split('-').map(Number);
+  if (!y || !m || !d) return { dateLabel: ymd || '', weekday: '' };
+  const w = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  if (lang === 'ja') return { dateLabel: `${y}年${m}月${d}日`, weekday: ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'][w] };
+  return { dateLabel: `${y}년 ${m}월 ${d}일`, weekday: ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'][w] };
+}
+
+function localizeReadingLang(reading, lang) {
+  const m = String(reading || '').match(/^(.*?)\s*(\d+\s*:\s*\d+(?:\s*-\s*\d+)?)\s*$/);
+  if (!m) return reading || '';
+  const book = m[1].trim();
+  const map = QT_LANG_CFG[lang] && QT_LANG_CFG[lang].bookMap;
+  const lb = (map && map[book]) || book;
+  const nums = m[2].replace(/\s+/g, '');
+  return lang === 'ja' ? lb + nums : lb + ' ' + nums;
+}
+
+async function translateLocaleQT(env, en, lang) {
+  const cfg = QT_LANG_CFG[lang];
+  const payload = {
+    title: en.title,
+    sections: en.sections.map((s) => ({ heading: s.heading, paragraphs: s.paragraphs, question: s.question })),
+    letter: en.letter,
+    verses: en.verses.map((v) => ({ n: v.n, text: v.text }))
+  };
+  const user =
+    '把下面的英文灵修材料完整翻译成目标语言（' + (lang === 'ja' ? '日本語' : '한국어') + '），只输出一个 JSON，字段与输入一致：' +
+    'title、sections[{heading,paragraphs,question}]、letter、verses[{n,text}]；不要解释、不要代码块、不要额外文字。' +
+    'verses 必须逐节翻译，节数与 n 不变；某节没有问题就把 question 留空字符串。\n\n' +
+    JSON.stringify(payload, null, 1);
+  for (const model of AI_MODELS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const r = await env.AI.run(model, {
+          messages: [
+            { role: 'system', content: cfg.system },
+            { role: 'user', content: user }
+          ],
+          max_tokens: 3600,
+          temperature: 0,
+          chat_template_kwargs: { enable_thinking: false }
+        });
+        const obj = parseJsonLoose(pickAiText(r));
+        if (!obj || !Array.isArray(obj.sections) || !Array.isArray(obj.verses)) continue;
+        if (obj.sections.length !== payload.sections.length || obj.verses.length !== payload.verses.length) continue;
+        const sections = payload.sections.map((src, i) => {
+          const t = obj.sections[i] || {};
+          return {
+            heading: String(t.heading || src.heading).replace(/\s+/g, ' ').trim(),
+            paragraphs: (Array.isArray(t.paragraphs) ? t.paragraphs : [])
+              .map((p) => String(p).replace(/\s+/g, ' ').trim())
+              .filter(Boolean),
+            question: String(t.question || '').replace(/\s+/g, ' ').trim()
+          };
+        });
+        if (sections.some((s) => !s.paragraphs.length)) continue;
+        const verses = payload.verses.map((src, i) => {
+          const t = obj.verses[i] || {};
+          return { n: src.n, text: String(t.text || '').replace(/\s+/g, ' ').trim() };
+        });
+        if (verses.some((v) => !v.text)) continue;
+        const letter = String(obj.letter || '').replace(/\s+/g, ' ').trim();
+        const title = String(obj.title || '').replace(/\s+/g, ' ').trim();
+        if (!title || !letter) continue;
+        return { title, sections, letter, verses, model };
+      } catch (_) {}
+    }
+  }
+  throw new Error('translate-failed');
+}
+
+async function updateLocaleQT(env, en) {
+  const kv = env.MUSTARDSEED_DATA;
+  if (!kv || !env.AI || typeof env.AI.run !== 'function') return ['locale:no-ai'];
+  const out = [];
+  for (const lang of ['ja', 'ko']) {
+    const cfg = QT_LANG_CFG[lang];
+    let prev = null;
+    try { prev = JSON.parse(await kv.get(cfg.file, 'text')); } catch (_) {}
+    if (prev && prev.date === en.date && prev.sourceTitle === en.title && prev.translationVersion === QT_TRANS_VERSION) {
+      out.push(`${lang}-unchanged`);
+      continue;
+    }
+    try {
+      const tr = await translateLocaleQT(env, en, lang);
+      const now = tpe();
+      const hhmm = `${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}`;
+      const di = langDateInfo(en.date, lang);
+      const data = {
+        date: en.date,
+        dateLabel: di.dateLabel,
+        weekday: di.weekday,
+        title: tr.title,
+        reading: localizeReadingLang(en.reading, lang),
+        verses: tr.verses,
+        sections: tr.sections,
+        letter: tr.letter,
+        sourceUrl: en.sourceUrl,
+        sourceLabel: cfg.sourceLabel,
+        sourceTitle: en.title,
+        translationVersion: QT_TRANS_VERSION,
+        updated: `${tpeDate()} ${hhmm}`,
+        updatedLabel: `${di.dateLabel} ${hhmm}`.trim()
+      };
+      let history = [];
+      try {
+        const rawHistory = await kv.get(cfg.history, 'text');
+        const parsed = rawHistory ? JSON.parse(rawHistory) : null;
+        if (parsed && Array.isArray(parsed.items)) history = parsed.items;
+      } catch (_) {}
+      const items = [data, ...history.filter((it) => it && it.date && it.date !== data.date)]
+        .slice(0, REFLECTION_KEEP_DAYS);
+      await kv.put(cfg.history, JSON.stringify({ keepDays: REFLECTION_KEEP_DAYS, updated: data.updated, items }, null, 2) + '\n');
+      await kv.put(cfg.file, JSON.stringify(data, null, 2) + '\n');
+      out.push(`${lang}-ok:${tr.model}`);
+    } catch (e) {
+      out.push(`${lang}-fail:${e.message}`);
+    }
+  }
+  return out;
+}
+
 // —— 英文 QT 原版：抓 Duranno Living Life 英文页，原样存 qt-en.json（不经过翻译），供 en/qt.html 直接展示 ——
 async function updateEnQT(env) {
   const kv = env.MUSTARDSEED_DATA;
@@ -859,7 +1036,8 @@ async function updateEnQT(env) {
   if (prev && prev.date === data.date && prev.title === data.title && prev.letter === data.letter &&
       JSON.stringify(prev.sections) === JSON.stringify(data.sections) &&
       JSON.stringify(prev.verses) === JSON.stringify(data.verses)) {
-    return 'en-qt-unchanged';
+    const loc = await updateLocaleQT(env, en);
+    return `en-qt-unchanged | ${loc.join(', ')}`;
   }
   let history = [];
   try {
@@ -871,7 +1049,8 @@ async function updateEnQT(env) {
     .slice(0, REFLECTION_KEEP_DAYS);
   await kv.put('qt-en-history.json', JSON.stringify({ keepDays: REFLECTION_KEEP_DAYS, updated: data.updated, items }, null, 2) + '\n');
   await kv.put('qt-en.json', JSON.stringify(data, null, 2) + '\n');
-  return `en-qt-ok: ${data.date} ${data.title}`;
+  const loc = await updateLocaleQT(env, en);
+  return `en-qt-ok: ${data.date} ${data.title} | ${loc.join(', ')}`;
 }
 
 export async function updateDaily(env) {

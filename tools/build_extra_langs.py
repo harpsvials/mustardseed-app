@@ -4,7 +4,7 @@
 输入：根目录下的简体页面。输出：<lang>/<page>。
 只保留 zh-CN / en / ja / ko 四种语言。
 """
-import os, re, sys
+import os, re, sys, json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ['en', 'ja', 'ko']
@@ -172,6 +172,44 @@ def patch_en_qt(html):
     return html.replace('</body>', block + '\n</body>', 1)
 
 
+QT_LANG_CFG = {
+    'ja': {
+        'file': 'qt-ja.json', 'historyFile': 'qt-ja-history.json',
+        'stalePre': '本日のコンテンツはまだ更新されていません。以下は', 'stalePost': 'の御言葉です。',
+        'h3Verses': '今日の聖書', 'h3Reflect': '黙想', 'h3Letter': '神への手紙',
+        'h3Scripture': '聖書', 'updPre': '更新：', 'histSrc': '出典：',
+        'metaSource': '出典：<a href="https://www.duranno.com/livinglife/qt/" target="_blank" rel="noopener">Duranno · Living Life（英語 QT）</a> · 当サイト翻訳',
+        'unavailable': '本日の霊修はまだ配信されていません。',
+    },
+    'ko': {
+        'file': 'qt-ko.json', 'historyFile': 'qt-ko-history.json',
+        'stalePre': '오늘의 내용은 아직 업데이트되지 않았습니다. 아래는', 'stalePost': '의 말씀입니다.',
+        'h3Verses': '오늘의 성경', 'h3Reflect': '묵상', 'h3Letter': '하나님께 드리는 편지',
+        'h3Scripture': '성경', 'updPre': '업데이트: ', 'histSrc': '출처:',
+        'metaSource': '출처: <a href="https://www.duranno.com/livinglife/qt/" target="_blank" rel="noopener">Duranno · Living Life(영어 QT)</a> · 본 사이트 번역',
+        'unavailable': '오늘의 영적 묵상은 아직 준비되지 않았습니다.',
+    },
+}
+
+
+def patch_locale_qt(html, lang):
+    """日/韩灵修页：停掉中文数据源，清空中文占位，追加读取 qt-ja/qt-ko.json 的本地化渲染脚本。"""
+    html = re.sub(r'(<script type="application/json" id="qt-boot">)[\s\S]*?(</script>)',
+                  r'\1{"date":"","topic":"","reading":"","dateLabel":"","weekday":""}\2', html, count=1)
+    for pid in ['qtTopic', 'qtSubtitle', 'headDate', 'dateA', 'weekA', 'dateB', 'weekB', 'qtBook', 'qtNum', 'updated']:
+        html = re.sub(r'(<(\\w+)[^>]*id="%s"[^>]*>)[\\s\\S]*?(</\\2>)' % pid, r'\1\3', html, count=1)
+    html = html.replace("'/api/data?f=qt-data.json'", "'/api/data?f=off.json'")
+    html = html.replace("'/qt-data.json?ts='", "'/__off__.json?ts='")
+    html = html.replace("'/api/data?f=qt-reflection.json'", "'/api/data?f=off.json'")
+    html = html.replace("'qt-reflection-history.json'", "'off-reflection-history.json'")
+    html = html.replace("'qt-data-history.json'", "'off-data-history.json'")
+    js = open(os.path.join(ROOT, 'tools', 'l10n', 'qt_lang.js'), encoding='utf-8').read()
+    cfg = json.dumps(QT_LANG_CFG[lang], ensure_ascii=False)
+    block = '<script>window.__QT_LANG_CFG__=' + cfg + ';</script>\n<script>\n' + js + '\n</script>'
+    assert '</body>' in html
+    return html.replace('</body>', block + '\n</body>', 1)
+
+
 def build(root_page, lang, data, anchor):
     """anchor: 子串，语言栏插在其前面（如 '</footer>' 或 '</section>\n  </div>\n </div>'）。"""
     src = open(os.path.join(ROOT, root_page), encoding='utf-8').read()
@@ -192,6 +230,8 @@ def build(root_page, lang, data, anchor):
     if page == 'qt.html' and lang != 'zh-CN':
         if lang == 'en':
             html = patch_en_qt(html)
+        else:
+            html = patch_locale_qt(html, lang)
         html = html.replace('</body>', DATE_LOC_JS.replace('__LANG__', lang) + '\n</body>', 1)
     outdir = os.path.join(ROOT, lang)
     os.makedirs(outdir, exist_ok=True)
