@@ -985,7 +985,7 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
   }catch(e){}
 })();
 </script>
-<script>window.__QT_LANG_CFG__={"file": "qt-ko.json", "historyFile": "qt-ko-history.json", "stalePre": "오늘의 내용은 아직 업데이트되지 않았습니다. 아래는", "stalePost": "의 말씀입니다.", "h3Verses": "오늘의 성경", "h3Reflect": "묵상", "h3Letter": "하나님께 드리는 편지", "h3Scripture": "성경", "updPre": "업데이트: ", "histSrc": "출처:", "metaSource": "출처: <a href=\"https://www.duranno.com/livinglife/qt/\" target=\"_blank\" rel=\"noopener\">Duranno · Living Life(영어 QT)</a> · 본 사이트 번역", "unavailable": "오늘의 영적 묵상은 아직 준비되지 않았습니다."};</script>
+<script>window.__QT_LANG_CFG__={"file": "qt-ko.json", "historyFile": "qt-ko-history.json", "stalePre": "오늘의 내용은 아직 업데이트되지 않았습니다. 아래는", "stalePost": "의 말씀입니다.", "h3Verses": "오늘의 성경", "h3Reflect": "묵상", "h3Letter": "하나님께 드리는 편지", "h3Scripture": "성경", "updPre": "업데이트: ", "histSrc": "출처:", "versePrefix": "성경: 개역개정 (대한성서공회) · ", "qtName": "Duranno · Living Life(영어 QT)", "metaSource": "출처: <a href=\"https://www.duranno.com/livinglife/qt/\" target=\"_blank\" rel=\"noopener\">Duranno · Living Life(영어 QT)</a> · 본 사이트 번역", "unavailable": "오늘의 영적 묵상은 아직 준비되지 않았습니다."};</script>
 <script>
 /* 日文 / 韩文灵修页：QT 正文读取 qt-ja.json / qt-ko.json（由英文原版 QT 翻译而来），不经过中文数据 */
 (function(){
@@ -1038,7 +1038,7 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
         vlist.innerHTML=vh; vbox.hidden=false;
         var h3=vbox.querySelector('h3'); if(h3) h3.textContent=C.h3Verses;
         var vsrc=vbox.querySelector('.qt-verses-src');
-        if(vsrc) vsrc.innerHTML='<a href="'+esc(d.sourceUrl||'https://www.duranno.com/livinglife/qt/')+'" target="_blank" rel="noopener">'+esc(d.sourceLabel||'Duranno · Living Life')+'</a> &middot; '+esc(d.dateLabel||'');
+        if(vsrc) vsrc.innerHTML=(C.versePrefix?esc(C.versePrefix):'')+'<a href="'+esc(d.sourceUrl||'https://www.duranno.com/livinglife/qt/')+'" target="_blank" rel="noopener">'+esc(C.qtName||'Duranno · Living Life')+'</a> &middot; '+esc(d.dateLabel||'');
       } else { vbox.hidden=true; }
     }
 

@@ -49,7 +49,7 @@
         vlist.innerHTML=vh; vbox.hidden=false;
         var h3=vbox.querySelector('h3'); if(h3) h3.textContent=C.h3Verses;
         var vsrc=vbox.querySelector('.qt-verses-src');
-        if(vsrc) vsrc.innerHTML='<a href="'+esc(d.sourceUrl||'https://www.duranno.com/livinglife/qt/')+'" target="_blank" rel="noopener">'+esc(d.sourceLabel||'Duranno · Living Life')+'</a> &middot; '+esc(d.dateLabel||'');
+        if(vsrc) vsrc.innerHTML=(C.versePrefix?esc(C.versePrefix):'')+'<a href="'+esc(d.sourceUrl||'https://www.duranno.com/livinglife/qt/')+'" target="_blank" rel="noopener">'+esc(C.qtName||'Duranno · Living Life')+'</a> &middot; '+esc(d.dateLabel||'');
       } else { vbox.hidden=true; }
     }
 

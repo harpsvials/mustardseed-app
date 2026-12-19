@@ -828,7 +828,7 @@ function tpeLabelDate(ymd) {
 
 
 // —— 日文 / 韩文灵修：把英文原版 QT（标题、经文、默想、祷文）译成日语 / 韩语，供 ja/qt.html、ko/qt.html 使用 ——
-const QT_TRANS_VERSION = 1;
+const QT_TRANS_VERSION = 2;
 const EN_BOOK_JA = {
   Genesis: '創世記', Exodus: '出エジプト記', Leviticus: 'レビ記', Numbers: '民数記', Deuteronomy: '申命記',
   Joshua: 'ヨシュア記', Judges: '士師記', Ruth: 'ルツ記', '1 Samuel': 'サムエル記上', '2 Samuel': 'サムエル記下',
@@ -896,6 +896,123 @@ function localizeReadingLang(reading, lang) {
   const lb = (map && map[book]) || book;
   const nums = m[2].replace(/\s+/g, '');
   return lang === 'ja' ? lb + nums : lb + ' ' + nums;
+}
+
+// 英文书卷名 → 日本聖書協会「聖書本文検索」的新共同訳书卷代码（旧约用 Old 字段，新约用 New 字段）
+const JA_JBS_BOOKS = {
+  Genesis: ['old', 'nigen', '創世記'], Exodus: ['old', 'niexo', '出エジプト記'], Leviticus: ['old', 'nilev', 'レビ記'],
+  Numbers: ['old', 'ninum', '民数記'], Deuteronomy: ['old', 'nideu', '申命記'], Joshua: ['old', 'nijos', 'ヨシュア記'],
+  Judges: ['old', 'nijdg', '士師記'], Ruth: ['old', 'nirut', 'ルツ記'], '1 Samuel': ['old', 'ni1sa', 'サムエル記上'],
+  '2 Samuel': ['old', 'ni2sa', 'サムエル記下'], '1 Kings': ['old', 'ni1ki', '列王記上'], '2 Kings': ['old', 'ni2ki', '列王記下'],
+  '1 Chronicles': ['old', 'ni1ch', '歴代誌上'], '2 Chronicles': ['old', 'ni2ch', '歴代誌下'], Ezra: ['old', 'niezr', 'エズラ記'],
+  Nehemiah: ['old', 'nineh', 'ネヘミヤ記'], Esther: ['old', 'niest', 'エステル記'], Job: ['old', 'nijob', 'ヨブ記'],
+  Psalms: ['old', 'nipsa', '詩編'], Psalm: ['old', 'nipsa', '詩編'], Proverbs: ['old', 'nipro', '箴言'],
+  Ecclesiastes: ['old', 'niqoh', 'コヘレトの言葉'], 'Song of Songs': ['old', 'nison', '雅歌'], Isaiah: ['old', 'niisa', 'イザヤ書'],
+  Jeremiah: ['old', 'nijer', 'エレミヤ書'], Lamentations: ['old', 'nilam', '哀歌'], Ezekiel: ['old', 'nieze', 'エゼキエル書'],
+  Daniel: ['old', 'nidan', 'ダニエル書'], Hosea: ['old', 'nihos', 'ホセア書'], Joel: ['old', 'nijoe', 'ヨエル書'],
+  Amos: ['old', 'niamo', 'アモス書'], Obadiah: ['old', 'nioba', 'オバデヤ書'], Jonah: ['old', 'nijon', 'ヨナ書'],
+  Micah: ['old', 'nimic', 'ミカ書'], Nahum: ['old', 'ninah', 'ナホム書'], Habakkuk: ['old', 'nihab', 'ハバクク書'],
+  Zephaniah: ['old', 'nizep', 'ゼファニヤ書'], Haggai: ['old', 'nihag', 'ハガイ書'], Zechariah: ['old', 'nizec', 'ゼカリヤ書'],
+  Malachi: ['old', 'nimal', 'マラキ書'],
+  Matthew: ['new', 'nimat', 'マタイによる福音書'], Mark: ['new', 'nimar', 'マルコによる福音書'], Luke: ['new', 'niluk', 'ルカによる福音書'],
+  John: ['new', 'nijoh', 'ヨハネによる福音書'], Acts: ['new', 'niact', '使徒言行録'], Romans: ['new', 'nirom', 'ローマの信徒への手紙'],
+  '1 Corinthians': ['new', 'ni1co', 'コリントの信徒への手紙一'], '2 Corinthians': ['new', 'ni2co', 'コリントの信徒への手紙二'],
+  Galatians: ['new', 'nigal', 'ガラテヤの信徒への手紙'], Ephesians: ['new', 'nieph', 'エフェソの信徒への手紙'],
+  Philippians: ['new', 'niphi', 'フィリピの信徒への手紙'], Colossians: ['new', 'nicol', 'コロサイの信徒への手紙'],
+  '1 Thessalonians': ['new', 'ni1th', 'テサロニケの信徒への手紙一'], '2 Thessalonians': ['new', 'ni2th', 'テサロニケの信徒への手紙二'],
+  '1 Timothy': ['new', 'ni1ti', 'テモテへの手紙一'], '2 Timothy': ['new', 'ni2ti', 'テモテへの手紙二'],
+  Titus: ['new', 'nitit', 'テトスへの手紙'], Philemon: ['new', 'niphm', 'フィレモンへの手紙'],
+  Hebrews: ['new', 'niheb', 'ヘブライ人への手紙'], James: ['new', 'nijam', 'ヤコブの手紙'],
+  '1 Peter': ['new', 'ni1pe', 'ペトロの手紙一'], '2 Peter': ['new', 'ni2pe', 'ペトロの手紙二'],
+  '1 John': ['new', 'ni1jo', 'ヨハネの手紙一'], '2 John': ['new', 'ni2jo', 'ヨハネの手紙二'],
+  '3 John': ['new', 'ni3jo', 'ヨハネの手紙三'], Jude: ['new', 'nijud', 'ユダの手紙'], Revelation: ['new', 'nirev', 'ヨハネの黙示録']
+};
+const KO_BOOKS = {
+  Genesis: '창세기', Exodus: '출애굽기', Leviticus: '레위기', Numbers: '민수기', Deuteronomy: '신명기',
+  Joshua: '여호수아', Judges: '사사기', Ruth: '룻기', '1 Samuel': '사무엘상', '2 Samuel': '사무엘하',
+  '1 Kings': '열왕기상', '2 Kings': '열왕기하', '1 Chronicles': '역대상', '2 Chronicles': '역대하',
+  Ezra: '에스라', Nehemiah: '느헤미야', Esther: '에스더', Job: '욥기', Psalms: '시편', Psalm: '시편',
+  Proverbs: '잠언', Ecclesiastes: '전도서', 'Song of Songs': '아가', Isaiah: '이사야', Jeremiah: '예레미야',
+  Lamentations: '예레미야애가', Ezekiel: '에스겔', Daniel: '다니엘', Hosea: '호세아', Joel: '요엘',
+  Amos: '아모스', Obadiah: '오바댜', Jonah: '요나', Micah: '미가', Nahum: '나훔',
+  Habakkuk: '하박국', Zephaniah: '스바냐', Haggai: '학개', Zechariah: '스가랴', Malachi: '말라기',
+  Matthew: '마태복음', Mark: '마가복음', Luke: '누가복음', John: '요한복음', Acts: '사도행전',
+  Romans: '로마서', '1 Corinthians': '고린도전서', '2 Corinthians': '고린도후서', Galatians: '갈라디아서',
+  Ephesians: '에베소서', Philippians: '빌립보서', Colossians: '골로새서', '1 Thessalonians': '데살로니가전서',
+  '2 Thessalonians': '데살로니가후서', '1 Timothy': '디모데전서', '2 Timothy': '디모데후서', Titus: '디도서',
+  Philemon: '빌레몬서', Hebrews: '히브리서', James: '야고보서', '1 Peter': '베드로전서', '2 Peter': '베드로후서',
+  '1 John': '요한일서', '2 John': '요한이서', '3 John': '요한삼서', Jude: '유다서', Revelation: '요한계시록'
+};
+
+function decodeEntities(t) {
+  return String(t || '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#0*39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n));
+}
+
+// 日语经文：日本聖書協会官网「聖書本文検索」的新共同訳（官方公开检索页）
+async function fetchJaBibleVerses(reading, count) {
+  const m = String(reading || '').match(/^(.*?)\s*(\d+):(\d+)(?:\s*-\s*(\d+))?$/);
+  if (!m) return null;
+  const book = m[1].trim(), ch = +m[2], v1 = +m[3], v2 = m[4] ? +m[4] : v1;
+  const meta = JA_JBS_BOOKS[book];
+  if (!meta) return null;
+  const [testament, code, jaName] = meta;
+  const body = new URLSearchParams({
+    cmd: 'search', trans: 'ni', transBook: 'ni', testamenttype: testament, testamenttypeval: testament,
+    chapterKeyword: String(ch), sectionKeyword: '', titlenameval: jaName, limitCount: '0'
+  });
+  const suffix = code.slice(2);
+  if (testament === 'old') { body.set('bookNameNiOld', code); body.set('bookNameJcOld', 'jc' + suffix); }
+  else { body.set('bookNameNiNew', code); body.set('bookNameJcNew', 'jc' + suffix); }
+  const res = await fetch('https://www.bible.or.jp/read/vers_search/titlechapter.html', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Mozilla/5.0', 'Referer': 'https://www.bible.or.jp/read/vers_search.html' },
+    body: body.toString()
+  });
+  if (!res.ok) return null;
+  const html = await res.text();
+  const out = [];
+  const re = /<div class="subject[^"]*">\d+:[^<]*?\/\s*(\d+)\s*章\s*(\d+)\s*節<\/div>\s*<div class="bibletext">([\s\S]*?)<\/div>/g;
+  let mm;
+  while ((mm = re.exec(html))) {
+    const c = +mm[1], v = +mm[2];
+    if (c !== ch || v < v1 || v > v2) continue;
+    let text = decodeEntities(mm[3].replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')).replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    if (text) out.push({ n: v, text });
+  }
+  out.sort((a, b) => a.n - b.n);
+  if (out.length !== count || out.some((v, i) => v.n !== v1 + i)) return null;
+  return out;
+}
+
+// 韩语经文：Duranno（두란노）생명의 삶 官网今日 QT 页的 개역개정 经文
+async function fetchKrBibleVerses(date, reading, count) {
+  const m = String(reading || '').match(/^(.*?)\s*(\d+):(\d+)(?:\s*-\s*(\d+))?$/);
+  if (!m) return null;
+  const book = m[1].trim(), ch = +m[2], v1 = +m[3], v2 = m[4] ? +m[4] : v1;
+  const koBook = KO_BOOKS[book];
+  if (!koBook) return null;
+  const res = await fetch('https://www.duranno.com/qt/view/bible.asp?qtDate=' + encodeURIComponent(date), {
+    headers: { 'User-Agent': 'Mozilla/5.0' }
+  });
+  if (!res.ok) return null;
+  const buf = await res.arrayBuffer();
+  let html;
+  try { html = new TextDecoder('euc-kr').decode(buf); } catch (_) { return null; }
+  const dm = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (dm && html.indexOf(dm[1] + '.' + dm[2] + '.' + dm[3]) < 0) return null;
+  const out = [];
+  const re = /<th>\s*(\d+)\s*<\/th>\s*<td>([\s\S]*?)<\/td>/g;
+  let mm;
+  while ((mm = re.exec(html))) {
+    const n = +mm[1];
+    if (n < v1 || n > v2) continue;
+    const text = decodeEntities(mm[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    if (text) out.push({ n, text });
+  }
+  out.sort((a, b) => a.n - b.n);
+  if (out.length !== count || out.some((v, i) => v.n !== v1 + i)) return null;
+  return out;
 }
 
 async function translateLocaleQT(env, en, lang) {
@@ -966,6 +1083,17 @@ async function updateLocaleQT(env, en) {
     }
     try {
       const tr = await translateLocaleQT(env, en, lang);
+      // 经文优先使用当地使用人数最多的译本：日语=新共同訳（日本聖書協会公开检索），韩语=개역개정（Duranno 官网今日 QT）
+      let verses = tr.verses, verseLabel = '';
+      try {
+        const official = lang === 'ja'
+          ? await fetchJaBibleVerses(en.reading, tr.verses.length)
+          : await fetchKrBibleVerses(en.date, en.reading, tr.verses.length);
+        if (official && official.length === tr.verses.length) {
+          verses = official;
+          verseLabel = lang === 'ja' ? '新共同訳' : '개역개정';
+        }
+      } catch (_) {}
       const now = tpe();
       const hhmm = `${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}`;
       const di = langDateInfo(en.date, lang);
@@ -975,7 +1103,8 @@ async function updateLocaleQT(env, en) {
         weekday: di.weekday,
         title: tr.title,
         reading: localizeReadingLang(en.reading, lang),
-        verses: tr.verses,
+        verses,
+        verseLabel,
         sections: tr.sections,
         letter: tr.letter,
         sourceUrl: en.sourceUrl,
@@ -1061,4 +1190,4 @@ export async function updateDaily(env) {
 }
 
 // 仅供本地解析测试使用（Worker 运行时不引用）
-export const __internal = { parseYTFeed, pickYTEntry, parseYTVideo, normalizeReading, parseQT, parseEnQT, parseRPGPost };
+export const __internal = { parseYTFeed, pickYTEntry, parseYTVideo, normalizeReading, parseQT, parseEnQT, parseRPGPost, localizeReadingLang, langDateInfo };

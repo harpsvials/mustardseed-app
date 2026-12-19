@@ -985,7 +985,7 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
   }catch(e){}
 })();
 </script>
-<script>window.__QT_LANG_CFG__={"file": "qt-ja.json", "historyFile": "qt-ja-history.json", "stalePre": "本日のコンテンツはまだ更新されていません。以下は", "stalePost": "の御言葉です。", "h3Verses": "今日の聖書", "h3Reflect": "黙想", "h3Letter": "神への手紙", "h3Scripture": "聖書", "updPre": "更新：", "histSrc": "出典：", "metaSource": "出典：<a href=\"https://www.duranno.com/livinglife/qt/\" target=\"_blank\" rel=\"noopener\">Duranno · Living Life（英語 QT）</a> · 当サイト翻訳", "unavailable": "本日の霊修はまだ配信されていません。"};</script>
+<script>window.__QT_LANG_CFG__={"file": "qt-ja.json", "historyFile": "qt-ja-history.json", "stalePre": "本日のコンテンツはまだ更新されていません。以下は", "stalePost": "の御言葉です。", "h3Verses": "今日の聖書", "h3Reflect": "黙想", "h3Letter": "神への手紙", "h3Scripture": "聖書", "updPre": "更新：", "histSrc": "出典：", "versePrefix": "聖書：新共同訳（日本聖書協会） · ", "qtName": "Duranno · Living Life（英語 QT）", "metaSource": "出典：<a href=\"https://www.duranno.com/livinglife/qt/\" target=\"_blank\" rel=\"noopener\">Duranno · Living Life（英語 QT）</a> · 当サイト翻訳", "unavailable": "本日の霊修はまだ配信されていません。"};</script>
 <script>
 /* 日文 / 韩文灵修页：QT 正文读取 qt-ja.json / qt-ko.json（由英文原版 QT 翻译而来），不经过中文数据 */
 (function(){
@@ -1038,7 +1038,7 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
         vlist.innerHTML=vh; vbox.hidden=false;
         var h3=vbox.querySelector('h3'); if(h3) h3.textContent=C.h3Verses;
         var vsrc=vbox.querySelector('.qt-verses-src');
-        if(vsrc) vsrc.innerHTML='<a href="'+esc(d.sourceUrl||'https://www.duranno.com/livinglife/qt/')+'" target="_blank" rel="noopener">'+esc(d.sourceLabel||'Duranno · Living Life')+'</a> &middot; '+esc(d.dateLabel||'');
+        if(vsrc) vsrc.innerHTML=(C.versePrefix?esc(C.versePrefix):'')+'<a href="'+esc(d.sourceUrl||'https://www.duranno.com/livinglife/qt/')+'" target="_blank" rel="noopener">'+esc(C.qtName||'Duranno · Living Life')+'</a> &middot; '+esc(d.dateLabel||'');
       } else { vbox.hidden=true; }
     }
 
