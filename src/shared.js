@@ -40,19 +40,16 @@
   if(logo && !logo.firstChild) logo.innerHTML = 'mustard<span class="dot">·</span>seed';
   var LANGS = [
     ['zh-CN','简体中文','简体'],
-    ['zh-Hant','繁體中文','繁體'],
     ['en','English','EN'],
-    ['fr','Français','FR'],
-    ['it','Italiano','IT'],
     ['ja','日本語','日本語'],
     ['ko','한국어','한국어']
   ];
   /* 当前语言与相对路径（URL 首段为语言码时剥离；file:// 下从路径尾部语言目录段推断） */
   var cur = 'zh-CN';
-  var mm = (location.pathname || '/').match(/^\/(zh-CN|zh-Hant|en|fr|it|ja|ko)(\/|$)/);
+  var mm = (location.pathname || '/').match(/^\/(zh-CN|en|ja|ko)(\/|$)/);
   if(mm) cur = mm[1];
   else if(location.protocol === 'file:'){
-    var pm = (location.pathname || '').match(/\/(zh-CN|zh-Hant|en|fr|it|ja|ko)\/[^\/]+\.html$/);
+    var pm = (location.pathname || '').match(/\/(zh-CN|en|ja|ko)\/[^\/]+\.html$/);
     if(pm) cur = pm[1];
   }
   /* 资源基准（shared.js 位于 src/，回到项目根） */
@@ -62,7 +59,7 @@
   var basePath = decodeURIComponent(new URL(base, location.href).pathname).replace(/\/$/, '');
   var rel = decodeURIComponent(location.pathname || '/');
   if(basePath && rel.indexOf(basePath) === 0) rel = rel.slice(basePath.length);
-  rel = rel.replace(/^\/(zh-CN|zh-Hant|en|fr|it|ja|ko)(?=\/)/, '') || '/';
+  rel = rel.replace(/^\/(zh-CN|en|ja|ko)(?=\/)/, '') || '/';
   var bar = document.getElementById('langBar');
   if(!bar || bar.querySelector('.lang-btn')) return;
   var html = '';
@@ -118,13 +115,13 @@
 
 /* ===== 3. i18n 语言核心（URL 权威：/<lang>/ 决定当前语言；静态化页面无需本地改写） ===== */
 (function(){
-  var LANGS = ['zh-CN','zh-Hant','en','fr','it','ja','ko'];
+  var LANGS = ['zh-CN','en','ja','ko'];
   window.__langHooks = window.__langHooks || [];
   var cur = 'zh-CN';
-  var mm = (location.pathname || '/').match(/^\/(zh-CN|zh-Hant|en|fr|it|ja|ko)(\/|$)/);
+  var mm = (location.pathname || '/').match(/^\/(zh-CN|en|ja|ko)(\/|$)/);
   if(mm) cur = mm[1];
   else if(location.protocol === 'file:'){
-    var pm = (location.pathname || '').match(/\/(zh-CN|zh-Hant|en|fr|it|ja|ko)\/[^\/]+\.html$/);
+    var pm = (location.pathname || '').match(/\/(zh-CN|en|ja|ko)\/[^\/]+\.html$/);
     if(pm) cur = pm[1];
   }
   function apply(){
@@ -152,7 +149,7 @@
   var NAV = [
     ['nav.home',    'index.html',                          '主页'],
     ['nav.sermons', 'sermons.html',                        '讲道'],
-    ['nav.qt',      'qt.html',                             '灵修', 1],   /* 灵修页仅有简体版，其它语言一律指向根路径 */
+    ['nav.qt',      'qt.html',                             '灵修'],
     ['nav.discussion', 'discussion.html',                  '讨论'],
     ['nav.testimonies', 'testimonies.html',                '见证'],
     ['nav.guestbook', 'guestbook.html',                    '留言'],
@@ -172,7 +169,7 @@
   var activeIdx = -1;
   /* 优先按导航 href 匹配当前路径（兼容：根路径、子目录部署、无 .html 的 clean URL） */
   for(var i=0;i<NAV.length;i++){
-    var navHref = (lang === 'zh-CN' || NAV[i][3]) ? base + NAV[i][1] : base + lang + '/' + NAV[i][1];   /* 简体中文为根路径；只有简中版的页面（灵修）任何语言都指向根路径 */
+    var navHref = (lang === 'zh-CN') ? base + NAV[i][1] : base + lang + '/' + NAV[i][1];   /* 简体中文为根路径，其余语言走 /<lang>/ */
     var hp = decodeURIComponent(new URL(navHref, location.href).pathname).replace(/\/+$/, '');
     if(curPath === hp || curPath === hp.replace(/\.html$/, '')){ activeIdx = i; break; }
   }
@@ -186,8 +183,8 @@
   var html = '';
   for(var i=0;i<NAV.length;i++){
     var k = NAV[i][0];
-    var href = (lang === 'zh-CN' || NAV[i][3]) ? base + NAV[i][1] : base + lang + '/' + NAV[i][1];   /* 简体中文为根路径；灵修页仅简中，统一指向根路径 */
-    var name = (k === 'nav.qt') ? (lang === 'zh-Hant' ? '靈修' : (lang === 'zh-CN' ? '灵修' : 'QT')) : ((d[k] != null) ? d[k] : NAV[i][2]);
+    var href = (lang === 'zh-CN') ? base + NAV[i][1] : base + lang + '/' + NAV[i][1];   /* 简体中文为根路径，其余语言走 /<lang>/ */
+    var name = (k === 'nav.qt') ? (lang === 'zh-CN' ? '灵修' : 'QT') : ((d[k] != null) ? d[k] : NAV[i][2]);
     var active = (i === activeIdx) ? ' is-current' : '';
     html += '<a class="site-link' + active + '" href="' + href + '" data-i18n="' + k + '">' + name + '</a>';
   }
@@ -199,7 +196,7 @@
   var TABS = [
     ['nav.home','index.html','主页','<path d="M3.5 11 12 4.5 20.5 11"/><path d="M5 11v9h14v-9"/><path d="M9.5 20v-4.5h5V20"/>'],
     ['nav.sermons','sermons.html','讲道','<path d="M12 5.5v13"/><path d="M12 5.5C10.6 4.4 7.8 4.1 4.8 4.5v13.6c3-.4 5.8-.1 7.2.9z"/><path d="M12 5.5c1.4-1.1 4.2-1.4 7.2-1v13.6c-3-.4-5.8-.1-7.2.9z"/>'],
-    ['nav.qt','qt.html','灵修','<circle cx="12" cy="12" r="3.6"/><path d="M12 4.2v2.2M12 17.6v2.2M4.2 12h2.2M17.6 12h2.2M6.9 6.9l1.6 1.6M15.5 15.5l1.6 1.6M17.1 6.9L15.5 8.5M8.5 15.5L6.9 17.1"/>', 1],
+    ['nav.qt','qt.html','灵修','<circle cx="12" cy="12" r="3.6"/><path d="M12 4.2v2.2M12 17.6v2.2M4.2 12h2.2M17.6 12h2.2M6.9 6.9l1.6 1.6M15.5 15.5l1.6 1.6M17.1 6.9L15.5 8.5M8.5 15.5L6.9 17.1"/>'],
     ['nav.testimonies','testimonies.html','见证','<path d="M12 20s-7-4.5-9.5-9C1 8 3 5 6.5 5c2 0 3.5 1.2 4.5 2.8C12 6.2 13.5 5 15.5 5 19 5 21 8 19.5 11c-2.5 4.5-7.5 9-7.5 9z"/>'],
     ['nav.discussion','discussion.html','讨论','<path d="M4 5h16v10H8l-4 4V5z"/><path d="M8 9h8"/><path d="M8 12h5"/>'],
     ['nav.guestbook','guestbook.html','留言','<path d="M4.5 19.5V16.8L16.3 5a1.84 1.84 0 0 1 2.6 2.6L7.1 19.4 4.5 19.5z"/><path d="M14.8 6.5l2.6 2.6"/>'],
@@ -215,8 +212,8 @@
   var th = '';
   for(var tj=0;tj<TABS.length;tj++){
     var tk = TABS[tj][0];
-    var thr = (lang === 'zh-CN' || TABS[tj][4]) ? base + TABS[tj][1] : base + lang + '/' + TABS[tj][1];   /* 灵修页仅简中，统一指向根路径 */
-    var tn = (tk === 'nav.qt') ? (lang === 'zh-Hant' ? '靈修' : (lang === 'zh-CN' ? '灵修' : 'QT')) : ((d[tk] != null) ? d[tk] : TABS[tj][2]);
+    var thr = (lang === 'zh-CN') ? base + TABS[tj][1] : base + lang + '/' + TABS[tj][1];
+    var tn = (tk === 'nav.qt') ? (lang === 'zh-CN' ? '灵修' : 'QT') : ((d[tk] != null) ? d[tk] : TABS[tj][2]);
     var ta = (tj === tabActive) ? ' is-current' : '';
     th += '<a class="app-tab' + ta + '" href="' + thr + '" data-i18n="' + tk + '">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + TABS[tj][3] + '</svg>' +
@@ -800,10 +797,7 @@ window.__hasBlocked = (function(){
   var lang = (window.__lang && window.__lang.get && window.__lang.get()) || 'zh-CN';
   var COPY = {
     'zh-CN': {label:'字号', smaller:'减小', larger:'加大', group:'正文字号'},
-    'zh-Hant': {label:'字號', smaller:'減小', larger:'加大', group:'正文字號'},
     'en': {label:'Text size', smaller:'Smaller', larger:'Larger', group:'Text size'},
-    'fr': {label:'Taille du texte', smaller:'Plus petit', larger:'Plus grand', group:'Taille du texte'},
-    'it': {label:'Dimensione testo', smaller:'Più piccolo', larger:'Più grande', group:'Dimensione del testo'},
     'ja': {label:'文字サイズ', smaller:'縮小', larger:'拡大', group:'本文の文字サイズ'},
     'ko': {label:'글자 크기', smaller:'작게', larger:'크게', group:'본문 글자 크기'}
   };

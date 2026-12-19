@@ -14,6 +14,11 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://www.zhuzhouchurch.com/assets/jiamo/jiamo-avatar.png">
 <link rel="canonical" href="https://www.zhuzhouchurch.com/ai.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://www.zhuzhouchurch.com/ai.html">
+  <link rel="alternate" hreflang="en" href="https://www.zhuzhouchurch.com/en/ai.html">
+  <link rel="alternate" hreflang="ja" href="https://www.zhuzhouchurch.com/ja/ai.html">
+  <link rel="alternate" hreflang="ko" href="https://www.zhuzhouchurch.com/ko/ai.html">
+  <link rel="alternate" hreflang="x-default" href="https://www.zhuzhouchurch.com/ai.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316281C'/%3E%3Cpath d='M32 50V32' stroke='%238FBF5F' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M32 33c-1-8-6-12-14-13 0 8 5 13 14 13z' fill='%238FBF5F'/%3E%3Cpath d='M32 36c1-6 5-10 12-11 0 7-4 11-12 11z' fill='%23C9DC8E'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700&amp;family=Noto+Sans+SC:wght@300;400;500&amp;display=swap" media="print" onload="this.media='all'">
@@ -280,6 +285,13 @@ input{font-family:inherit}
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
+<style>
+/* 语言切换（简/英/日/韩） */
+.ms-langs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:12px;line-height:1.6;margin:14px auto 0;padding:0 12px;max-width:680px;opacity:.9}
+.ms-langs a{color:inherit;padding:3px 10px;border:1px solid currentColor;border-radius:999px;text-decoration:none;opacity:.75}
+.ms-langs a:hover{opacity:1;border-color:#E0AE33;color:#E0AE33}
+.ms-langs a.on{border-color:#E0AE33;color:#E0AE33;font-weight:600;opacity:1}
+</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -374,7 +386,8 @@ input{font-family:inherit}
           <p>zhuzhouchurch.com —— 芥菜种教会的网站。讲道、见证与介绍都以那里为准。</p>
           <a class="web-link" href="https://zhuzhouchurch.com" target="_blank" rel="noopener">访问芥菜种网站 ↗</a>
 
-          <div class="ver">版本 1.0.0 · 网页版</div>
+            <nav class="ms-langs" aria-label="Language"><a class="on" href="ai.html" hreflang="zh-CN">简体</a><a href="en/ai.html" hreflang="en">EN</a><a href="ja/ai.html" hreflang="ja">日本語</a><a href="ko/ai.html" hreflang="ko">한국어</a></nav>
+<div class="ver">版本 1.0.0 · 网页版</div>
         </div>
       </div>
     </section>

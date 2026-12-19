@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16281C">
+<title>오늘의 묵상 · mustardseed</title>
+<meta name="description" content="《살아있는 생명》 오늘의 묵상: 오늘의 주제와 성경 본문을 스티커 스타일로 보여주고 날짜와 출처를 표시합니다.">
+<meta name="keywords" content="묵상,QT,살아있는 생명,매일 묵상,mustardseed">
+<meta property="og:title" content="오늘의 묵상 · mustardseed">
+<meta property="og:description" content="《살아있는 생명》 오늘의 묵상: 오늘의 주제와 성경 본문을 스티커 스타일로 보여주고 날짜와 출처를 표시합니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mustardseed">
+<meta property="og:locale" content="ko_KR">
+<link rel="icon" href="../favicon.ico">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Noto+Sans:wght@300;400;500&amp;family=Noto+Serif:wght@400;600;700&amp;family=Noto+Sans+JP:wght@300;400;500;700&amp;family=Noto+Sans+KR:wght@300;400;500;700&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../src/site.css">
+<link rel="canonical" href="https://www.zhuzhouchurch.com/ko/qt.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://www.zhuzhouchurch.com/qt.html">
+  <link rel="alternate" hreflang="en" href="https://www.zhuzhouchurch.com/en/qt.html">
+  <link rel="alternate" hreflang="ja" href="https://www.zhuzhouchurch.com/ja/qt.html">
+  <link rel="alternate" hreflang="ko" href="https://www.zhuzhouchurch.com/ko/qt.html">
+  <link rel="alternate" hreflang="x-default" href="https://www.zhuzhouchurch.com/qt.html">
+<style>
+/* ===== 灵修页：纸卡 + 两枚贴纸（本页专属，颜色不随主题变量漂移） ===== */
+.page-qt{
+  --qt-ts:1;
+  --qt-paper:#F3EBD8;
+  --qt-ink:#22301C;
+  --qt-ink-soft:rgba(34,48,28,.68);
+  --qt-ink-faint:rgba(34,48,28,.44);
+  --qt-gold:#E0AE33;
+  --qt-gold-deep:#9C7420;
+  --qt-terra:#8A4B1F;
+  --qt-tape:#1D3526;
+  --qt-tape-ink:#F3EBD8;
+  /* 撕开的胶带两端 */
+  --qt-torn:polygon(0% 0%,100% 0%,100% 9%,98.6% 13%,100% 17%,98.4% 22%,100% 27%,98.6% 32%,100% 37%,98.4% 43%,100% 48%,98.6% 54%,100% 59%,98.4% 65%,100% 70%,98.6% 76%,100% 81%,98.4% 87%,100% 92%,100% 100%,0% 100%,0% 92%,1.4% 87%,0% 81%,1.6% 76%,0% 70%,1.4% 65%,0% 59%,1.6% 54%,0% 48%,1.4% 43%,0% 37%,1.6% 32%,0% 27%,1.4% 22%,0% 17%,1.6% 13%,0% 9%);
+}
+html[data-theme="light"] .page-qt{--qt-paper:#FFFDF7;}
+
+.qt-wrap{margin-top:clamp(16px,4vw,26px)}
+
+.qt-sheet{
+  position:relative;
+  background:var(--qt-paper);
+  color:var(--qt-ink);
+  border-radius:4px;
+  padding:clamp(26px,6vw,40px) clamp(20px,5.5vw,36px) clamp(22px,4.5vw,30px);
+  box-shadow:0 22px 50px rgba(0,0,0,.38);
+}
+html[data-theme="light"] .qt-sheet{
+  border:1px solid rgba(176,138,42,.22);
+  box-shadow:0 18px 40px rgba(84,62,24,.16);
+}
+/* 贴在纸卡顶部的胶带 */
+.qt-sheet::before{
+  content:"";position:absolute;top:-13px;left:50%;width:100px;height:28px;z-index:2;
+  transform:translateX(-50%) rotate(-2.2deg);
+  background:rgba(224,174,51,.88);
+  clip-path:var(--qt-torn);
+  filter:drop-shadow(0 6px 9px rgba(0,0,0,.26));
+}
+
+.qt-head{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px;margin-bottom:clamp(16px,4.5vw,24px)}
+.qt-kicker{font-family:var(--font-serif);font-weight:600;font-size:13px;letter-spacing:.24em;color:var(--qt-gold-deep)}
+.qt-day{font-size:12.5px;color:var(--qt-ink-faint);font-variant-numeric:tabular-nums}
+
+.qt-stale{position:relative;z-index:1;margin:0 0 16px;padding:10px 13px;border-radius:8px;background:rgba(217,142,90,.16);border:1px solid rgba(217,142,90,.45);font-size:13.5px;line-height:1.8;color:var(--qt-terra)}
+.qt-stale b{font-weight:600}
+
+/* 字号调节：只放大正文与标题文字，卡片和图片尺寸保持稳定 */
+.qt-textsize{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-6px 0 clamp(16px,4.5vw,24px)}
+.qt-textsize-label{display:none}
+.qt-textsize button{
+  appearance:none;border:1px solid rgba(34,48,28,.24);background:rgba(255,255,255,.5);
+  color:var(--qt-ink);border-radius:9px;padding:6px 9px;min-width:48px;font:inherit;font-size:13px;
+  line-height:1.2;cursor:pointer;transition:background .18s,border-color .18s,opacity .18s;
+}
+.qt-textsize-glyph{position:relative;display:inline-block;font-family:var(--font-serif);font-size:18px;font-weight:600;line-height:1;padding-right:2px}
+.qt-textsize-sign{position:absolute;top:-6px;right:-3px;font-family:var(--font-sans);font-size:11.5px;font-weight:600;line-height:1}
+.qt-textsize button:hover{border-color:rgba(34,48,28,.5);background:rgba(255,255,255,.8)}
+.qt-textsize button:focus-visible{outline:2px solid var(--qt-gold);outline-offset:2px}
+.qt-textsize button:disabled{opacity:.38;cursor:default}
+.qt-textsize-value{min-width:42px;font-size:12px;color:var(--qt-ink-soft);font-variant-numeric:tabular-nums}
+
+.qt-sticker{position:relative;z-index:1}
+
+/* 主题贴纸：金棕底、白边、略微歪 */
+.qt-topic{
+  background:var(--qt-gold);
+  color:var(--qt-ink);
+  padding:clamp(22px,6vw,34px) clamp(20px,5.5vw,34px) clamp(15px,4vw,20px);
+  border-radius:20px 44px 18px 36px / 34px 18px 40px 22px;
+  transform:rotate(-1.3deg);
+  box-shadow:0 0 0 5px rgba(255,255,255,.94),0 18px 26px -8px rgba(0,0,0,.45);
+  animation:qtTopicIn .62s var(--ease-out) both;
+}
+.qt-tag{display:inline-block;font-size:12px;letter-spacing:.24em}
+.qt-topic .qt-tag{color:rgba(34,48,28,.55)}
+.qt-topic h2{
+  margin:11px 0 0;
+  font-family:"Kaiti SC","STKaiti","KaiTi",var(--font-serif);
+  font-weight:700;
+  font-size:calc(clamp(31px,9.2vw,44px) * var(--qt-ts));
+  line-height:1.26;
+  letter-spacing:.02em;
+  overflow-wrap:break-word;
+}
+.qt-topic .qt-sub{margin:8px 0 0;font-family:var(--font-serif);font-weight:600;font-size:calc(clamp(16px,4.5vw,20px) * var(--qt-ts));line-height:1.55;letter-spacing:.03em;color:var(--qt-terra)}
+.qt-topic .qt-sub[hidden]{display:none}
+.qt-stamp{margin-top:clamp(14px,4vw,20px);padding-top:10px;border-top:1px dashed rgba(34,48,28,.34);display:flex;align-items:center;gap:9px;font-size:13px;font-variant-numeric:tabular-nums}
+.qt-topic .qt-stamp{color:rgba(34,48,28,.76)}
+.qt-stamp i,.qt-stamp .qt-dot{display:block;width:3px;height:3px;border-radius:50%;font-style:normal;flex:none}
+.qt-topic .qt-dot{background:rgba(34,48,28,.42)}
+
+/* 经文范围：深绿胶带式横贴，撕口在两端 */
+.qt-reading{
+  margin-top:clamp(24px,6.5vw,36px);
+  background:var(--qt-tape);
+  color:var(--qt-tape-ink);
+  padding:clamp(15px,4.2vw,21px) clamp(24px,7vw,44px);
+  clip-path:var(--qt-torn);
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,.34));
+  transform:rotate(.9deg);
+  animation:qtTapeIn .62s .1s var(--ease-out) both;
+}
+.qt-reading .qt-tag{color:rgba(243,235,216,.56)}
+.qt-range{margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.qt-book{font-family:var(--font-serif);font-weight:700;font-size:calc(clamp(19px,5vw,24px) * var(--qt-ts));line-height:1.5;letter-spacing:.03em;color:var(--qt-tape-ink)}
+.qt-num{font-family:var(--font-serif);font-weight:600;font-size:calc(clamp(21px,5.8vw,28px) * var(--qt-ts));line-height:1.4;letter-spacing:.04em;color:var(--qt-gold);font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+.qt-reading .qt-stamp{color:rgba(243,235,216,.58);font-size:12.5px;margin-top:6px;border-top:0;padding-top:0}
+.qt-reading .qt-dot{background:rgba(243,235,216,.42)}
+
+.qt-meta{
+  position:relative;z-index:1;
+  margin:clamp(22px,5.5vw,32px) 0 0;
+  padding-top:13px;
+  border-top:1px solid rgba(34,48,28,.16);
+  display:flex;flex-wrap:wrap;gap:4px 10px;
+  font-size:12.5px;line-height:1.9;color:var(--qt-ink-soft);
+}
+.qt-meta a{color:var(--qt-terra);text-decoration:underline;text-underline-offset:3px}
+.qt-meta a:hover{color:var(--qt-ink)}
+.qt-meta .qt-sep{color:var(--qt-ink-faint)}
+
+/* ===== 今日经文正文（中文英王钦定本） ===== */
+.qt-verses{
+  margin:22px auto 0;max-width:640px;text-align:left;
+  background:#fbf7ee;border:1px solid rgba(58,84,63,.14);border-radius:4px;
+  box-shadow:0 6px 18px rgba(38,52,40,.07);padding:22px 24px 16px;
+}
+.qt-verses[hidden]{display:none}
+.qt-verses h3{
+  margin:0 0 6px;font-size:13px;letter-spacing:.16em;color:#5d7161;font-weight:600;
+  display:flex;align-items:center;gap:8px;
+}
+.qt-verses h3::after{content:'';flex:1;height:1px;background:rgba(58,84,63,.16)}
+.qt-verses ol{margin:12px 0 0;padding:0;list-style:none;counter-reset:qv}
+.qt-verses li{
+  position:relative;padding-left:26px;margin:0 0 10px;
+  font-size:calc(18px * var(--qt-ts));line-height:1.95;color:#2f3b31;font-weight:700;
+  font-family:"Noto Serif SC","Songti SC",serif;
+}
+.qt-verses li:last-child{margin-bottom:0}
+.qt-verses li>b{
+  position:absolute;left:0;top:0;font-size:calc(13px * var(--qt-ts));font-weight:600;color:#8a9a8c;
+  font-family:"Noto Sans SC",sans-serif;line-height:1.95;
+}
+.qt-verses .qt-verses-src{
+  margin:16px 0 0;padding-top:10px;border-top:1px dashed rgba(58,84,63,.16);
+  font-size:11.5px;line-height:1.7;color:#8b978c;
+}
+.qt-verses .qt-verses-src a{color:#6b7d6d;text-decoration:underline dotted}
+@media (max-width:640px){
+  .qt-verses{margin:16px 12px 0;padding:18px 16px 14px}
+  .qt-verses li{font-size:calc(18px * var(--qt-ts));line-height:1.9}
+}
+/* ===== 默想与写给神的信 ===== */
+.qt-reflect{
+  margin:14px auto 0;max-width:640px;text-align:left;
+  background:#fbf7ee;border:1px solid rgba(58,84,63,.14);border-radius:4px;
+  box-shadow:0 6px 18px rgba(38,52,40,.07);padding:20px 24px 16px;
+}
+.qt-reflect[hidden]{display:none}
+.qt-reflect h3{
+  margin:0 0 4px;font-size:13px;letter-spacing:.16em;color:#5d7161;font-weight:600;
+  display:flex;align-items:center;gap:8px;
+}
+.qt-reflect h3::after{content:'';flex:1;height:1px;background:rgba(58,84,63,.16)}
+.qt-reflect h3.qt-reflect-letter-h{margin-top:20px;padding-top:14px;border-top:1px dashed rgba(58,84,63,.16)}
+.qt-ref-block{margin:14px 0 0}
+.qt-ref-block:first-of-type{margin-top:10px}
+.qt-ref-block h4{
+  margin:0 0 6px;font-size:calc(18px * var(--qt-ts));line-height:1.7;font-weight:600;color:#41563f;
+  font-family:"Noto Serif SC","Songti SC",serif;letter-spacing:.02em;
+}
+.qt-ref-block p{
+  margin:0 0 8px;font-size:calc(18px * var(--qt-ts));line-height:1.95;color:#2f3b31;font-weight:700;
+  font-family:"Noto Serif SC","Songti SC",serif;
+}
+.qt-ref-block p:last-child{margin-bottom:0}
+.qt-ref-block .qt-ref-q{
+  margin:10px 0 0;padding-top:9px;border-top:1px dashed rgba(58,84,63,.14);
+  font-size:calc(14px * var(--qt-ts));line-height:1.85;color:#647567;
+}
+.qt-letter{
+  margin:6px 0 0;padding:12px 14px 11px;border-radius:3px;
+  background:#f5eedc;font-size:calc(18px * var(--qt-ts));line-height:1.95;color:#3b4a37;font-weight:700;
+  font-family:"Noto Serif SC","Songti SC",serif;text-align:left;
+}
+.qt-reflect .qt-reflect-src{
+  margin:14px 0 0;padding-top:10px;border-top:1px dashed rgba(58,84,63,.16);
+  font-size:11.5px;line-height:1.7;color:#8b978c;
+}
+.qt-reflect .qt-reflect-src a{color:#6b7d6d;text-decoration:underline dotted}
+@media (max-width:640px){
+  .qt-reflect{margin:12px 12px 0;padding:18px 16px 14px}
+  .qt-ref-block p,.qt-letter{font-size:calc(18px * var(--qt-ts));line-height:1.9}
+  .qt-ref-block .qt-ref-q{font-size:calc(15.5px * var(--qt-ts))}
+}
+/* ===== 往期灵修：近 3 天记录 ===== */
+.qt-history{
+  position:relative;
+  margin-top:clamp(28px,7vw,42px);
+  background:var(--qt-paper);
+  color:var(--qt-ink);
+  border-radius:4px;
+  padding:clamp(22px,5vw,32px) clamp(16px,4.4vw,28px) clamp(16px,4vw,22px);
+  box-shadow:0 22px 50px rgba(0,0,0,.38);
+}
+html[data-theme="light"] .qt-history{
+  border:1px solid rgba(176,138,42,.22);
+  box-shadow:0 18px 40px rgba(84,62,24,.16);
+}
+.qt-history[hidden]{display:none}
+.qt-history .qt-kicker{color:var(--qt-terra)}
+.qt-hist-list{display:flex;flex-direction:column;gap:10px}
+.qt-hist-item{border:1px solid rgba(58,84,63,.16);border-radius:4px;background:rgba(255,253,247,.5);overflow:hidden}
+html[data-theme="light"] .qt-hist-item{background:#fffdf7}
+.qt-hist-head{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:12px 14px;background:none;border:0;cursor:pointer;text-align:left;
+  font-family:inherit;color:var(--qt-ink);
+}
+.qt-hist-head:hover{background:rgba(176,138,42,.08)}
+.qt-hist-date{flex:none;font-size:12.5px;color:var(--qt-ink-faint);font-variant-numeric:tabular-nums;min-width:96px}
+.qt-hist-main{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.qt-hist-title{font-family:var(--font-serif);font-weight:700;font-size:calc(16px * var(--qt-ts));line-height:1.5;color:#2f3b31}
+.qt-hist-reading{font-size:12px;color:var(--qt-gold-deep);font-variant-numeric:tabular-nums}
+.qt-hist-chev{flex:none;width:16px;height:16px;color:var(--qt-ink-faint);transition:transform .2s var(--ease-out)}
+.qt-hist-item.open .qt-hist-chev{transform:rotate(180deg)}
+.qt-hist-body{padding:2px 16px 16px;border-top:1px dashed rgba(58,84,63,.16)}
+.qt-hist-body[hidden]{display:none}
+.qt-hist-body .qt-verses{margin:12px 0 0;padding:14px 14px 12px}
+.qt-hist-body .qt-ref-block{margin:12px 0 0}
+.qt-hist-body .qt-ref-block:first-child{margin-top:12px}
+.qt-hist-body .qt-letter{margin:12px 0 0}
+.qt-hist-body .qt-reflect-src{margin:12px 0 0;padding-top:9px;border-top:1px dashed rgba(58,84,63,.16);font-size:11px;line-height:1.7;color:#8b978c}
+@media (max-width:640px){
+  .qt-hist-head{gap:10px;padding:11px 12px}
+  .qt-hist-date{min-width:84px;font-size:12px}
+  .qt-hist-body{padding:2px 12px 14px}
+}
+/* ===== RPG 每日经文：贴在纸卡下方的卡片照片 ===== */
+.qt-rpg{
+  position:relative;
+  margin-top:clamp(28px,7vw,42px);
+  background:var(--qt-paper);
+  color:var(--qt-ink);
+  border-radius:4px;
+  padding:clamp(22px,5vw,32px) clamp(16px,4.4vw,28px) clamp(16px,4vw,22px);
+  box-shadow:0 22px 50px rgba(0,0,0,.38);
+}
+html[data-theme="light"] .qt-rpg{
+  border:1px solid rgba(176,138,42,.22);
+  box-shadow:0 18px 40px rgba(84,62,24,.16);
+}
+.qt-rpg[hidden]{display:none}
+.qt-rpg-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px;margin-bottom:clamp(14px,4vw,20px)}
+.qt-rpg .qt-kicker{color:var(--qt-terra)}
+
+.qt-rpg-figs{display:grid;gap:clamp(16px,4vw,20px)}
+
+.qt-figure{margin:0}
+.qt-figure > a{
+  display:block;
+  background:#FFFDF8;
+  padding:8px;
+  border-radius:3px;
+  box-shadow:0 12px 26px rgba(0,0,0,.3);
+  transform:rotate(-.6deg);
+  transition:transform .25s var(--ease-out),box-shadow .25s var(--ease-out);
+}
+.qt-figure > a:hover{transform:rotate(0) translateY(-2px);box-shadow:0 16px 30px rgba(0,0,0,.34)}
+.qt-figure img{display:block;width:100%;height:auto;border-radius:2px;background:var(--qt-paper)}
+.qt-figure figcaption{
+  margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  font-size:12.5px;color:var(--qt-ink-soft);font-variant-numeric:tabular-nums;
+}
+.qt-figure figcaption .qt-dot{display:block;width:3px;height:3px;border-radius:50%;background:rgba(34,48,28,.4);flex:none}
+.qt-figure figcaption a{color:var(--qt-terra);text-decoration:underline;text-underline-offset:3px}
+.qt-figure figcaption a:hover{color:var(--qt-ink)}
+.qt-figure figcaption .qt-tag{
+  flex:none;font-size:11px;letter-spacing:.06em;
+  padding:2px 8px;border-radius:2px;
+  background:rgba(176,138,42,.16);color:#6A4A12;
+}
+html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,42,.18);color:#5C3F0C}
+.qt-figure-prayer > a{transform:rotate(.5deg)}
+.qt-figure-prayer > a:hover{transform:rotate(0) translateY(-2px)}
+
+.qt-thumbs{
+  display:flex;gap:8px;
+  margin-top:clamp(16px,4vw,20px);
+  padding:2px 2px 6px;
+  overflow-x:auto;
+  scrollbar-width:thin;
+  overscroll-behavior-x:contain;
+}
+.qt-thumb{
+  flex:0 0 auto;width:86px;padding:0;border:0;background:#FFFDF8;
+  border-radius:3px;overflow:hidden;cursor:pointer;
+  box-shadow:0 0 0 2px rgba(255,255,255,.92),0 4px 10px rgba(0,0,0,.22);
+  opacity:.76;
+  transition:opacity .18s,box-shadow .18s;
+  font:inherit;color:inherit;
+}
+.qt-thumb:hover{opacity:.94}
+.qt-thumb[aria-current="true"]{opacity:1;box-shadow:0 0 0 2px var(--qt-gold),0 6px 12px rgba(0,0,0,.28)}
+.qt-thumb img{display:block;width:100%;height:auto}
+.qt-thumb span{display:block;padding:4px 0 5px;font-size:11px;letter-spacing:.02em;text-align:center;color:var(--qt-ink-soft);font-variant-numeric:tabular-nums}
+
+.qt-rpg-meta{margin:clamp(14px,3.5vw,18px) 0 0;padding-top:10px}
+
+@keyframes qtTopicIn{
+  from{opacity:0;transform:rotate(-1.3deg) translateY(14px) scale(.986)}
+  to{opacity:1;transform:rotate(-1.3deg)}
+}
+@keyframes qtTapeIn{
+  from{opacity:0;transform:rotate(.9deg) translateY(14px) scale(.986)}
+  to{opacity:1;transform:rotate(.9deg)}
+}
+@media (min-width:720px){
+  .qt-topic{padding:38px 40px 22px}
+  .qt-reading{padding:20px 48px}
+  .qt-topic h2{font-size:46px}
+  .qt-num{font-size:29px}
+}
+@media (prefers-reduced-motion:reduce){
+  .qt-topic,.qt-reading{animation:none}
+}
+</style>
+<style>
+/* 语言切换（简/英/日/韩） */
+.ms-langs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:12px;line-height:1.6;margin:14px auto 0;padding:0 12px;max-width:680px;opacity:.9}
+.ms-langs a{color:inherit;padding:3px 10px;border:1px solid currentColor;border-radius:999px;text-decoration:none;opacity:.75}
+.ms-langs a:hover{opacity:1;border-color:#E0AE33;color:#E0AE33}
+.ms-langs a.on{border-color:#E0AE33;color:#E0AE33;font-weight:600;opacity:1}
+</style>
+</head>
+<body class="page-qt">
+<div class="page">
+
+  <!-- ===== 顶部：文字 logo + 语言切换 ===== -->
+  <header class="site-header">
+    <span class="logo" id="siteLogo"></span>
+    <div class="lang-bar" id="langBar" role="group" data-i18n-aria="lang.label" aria-label="언어"></div>
+  </header>
+
+  <!-- ===== Hero ===== -->
+  <section class="hero">
+    <div class="sprout" aria-hidden="true"></div>
+    <h1>오늘의 묵상</h1>
+    <p class="hero-verse">오늘의 말씀을 받고 오늘을 살아가세요<small>살아있는 생명 · QT</small></p>
+    <div class="hero-rule"></div>
+  </section>
+
+  <!-- ===== 悬浮条：支持与合作 + 背景音乐 ===== -->
+  <div class="contact-row">
+    <a class="contact-link" href="mailto:xiaodongdaniel@icloud.com" aria-label="지원 및 협력">
+      <span class="contact-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span>
+    </a>
+    <div class="ms-player" id="msPlayer">
+      <div class="ms-chip">
+        <span class="ms-name">Alleluia</span>
+        <span class="ms-time" id="msTime">0:00</span>
+      </div>
+      <button class="ms-btn" id="msPlay" aria-label="배경 음악 재생">
+        <span class="ms-btn-inner">
+          <svg class="ms-ic-play" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor"/></svg>
+          <svg class="ms-ic-pause" viewBox="0 0 24 24" style="display:none"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== 站点主导航 ===== -->
+  <nav class="site-nav" id="siteNav" data-i18n-aria="nav.aria" aria-label="사이트 내비게이션"></nav>
+
+  <main>
+    <div class="qt-wrap">
+      <section class="qt-sheet" id="qtSheet" aria-label="오늘의 묵상">
+        <div class="qt-head">
+          <span class="qt-kicker">묵상 · 오늘</span>
+          <span class="qt-day" id="headDate">2026年11月8日 · 星期日</span>
+        </div>
+
+        <div class="qt-textsize" role="group" aria-label="본문 글자 크기">
+          <button type="button" id="qtFontDown" aria-label="글자 작게"><span class="qt-textsize-glyph">A<span class="qt-textsize-sign">-</span></span></button>
+          <button type="button" id="qtFontUp" aria-label="글자 크게"><span class="qt-textsize-glyph">A<span class="qt-textsize-sign">+</span></span></button>
+          <span class="qt-textsize-value" id="qtFontValue" aria-live="polite">100%</span>
+        </div>
+
+        <p class="qt-stale" id="staleNote" hidden>오늘 내용은 아직 업데이트되지 않았습니다. 아래는 <b id="staleDate">2026年11月8日</b> 의 말씀입니다.</p>
+
+        <article class="qt-sticker qt-topic">
+          <span class="qt-tag">오늘의 주제</span>
+          <h2 id="qtTopic">悲惨的审判</h2>
+          <p class="qt-sub" id="qtSubtitle">仅有极少数存留</p>
+          <p class="qt-stamp"><span id="dateA">2026年11月8日</span><i class="qt-dot"></i><span id="weekA">星期日</span></p>
+        </article>
+
+        <article class="qt-sticker qt-reading">
+          <span class="qt-tag">성경 본문</span>
+          <p class="qt-range"><span class="qt-book" id="qtBook">阿摩司书</span><span class="qt-num" id="qtNum">3：9～15</span></p>
+          <p class="qt-stamp"><span id="dateB">2026年11月8日</span><i class="qt-dot"></i><span id="weekB">星期日</span></p>
+        </article>
+
+        <section class="qt-verses" id="qtVerses" hidden aria-label="오늘의 성경 본문">
+          <h3>오늘의 성경</h3>
+          <ol id="qtVerseList"></ol>
+          <p class="qt-verses-src">본문은 중문 킹제임스역에서 · <a href="https://www.ckjv.asia/" target="_blank" rel="noopener">ckjv.asia</a> · CC BY-SA 3.0</p>
+        </section>
+
+        <section class="qt-reflect" id="qtReflect" hidden aria-label="묵상과 하나님께 드리는 편지">
+          <h3>묵상</h3>
+          <div id="qtReflectBody"></div>
+          <h3 class="qt-reflect-letter-h">하나님께 드리는 편지</h3>
+          <p class="qt-letter" id="qtLetter"></p>
+          <p class="qt-reflect-src">묵상과 기도문 번역 출처: <a href="https://www.duranno.com/livinglife/qt/" target="_blank" rel="noopener">Duranno · Living Life(영문 QT)</a> · <span id="qtRefTitle"></span> · 중국어 번역: 본 사이트</p>
+        </section>
+
+        <p class="qt-meta">
+          <span id="updated">업데이트 2026年11月8日 20:32 (타이베이 시간)</span>
+          <span class="qt-sep">·</span>
+          <span>출처:<a href="https://www.youtube.com/@CGNChinese_%E6%B4%BB%E6%BD%91%E7%9A%84%E7%94%9F%E5%91%BD" target="_blank" rel="noopener">CGN Chinese · 살아있는 생명(YouTube)</a></span>
+        </p>
+      </section>
+
+      <!-- ===== 往期灵修：近 3 天记录 ===== -->
+      <section class="qt-history" id="qtHistory" hidden aria-label="지난 묵상 기록">
+        <div class="qt-rpg-head">
+          <span class="qt-kicker">지난 묵상 · 최근 3일</span>
+          <span class="qt-day">최근 3일 기록 보관</span>
+        </div>
+        <div class="qt-hist-list" id="qtHistList"></div>
+      </section>
+
+      <!-- ===== RPG 每日经文：当天卡片原图 + 最近 7 天 ===== -->
+      <section class="qt-rpg" id="rpgSheet" hidden aria-label="RPG 오늘의 말씀">
+        <div class="qt-rpg-head">
+          <span class="qt-kicker">RPG · 오늘의 말씀</span>
+          <span class="qt-day" id="rpgUpdated">2026年11月8日 22:52</span>
+        </div>
+
+        <p class="qt-stale" id="rpgNotice" hidden>오늘 말씀은 아직 업데이트되지 않았습니다. 아래는 최신 회차입니다: <b id="rpgNoticeDate">2026年11月8日</b>。</p>
+
+        <div class="qt-rpg-figs">
+          <figure class="qt-figure qt-figure-verse">
+            <a href="https://www.rpg-move.tw/daily1108/" target="_blank" rel="noopener" aria-label="RPG 오늘의 말씀 원문 페이지 열기(말씀 카드)">
+              <img id="rpgVerseImg" src="../images/rpg/daily_20261108-1.jpg" alt="RPG 오늘의 말씀 카드 2026年11月8日 성경" width="890" height="501">
+            </a>
+            <figcaption>
+              <span class="qt-tag">성경</span>
+              <span class="qt-cap-date">성경 발췌 · 출처는 카드 참조</span>
+            </figcaption>
+          </figure>
+
+          <figure class="qt-figure qt-figure-prayer">
+            <a id="rpgMainLink" href="https://www.rpg-move.tw/daily1108/" target="_blank" rel="noopener" aria-label="RPG 오늘의 말씀 원문 페이지 열기">
+              <img id="rpgMainImg" src="../images/rpg/daily_20261108-2.jpg" alt="RPG 오늘의 말씀 카드 2026年11月8日 묵상과 기도">
+            </a>
+            <figcaption>
+              <span class="qt-tag">묵상 · 기도</span>
+              <span id="rpgMainCap">2026年11月8日 · 星期日</span>
+              <i class="qt-dot"></i>
+              <a id="rpgMainSrc" href="https://www.rpg-move.tw/daily1108/" target="_blank" rel="noopener">원문 보기</a>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="qt-thumbs" id="rpgThumbs" role="list" aria-label="최근 7일 카드"></div>
+
+        <p class="qt-meta qt-rpg-meta">
+          <span>매일 카드 원본 두 장: 위는 오늘의 말씀, 아래는 묵상과 기도. 원본 출처: <a href="https://www.rpg-move.tw/category/rpg-daily/" target="_blank" rel="noopener">RPG 부흥기도총동원 「오늘의 말씀」</a>(365 부흥기도카드). 원본 이미지만 표시하며 전재하지 않습니다. 저작권은 원저작자에게 있습니다.</span>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <nav id="siteNavFoot" class="foot-nav"></nav>mustard<span class="seed">·</span>seed — <span data-i18n="footer.tag">모든 나눔이 씨앗처럼 흙에 떨어지기를</span> <a class="foot-privacy" href="privacy.html" data-i18n="footer.privacy">개인정보 처리방침</a> <a class="foot-app" href="https://zhuzhouchurch.com/api/apk" target="_blank" rel="noopener" data-i18n="footer.app">앱 다운로드</a>
+    <nav class="ms-langs" aria-label="Language"><a href="../qt.html" hreflang="zh-CN">简体</a><a href="../en/qt.html" hreflang="en">EN</a><a href="../ja/qt.html" hreflang="ja">日本語</a><a class="on" href="qt.html" hreflang="ko">한국어</a></nav>
+</footer>
+
+</div>
+
+<script type="application/json" id="qt-boot">
+{
+  "date": "2026-11-27",
+  "dateLabel": "2026年11月27日",
+  "weekday": "星期五",
+  "topic": "装在瓦器里的 天上宝贝",
+  "subtitle": "",
+  "reading": "哥林多后书4：1～10",
+  "sourceUrl": "https://www.youtube.com/watch?v=uvoiEUxyuYE",
+  "sourceName": "CGN中文台·活泼的生命",
+  "updated": "2026-11-27 04:36",
+  "updatedLabel": "2026年11月27日 04:36"
+}
+</script>
+<script type="application/json" id="rpg-boot">
+{
+  "updated": "2026-11-27 04:36",
+  "updatedLabel": "2026年11月27日 04:36",
+  "sourceUrl": "https://www.rpg-move.tw/category/rpg-daily/",
+  "keepDays": 7,
+  "items": [
+    {
+      "date": "2026-11-27",
+      "dateLabel": "2026年11月27日",
+      "weekday": "星期五",
+      "verseImage": "daily_20261127-1.jpg",
+      "verseImageUrl": "https://mustardseed.harps-vials.workers.dev/api/asset?p=images/rpg/daily_20261127-1.jpg",
+      "prayerImage": "daily_20261127-2.jpg",
+      "prayerImageUrl": "https://mustardseed.harps-vials.workers.dev/api/asset?p=images/rpg/daily_20261127-2.jpg",
+      "sourceUrl": "https://www.rpg-move.tw/daily1127/",
+      "title": "每日经文1127 - RPG复兴祷告总动员"
+    },
+    {
+      "date": "2026-11-26",
+      "dateLabel": "2026年11月26日",
+      "weekday": "星期四",
+      "verseImage": "daily_20261126-1.jpg",
+      "verseImageUrl": "https://mustardseed.harps-vials.workers.dev/api/asset?p=images/rpg/daily_20261126-1.jpg",
+      "prayerImage": "daily_20261126-2.jpg",
+      "prayerImageUrl": "https://mustardseed.harps-vials.workers.dev/api/asset?p=images/rpg/daily_20261126-2.jpg",
+      "sourceUrl": "https://www.rpg-move.tw/daily1126/",
+      "title": "每日经文1126 - RPG复兴祷告总动员"
+    },
+    {
+      "date": "2026-11-25",
+      "dateLabel": "2026年11月25日",
+      "weekday": "星期三",
+      "verseImage": "daily_20261125-1.jpg",
+      "verseImageUrl": "https://mustardseed.harps-vials.workers.dev/api/asset?p=images/rpg/daily_20261125-1.jpg",
+      "prayerImage": "daily_20261125-2.jpg",
+      "prayerImageUrl": "https://mustardseed.harps-vials.workers.dev/api/asset?p=images/rpg/daily_20261125-2.jpg",
+      "sourceUrl": "https://www.rpg-move.tw/daily1125/",
+      "title": "每日经文1125 - RPG复兴祷告总动员"
+    },
+    {
+      "date": "2026-11-24",
+      "dateLabel": "2026年11月24日",
+      "weekday": "星期二",
+      "verseImage": "daily_20261124-1.jpg",
+      "verseImageUrl": "https://mustardseed.harps-vials.workers.dev/api/asset?p=images/rpg/daily_20261124-1.jpg",
+      "prayerImage": "daily_20261124-2.jpg",
+      "prayerImageUrl": "https://mustardseed.harps-vials.workers.dev/api/asset?p=images/rpg/daily_20261124-2.jpg",
+      "sourceUrl": "https://www.rpg-move.tw/daily1124/",
+      "title": "每日经文1124 - RPG复兴祷告总动员"
+    },
+    {
+      "date": "2026-11-23",
+      "dateLabel": "2026年11月23日",
+      "weekday": "星期一",
+      "verseImage": "daily_20261123-1.jpg",
+      "verseImageUrl": "https://mustardseed.harps-vials.workers.dev/api/asset?p=images/rpg/daily_20261123-1.jpg",
+      "prayerImage": "daily_20261123-2.jpg",
+      "prayerImageUrl": "https://mustardseed.harps-vials.workers.dev/api/asset?p=images/rpg/daily_20261123-2.jpg",
+      "sourceUrl": "https://www.rpg-move.tw/daily1123/",
+      "title": "每日经文1123 - RPG复兴祷告总动员"
+    },
+    {
+      "date": "2026-11-22",
+      "dateLabel": "2026年11月22日",
+      "weekday": "星期日",
+      "verseImage": "daily_20261122-1.jpg",
+      "verseImageUrl": "https://mustardseed.harps-vials.workers.dev/api/asset?p=images/rpg/daily_20261122-1.jpg",
+      "prayerImage": "daily_20261122-2.jpg",
+      "prayerImageUrl": "https://mustardseed.harps-vials.workers.dev/api/asset?p=images/rpg/daily_20261122-2.jpg",
+      "sourceUrl": "https://www.rpg-move.tw/daily1122/",
+      "title": "每日经文1122 - RPG复兴祷告总动员"
+    },
+    {
+      "date": "2026-11-21",
+      "dateLabel": "2026年11月21日",
+      "weekday": "星期六",
+      "verseImage": "daily_20261121-1.jpg",
+      "verseImageUrl": "https://mustardseed.harps-vials.workers.dev/api/asset?p=images/rpg/daily_20261121-1.jpg",
+      "prayerImage": "daily_20261121-2.jpg",
+      "prayerImageUrl": "https://mustardseed.harps-vials.workers.dev/api/asset?p=images/rpg/daily_20261121-2.jpg",
+      "sourceUrl": "https://www.rpg-move.tw/daily1121/",
+      "title": "每日经文1121 - RPG复兴祷告总动员"
+    }
+  ]
+}
+</script>
+<script src="../src/i18n.js"></script>
+<script src="../src/shared.js?v=20261130a"></script>
+<script>
+(function(){
+  /* ===== 正文字号：本机记忆，85%–140% ===== */
+  (function(){
+    var sheet = document.getElementById('qtSheet');
+    var down = document.getElementById('qtFontDown');
+    var up = document.getElementById('qtFontUp');
+    var value = document.getElementById('qtFontValue');
+    if(!sheet || !down || !up || !value) return;
+    var KEY = 'ms_qt_text_scale';
+    var MIN = 0.85, MAX = 1.4, STEP = 0.1;
+    var scale = 1;
+    try{
+      var saved = parseFloat(localStorage.getItem(KEY));
+      if(isFinite(saved)) scale = saved;
+    }catch(e){}
+    function apply(next, save){
+      scale = Math.min(MAX, Math.max(MIN, Math.round(next * 100) / 100));
+      sheet.style.setProperty('--qt-ts', String(scale));
+      value.textContent = Math.round(scale * 100) + '%';
+      down.disabled = scale <= MIN + 0.001;
+      up.disabled = scale >= MAX - 0.001;
+      if(save){
+        try{ localStorage.setItem(KEY, String(scale)); }catch(e){}
+      }
+    }
+    down.addEventListener('click', function(){ apply(scale - STEP, true); });
+    up.addEventListener('click', function(){ apply(scale + STEP, true); });
+    apply(scale, false);
+  })();
+
+  var boot = {}
+  try{ boot = JSON.parse(document.getElementById('qt-boot').textContent); }catch(e){}
+  var data = boot;
+
+  function splitReading(text){
+    var m = String(text || '').match(/^([^\d０-９]+)(.*)$/);
+    if(!m) return ['', String(text || '')];
+    return [m[1].replace(/\s+/g,'').trim(), m[2].trim()];
+  }
+  function setText(id, value){
+    var el = document.getElementById(id);
+    if(el && value) el.textContent = value;
+  }
+  // ===== 今日经文正文：按 reading 从分卷经文库取节 =====
+  var verseIndexPromise = null;
+  function loadVerseIndex(){
+    if(!verseIndexPromise){
+      verseIndexPromise = fetch('/bible/ckjv/index.json', {cache:'force-cache'})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .catch(function(){ return null; });
+    }
+    return verseIndexPromise;
+  }
+  function parseReading(text){
+    var t = String(text || '').replace(/[０-９]/g, function(c){
+      return String.fromCharCode(c.charCodeAt(0) - 65248);
+    });
+    var m = t.match(/^([^0-9]+)(\d+)[:：](\d+)(?:\s*[～~\-－—]\s*(\d+))?/);
+    if(!m) return null;
+    var book = m[1].replace(/\s+/g, '');
+    var start = parseInt(m[3], 10);
+    var end = m[4] ? parseInt(m[4], 10) : start;
+    if(end < start) end = start;
+    return {book: book, chapter: parseInt(m[2], 10), start: start, end: end};
+  }
+  function renderVerses(d){
+    var box = document.getElementById('qtVerses');
+    var list = document.getElementById('qtVerseList');
+    if(!box || !list) return;
+    var sp = parseReading(d && d.reading);
+    if(!sp){ box.hidden = true; return; }
+    loadVerseIndex().then(function(idx){
+      if(!idx || !idx.books || !idx.books[sp.book]) return;
+      var file = idx.books[sp.book].file;
+      return fetch('/bible/ckjv/' + file, {cache:'force-cache'})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(book){
+          if(!book) return;
+          var ch = book[String(sp.chapter)];
+          if(!ch) return;
+          var html = '';
+          for(var v = sp.start; v <= sp.end; v++){
+            if(!ch[String(v)]) continue;
+            html += '<li><b>' + v + '</b><span>' + ch[String(v)] + '</span></li>';
+          }
+          if(!html) return;
+          list.innerHTML = html;
+          box.hidden = false;
+        });
+    }).catch(function(){});
+  }
+
+  // ===== 默想与写给神的信：按日期取 qt-reflection.json =====
+  var reflectData = null;
+  // 个别日期抓取时思考题被并进了正文段落（question 为空、正文多出一段），
+  // 渲染时若 question 为空且正文 >=2 段，把最后一段按思考题样式显示。
+  function normalizeReflBlock(sec){
+    var ps = (sec.paragraphs || []).filter(Boolean);
+    var q = sec.question || '';
+    if(!q && ps.length >= 2) q = ps.pop();
+    return { heading: sec.heading || '', paragraphs: ps, question: q };
+  }
+  function renderReflection(d){
+    var box = document.getElementById('qtReflect');
+    var body = document.getElementById('qtReflectBody');
+    var letter = document.getElementById('qtLetter');
+    if(!box || !body || !letter) return;
+    var r = reflectData;
+    if(!r || !r.reflection || !r.reflection.length){ box.hidden = true; return; }
+    if(r.date && d && d.date && r.date !== d.date){ box.hidden = true; return; }
+    var html = '';
+    r.reflection.forEach(function(sec){
+      var nb = normalizeReflBlock(sec);
+      html += '<div class="qt-ref-block">';
+      if(nb.heading) html += '<h4>' + nb.heading + '</h4>';
+      nb.paragraphs.forEach(function(p){ html += '<p>' + p + '</p>'; });
+      if(nb.question) html += '<p class="qt-ref-q">' + nb.question + '</p>';
+      html += '</div>';
+    });
+    body.innerHTML = html;
+    letter.textContent = r.letter || '';
+    setText('qtRefTitle', r.title ? r.title + (r.titleEn ? '（' + r.titleEn + '）' : '') : (r.titleEn || ''));
+    box.hidden = false;
+  }
+
+  function render(d){
+    renderVerses(d);
+    renderReflection(d);
+    setText('qtTopic', d.topic);
+    var sub = document.getElementById('qtSubtitle');
+    if(sub){ sub.textContent = d.subtitle || ''; sub.hidden = !d.subtitle; }
+
+    var parts = splitReading(d.reading);
+    setText('qtBook', parts[0] || d.reading);
+    var numEl = document.getElementById('qtNum');
+    if(numEl) numEl.textContent = parts[1] || '';
+
+    setText('headDate', [d.dateLabel, d.weekday].filter(Boolean).join(' · '));
+    setText('dateA', d.dateLabel); setText('weekA', d.weekday);
+    setText('dateB', d.dateLabel); setText('weekB', d.weekday);
+    setText('updated', d.updatedLabel ? '업데이트 ' + d.updatedLabel + ' (타이베이 시간)' : '');
+
+    var today = '';
+    try{
+      today = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Taipei'}).format(new Date());
+    }catch(e){}
+    var note = document.getElementById('staleNote');
+    if(note){
+      if(today && d.date && d.date !== today){ setText('staleDate', d.dateLabel); note.hidden = false; }
+      else { note.hidden = true; }
+    }
+  }
+
+  render(data);
+
+  try{
+    Promise.all([
+      fetch('/api/data?f=qt-data.json', {cache:'no-store'})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .catch(function(){ return null; }),
+      fetch('/qt-data.json?ts=' + Date.now(), {cache:'no-store'})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .catch(function(){ return null; })
+    ]).then(function(list){
+      var api = list[0], repo = list[1];
+      var apiDate = (api && api.date) || '';
+      var repoDate = (repo && repo.date) || '';
+      var pick = (repoDate && (!apiDate || repoDate > apiDate)) ? repo : (apiDate ? api : repo);
+      if(pick && pick.topic){ data = Object.assign({}, data, pick); render(data); }
+    }).catch(function(){});
+  }catch(e){}
+
+  try{
+    fetch('/api/data?f=qt-reflection.json', {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ if(j && j.reflection){ reflectData = j; renderReflection(data); } })
+      .catch(function(){});
+  }catch(e){}
+
+  /* ===== 往期灵修：近 3 天记录（经文/默想/祷文按 3 天留档，可展开回看） ===== */
+  (function loadHistory(){
+    var sec = document.getElementById('qtHistory');
+    var list = document.getElementById('qtHistList');
+    if(!sec || !list) return;
+    function escapeHtml(s){
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function getJson(f){
+      return fetch('/api/data?f=' + f, {cache:'no-store'})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .catch(function(){ return null; });
+    }
+    Promise.all([getJson('qt-reflection-history.json'), getJson('qt-data-history.json')])
+      .then(function(res){
+        var refl = res[0], qd = res[1];
+        var items = ((refl && refl.items) || []).slice(0, 3);
+        if(!items.length) return;
+        var qmap = {};
+        ((qd && qd.items) || []).forEach(function(it){ if(it && it.date) qmap[it.date] = it; });
+        var html = '';
+        items.forEach(function(it, i){
+          var meta = qmap[it.date] || {};
+          var reading = meta.reading || '';
+          var title = it.title || meta.topic || '';
+          var dateLabel = it.dateLabel || meta.dateLabel || it.date;
+          html += '<article class="qt-hist-item">';
+          html += '<button type="button" class="qt-hist-head" aria-expanded="false">';
+          html += '<span class="qt-hist-date">' + escapeHtml(dateLabel) + '</span>';
+          html += '<span class="qt-hist-main"><span class="qt-hist-title">' + escapeHtml(title) + '</span>';
+          if(reading) html += '<span class="qt-hist-reading">' + escapeHtml(reading) + '</span>';
+          html += '</span>';
+          html += '<svg class="qt-hist-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+          html += '</button>';
+          html += '<div class="qt-hist-body" hidden>';
+          if(reading) html += '<section class="qt-verses"><h3>성경</h3><ol class="qt-hist-verses"></ol></section>';
+          html += '<div class="qt-hist-refl"></div>';
+          if(it.letter) html += '<p class="qt-letter">' + escapeHtml(it.letter) + '</p>';
+          html += '<p class="qt-reflect-src">묵상과 기도문은 Duranno · Living Life(영문 QT) 번역 · 중국어 번역: 본 사이트</p>';
+          html += '</div></article>';
+        });
+        list.innerHTML = html;
+        sec.hidden = false;
+        var cards = list.querySelectorAll('.qt-hist-item');
+        items.forEach(function(it, i){
+          var card = cards[i]; if(!card) return;
+          var meta = qmap[it.date] || {};
+          var reading = meta.reading || '';
+          var rhtml = '';
+          (it.reflection || []).forEach(function(blk){
+            if(!blk) return;
+            var nb = normalizeReflBlock(blk);
+            rhtml += '<div class="qt-ref-block">';
+            if(nb.heading) rhtml += '<h4>' + escapeHtml(nb.heading) + '</h4>';
+            nb.paragraphs.forEach(function(p){ if(p) rhtml += '<p>' + escapeHtml(p) + '</p>'; });
+            if(nb.question) rhtml += '<p class="qt-ref-q">질문: ' + escapeHtml(nb.question) + '</p>';
+            rhtml += '</div>';
+          });
+          var rbox = card.querySelector('.qt-hist-refl');
+          if(rbox) rbox.innerHTML = rhtml;
+          if(reading){
+            var ol = card.querySelector('.qt-hist-verses');
+            var sp = parseReading(reading);
+            if(sp && ol){
+              loadVerseIndex().then(function(idx){
+                if(!idx || !idx.books || !idx.books[sp.book]) return;
+                return fetch('/bible/ckjv/' + idx.books[sp.book].file, {cache:'force-cache'})
+                  .then(function(r){ return r.ok ? r.json() : null; })
+                  .then(function(book){
+                    if(!book) return;
+                    var ch = book[String(sp.chapter)]; if(!ch) return;
+                    var vh = '';
+                    for(var v = sp.start; v <= sp.end; v++){ if(ch[String(v)]) vh += '<li><b>' + v + '</b><span>' + ch[String(v)] + '</span></li>'; }
+                    if(vh){ ol.innerHTML = vh; }
+                    else { var vs = card.querySelector('.qt-verses'); if(vs) vs.hidden = true; }
+                  });
+              }).catch(function(){});
+            }
+          }
+          var head = card.querySelector('.qt-hist-head');
+          var body = card.querySelector('.qt-hist-body');
+          head.addEventListener('click', function(){
+            var open = card.classList.toggle('open');
+            body.hidden = !open;
+            head.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+        });
+      }).catch(function(){});
+  })();
+
+  /* ===== RPG 每日经文：当天卡片原图，可切换最近 7 天 ===== */
+  var rpgSheet = document.getElementById('rpgSheet');
+  var rpgThumbs = document.getElementById('rpgThumbs');
+  var rpgBoot = {};
+  var rpgUseRepo = false;
+  try{ rpgBoot = JSON.parse(document.getElementById('rpg-boot').textContent); }catch(e){}
+
+  // 图片统一走 /api/asset：先读 KV（当天抓图就存在这里），再回源仓库静态快照。
+  // 直接写 images/rpg/<文件名> 只对已提交进仓库的图有效，新抓的图会 404。
+  function rpgAsset(file){
+    if(rpgUseRepo) return 'images/rpg/' + file;
+    return '/api/asset?p=images/rpg/' + file;
+  }
+  function rpgImageSrc(it){
+    var f = it.prayerImage || it.image;
+    if(f) return rpgAsset(f);
+    return it.prayerImageUrl || it.imageUrl || '';
+  }
+  function rpgVerseSrc(it){
+    if(it.verseImage) return rpgAsset(it.verseImage);
+    return it.verseImageUrl || '';
+  }
+
+  function setRpgMain(it, btn){
+    if(!it) return;
+    var img = document.getElementById('rpgMainImg');
+    if(img){
+      img.src = rpgImageSrc(it);
+      img.alt = 'RPG 오늘의 말씀 카드 ' + (it.dateLabel || '') + ' 묵상과 기도';
+    }
+    var verseFig = document.querySelector('.qt-figure-verse');
+    var verseImg = document.getElementById('rpgVerseImg');
+    var verseSrc = rpgVerseSrc(it);
+    if(verseFig) verseFig.style.display = verseSrc ? '' : 'none';
+    if(verseImg && verseSrc){
+      verseImg.src = verseSrc;
+      verseImg.alt = 'RPG 오늘의 말씀 카드 ' + (it.dateLabel || '') + ' 성경';
+    }
+    setText('rpgMainCap', [it.dateLabel, it.weekday].filter(Boolean).join(' · '));
+    var link = document.getElementById('rpgMainLink');
+    if(link && it.sourceUrl) link.href = it.sourceUrl;
+    var srcLink = document.getElementById('rpgMainSrc');
+    if(srcLink && it.sourceUrl) srcLink.href = it.sourceUrl;
+    var verseLink = verseFig ? verseFig.querySelector('a') : null;
+    if(verseLink && it.sourceUrl) verseLink.href = it.sourceUrl;
+    if(rpgThumbs){
+      var kids = rpgThumbs.children;
+      for(var i=0;i<kids.length;i++){
+        kids[i].setAttribute('aria-current', kids[i] === btn ? 'true' : 'false');
+      }
+    }
+  }
+
+  function rpgNewest(d){
+    var items = (d && d.items) || [];
+    return items.length ? (items[0].date || '') : '';
+  }
+
+  function renderRpg(d, opts){
+    var items = (d && d.items) || [];
+    if(!items.length || !rpgSheet) return;
+    rpgUseRepo = !!(opts && opts.fromRepo);
+    setText('rpgUpdated', d.updatedLabel ? '업데이트 ' + d.updatedLabel : '');
+    rpgSheet.hidden = false;
+
+    var notice = document.getElementById('rpgNotice');
+    if(notice){
+      var today = '';
+      try{
+        today = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Taipei'}).format(new Date());
+      }catch(e){}
+      var latest = items[0].date || '';
+      if(today && latest && latest < today){
+        setText('rpgNoticeDate', items[0].dateLabel || latest);
+        notice.hidden = false;
+      } else {
+        notice.hidden = true;
+      }
+    }
+
+    if(rpgThumbs){
+      rpgThumbs.innerHTML = '';
+      items.forEach(function(it){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'qt-thumb';
+        b.setAttribute('role', 'listitem');
+        b.setAttribute('aria-label', (it.dateLabel || '') + ' ' + (it.weekday || ''));
+        var im = document.createElement('img');
+        im.loading = 'lazy';
+        im.src = rpgImageSrc(it);
+        im.alt = '';
+        var sp = document.createElement('span');
+        sp.textContent = String(it.dateLabel || '').replace(/^\d{4}年/, '');
+        b.appendChild(im);
+        b.appendChild(sp);
+        b.addEventListener('click', function(){ setRpgMain(it, b); });
+        rpgThumbs.appendChild(b);
+      });
+    }
+    setRpgMain(items[0], rpgThumbs ? rpgThumbs.children[0] : null);
+  }
+
+  if(rpgSheet && rpgBoot && rpgBoot.items && rpgBoot.items.length) renderRpg(rpgBoot, {fromRepo:true});
+
+  function rpgFetch(url){
+    return fetch(url, {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .catch(function(){ return null; });
+  }
+
+  try{
+    Promise.all([
+      rpgFetch('/api/data?f=rpg-data.json'),
+      rpgFetch('/rpg-data.json?ts=' + Date.now())
+    ]).then(function(list){
+      var api = list[0];
+      var repo = list[1];
+      var apiDate = rpgNewest(api);
+      var repoDate = rpgNewest(repo);
+      var pick = (repoDate && (!apiDate || repoDate > apiDate)) ? repo : (apiDate ? api : repo);
+      if(pick && pick.items && pick.items.length) renderRpg(pick, {fromRepo: pick === repo});
+    });
+  }catch(e){}
+})();
+</script>
+<script>/* 日期本地化：把数据源里的“2026年11月27日 · 星期五”转为当前语言写法 */
+(function(){var L='ko';var WD={日:0,一:1,二:2,三:3,四:4,五:5,六:6};
+var W={'en':['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+'ja':['日曜日','月曜日','火曜日','水曜日','木曜日','金曜日','土曜日'],
+'ko':['일요일','월요일','화요일','수요일','목요일','금요일','토요일']};
+function fmt(y,m,d,w){if(L==='en'){var s=y+'-'+('0'+m).slice(-2)+'-'+('0'+d).slice(-2);if(w!=null)s+=' · '+W.en[w];return s;}
+if(L==='ja'){var s=y+'年'+m+'月'+d+'日';if(w!=null)s+='（'+W.ja[w]+'）';return s;}
+var s=y+'년 '+m+'월 '+d+'일';if(w!=null)s+=' ('+W.ko[w]+')';return s;}
+var RE=/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日(?:\s*[·•]\s*(星期[日一二三四五六]))?/g;
+function rep(t){return t.replace(RE,function(_,y,m,d,w){return fmt(+y,+m,+d,w?WD[w.slice(2)]:null);});}
+function walk(n){if(n.nodeType===3){if(n.nodeValue&&n.nodeValue.indexOf('年')>=0){var v=rep(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}}
+else if(n.nodeType===1){if(n.tagName==='SCRIPT'||n.tagName==='STYLE')return;if(n.attributes)for(var i=0;i<n.attributes.length;i++){var a=n.attributes[i];if(a.value&&a.value.indexOf('年')>=0)a.value=rep(a.value);}for(var c=n.firstChild;c;c=c.nextSibling)walk(c);}}
+try{walk(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')walk(m.target);else for(var i=0;i<m.addedNodes.length;i++)walk(m.addedNodes[i]);});}).observe(document.body,{childList:true,subtree:true,characterData:true});}catch(e){}
+})();</script>
+</body>
+</html>

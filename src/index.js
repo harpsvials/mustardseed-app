@@ -114,17 +114,6 @@ window.I18N = {
   'footer.tag':'让每个分享都像种子，落进土壤',
   'ms.play':'播放背景音乐','ms.pause':'暂停背景音乐'
 },
-'zh-Hant':{
-  'title':'404 · mustardseed',
-  'lang.label':'語言',
-  'nav.aria':'站點導航',
-  'nav.home':'主頁','nav.sermons':'講道','nav.discussion':'討論','nav.testimonies':'見證','nav.guestbook':'留言','nav.prayer':'禱告牆','nav.about':'關於','contact.label':'聯繫合作',
-  '404.title':'頁面不存在',
-  '404.desc':'您訪問的頁面可能已被移除或網址有誤，請檢查連結，或使用下方導航進入其他頁面。',
-  '404.home':'返回主頁',
-  'footer.tag':'讓每個分享都像種子，落進土壤',
-  'ms.play':'播放背景音樂','ms.pause':'暫停背景音樂'
-},
 'en':{
   'title':'404 · mustardseed',
   'lang.label':'Language',
@@ -135,28 +124,6 @@ window.I18N = {
   '404.home':'Back to Home',
   'footer.tag':'May every sharing fall like a seed into the soil',
   'ms.play':'Play background music','ms.pause':'Pause background music'
-},
-'fr':{
-  'title':'404 · mustardseed',
-  'lang.label':'Langue',
-  'nav.aria':'Navigation du site',
-  'nav.home':'Accueil','nav.sermons':'Prédications','nav.discussion':'Discussion','nav.testimonies':'Témoignages','nav.guestbook':"Livre d'or",'nav.prayer':'Mur de prière','nav.about':'À propos','contact.label':'Contact & Partenariat',
-  '404.title':'Page introuvable',
-  '404.desc':'La page que vous cherchez a peut-être été déplacée ou l\\u2019adresse est incorrecte. Vérifiez le lien, ou utilisez la navigation ci-dessous pour explorer le site.',
-  '404.home':'Retour à l\\u2019accueil',
-  'footer.tag':'Que chaque partage tombe comme une graine dans la terre',
-  'ms.play':'Lire la musique de fond','ms.pause':'Mettre la musique en pause'
-},
-'it':{
-  'title':'404 · mustardseed',
-  'lang.label':'Lingua',
-  'nav.aria':'Navigazione del sito',
-  'nav.home':'Home','nav.sermons':'Prediche','nav.discussion':'Discussione','nav.testimonies':'Testimonianze','nav.guestbook':'Registro ospiti','nav.prayer':'Muro di preghiera','nav.about':'Chi siamo','contact.label':'Contatti & Collaborazione',
-  '404.title':'Pagina non trovata',
-  '404.desc':'La pagina che cerchi potrebbe essere stata spostata o l\\u2019indirizzo potrebbe essere errato. Controlla il link oppure usa la navigazione qui sotto per esplorare il sito.',
-  '404.home':'Torna alla home',
-  'footer.tag':'Che ogni condivisione cada come un seme nel terreno',
-  'ms.play':'Riproduci la musica di sottofondo','ms.pause':'Metti in pausa la musica'
 },
 'ja':{
   'title':'404 · mustardseed',

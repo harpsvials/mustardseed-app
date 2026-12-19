@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16281C">
+<title>Jiemo · The AI assistant of Mustard Seed Church</title>
+<meta name="description" content="Jiemo is the AI assistant of Mustard Seed Church, a little helper living on your phone: ask her about the statements of faith, sermon points, testimonies, meeting times or Bible verses — she answers only from what the website says. Your chat history stays on this device, sorted by date, and you can delete it anytime.">
+<meta name="keywords" content="Jiemo,Mustard Seed Church,church AI assistant,sermons,statements of faith,Bible verses">
+<meta property="og:title" content="Jiemo · The AI assistant of Mustard Seed Church">
+<meta property="og:description" content="Jiemo is the AI assistant of Mustard Seed Church, a little helper living on your phone: ask her about the statements of faith, sermon points, testimonies, meeting times or Bible verses — she answers only from what the website says. Your chat history stays on this device, sorted by date, and you can delete it anytime.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mustardseed">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.zhuzhouchurch.com/assets/jiamo/jiamo-avatar.png">
+<link rel="canonical" href="https://www.zhuzhouchurch.com/en/jiemo.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://www.zhuzhouchurch.com/jiemo.html">
+  <link rel="alternate" hreflang="en" href="https://www.zhuzhouchurch.com/en/jiemo.html">
+  <link rel="alternate" hreflang="ja" href="https://www.zhuzhouchurch.com/ja/jiemo.html">
+  <link rel="alternate" hreflang="ko" href="https://www.zhuzhouchurch.com/ko/jiemo.html">
+  <link rel="alternate" hreflang="x-default" href="https://www.zhuzhouchurch.com/jiemo.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316281C'/%3E%3Cpath d='M32 50V32' stroke='%238FBF5F' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M32 33c-1-8-6-12-14-13 0 8 5 13 14 13z' fill='%238FBF5F'/%3E%3Cpath d='M32 36c1-6 5-10 12-11 0 7-4 11-12 11z' fill='%23C9DC8E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&amp;family=Noto+Sans+SC:wght@300;400;500&amp;display=swap" media="print" onload="this.media='all'">
+<style>
+/* ===== 基础 ===== */
+:root{
+  --bg:#16281C; --bg2:#1A3122; --bg3:#1D3526;
+  --cream:#F3EBD8; --dim:#C6D2C1; --faint:#A3B49D;
+  --mustard:#E0AE33; --mustard-dark:#C4941F; --sprout:#8FBF5F;
+  --line:rgba(224,174,51,.16); --line-strong:rgba(224,174,51,.34);
+  --serif:'Noto Serif SC','Songti SC',serif;
+  --sans:'Noto Sans SC','PingFang SC','Hiragino Sans GB',system-ui,sans-serif;
+  --max:1080px;
+}
+
+/* ===== 明亮主题（与站点 ms-theme 共用记忆） ===== */
+html[data-theme="light"]{
+  --bg:#F6F0E2; --bg2:#FFFDF7; --bg3:#EFE8D6;
+  --cream:#24301B; --dim:#41513C; --faint:#66755F;
+  --mustard:#B98A1C; --mustard-dark:#9C7420; --sprout:#6E9A45;
+  --line:rgba(176,138,42,.22); --line-strong:rgba(176,138,42,.42);
+}
+html[data-theme="light"] .top{background:rgba(246,240,226,.9);border-bottom-color:rgba(176,138,42,.22)}
+html[data-theme="light"] .bubble,html[data-theme="light"] .card,html[data-theme="light"] .qa{box-shadow:0 10px 24px rgba(84,62,24,.10)}
+
+/* 主题切换按钮 */
+.theme-toggle{flex:none;width:40px;height:40px;padding:0;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.35);color:var(--cream);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s,color .2s,background .2s}
+.theme-toggle svg{width:18px;height:18px;display:block}
+.theme-toggle:hover{border-color:var(--mustard);color:var(--mustard);background:rgba(224,174,51,.08)}
+.theme-toggle .ic-sun{display:none}
+html[data-theme="light"] .theme-toggle{background:rgba(36,48,27,.05);border-color:rgba(36,48,27,.26)}
+html[data-theme="light"] .theme-toggle .ic-sun{display:block}
+html[data-theme="light"] .theme-toggle .ic-moon{display:none}
+@media (max-width:640px){.theme-toggle{width:36px;height:36px}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--cream);
+  font-family:var(--sans);font-weight:300;line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block;height:auto}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0;letter-spacing:.02em}
+p{margin:0}
+.eyebrow{
+  font-size:11.5px;letter-spacing:.22em;color:var(--mustard);
+  text-transform:uppercase;font-weight:500;
+}
+
+/* ===== 顶栏 ===== */
+.top{
+  position:sticky;top:0;z-index:30;
+  background:rgba(22,40,28,.88);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(224,174,51,.12);
+}
+.top-in{
+  max-width:var(--max);margin:0 auto;padding:13px 24px;
+  display:flex;align-items:center;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-mark{
+  width:28px;height:28px;border-radius:9px;flex:none;
+  background:radial-gradient(circle at 50% 30%,#3c6a41,#1d3b26 70%);
+  display:grid;place-items:center;border:1px solid rgba(143,191,95,.35);
+}
+.brand-mark svg{width:16px;height:16px}
+.brand-name{font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.08em;white-space:nowrap}
+.brand-sub{font-size:11.5px;color:var(--faint);letter-spacing:.06em;white-space:nowrap}
+.top-sp{flex:1}
+.top-link{
+  font-size:13px;color:var(--dim);padding:6px 2px;white-space:nowrap;
+  border-bottom:1px solid transparent;transition:.2s;
+}
+.top-link:hover{color:var(--cream);border-bottom-color:var(--line-strong)}
+.btn-sm{
+  font-size:13px;font-weight:500;color:#1B2A16;background:var(--mustard);
+  padding:8px 16px;border-radius:999px;white-space:nowrap;
+  transition:transform .18s ease,background .2s;
+}
+.btn-sm:hover{background:#EDBE4C;transform:translateY(-1px)}
+
+/* ===== Hero ===== */
+.hero{padding:64px 0 24px;position:relative;overflow:hidden}
+.hero::before{
+  content:"";position:absolute;right:-140px;top:-180px;width:640px;height:640px;
+  background:radial-gradient(circle,rgba(224,174,51,.13),rgba(224,174,51,0) 62%);
+  pointer-events:none;
+}
+.hero-in{display:grid;grid-template-columns:1.08fr .92fr;gap:48px;align-items:center;position:relative}
+.hero h1{
+  font-size:clamp(52px,7vw,78px);letter-spacing:.06em;margin:14px 0 6px;
+  line-height:1.1;
+}
+.hero-sub{
+  font-family:var(--serif);font-size:clamp(17px,2.2vw,20px);color:var(--mustard);
+  font-weight:600;letter-spacing:.06em;
+}
+.hero-lede{
+  margin-top:22px;max-width:34em;font-size:15.5px;color:var(--dim);line-height:2;
+}
+.hero-acts{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:30px}
+.btn-main{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--mustard);color:#1B2A16;font-weight:500;font-size:15px;
+  padding:14px 24px;border-radius:999px;
+  box-shadow:0 10px 26px -12px rgba(224,174,51,.75);
+  transition:transform .18s ease,background .2s;
+}
+.btn-main:hover{background:#EDBE4C;transform:translateY(-2px)}
+.btn-main svg{width:18px;height:18px;flex:none}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:14px;color:var(--cream);padding:12px 4px;
+  border-bottom:1px solid var(--line-strong);transition:.2s;
+}
+.btn-ghost:hover{border-bottom-color:var(--mustard);color:var(--mustard)}
+.hero-meta{margin-top:16px;font-size:12.5px;color:var(--faint);letter-spacing:.02em}
+
+.hero-art{position:relative;display:grid;place-items:center;min-height:340px}
+.halo{
+  position:absolute;width:min(100%,360px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(224,174,51,.30),rgba(224,174,51,.06) 55%,transparent 70%);
+  filter:blur(6px);
+}
+.portrait{
+  position:relative;width:min(100%,320px);aspect-ratio:1;border-radius:50%;
+  overflow:hidden;border:1px solid rgba(224,174,51,.28);
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.9),0 0 0 6px rgba(224,174,51,.05);
+}
+.portrait img{width:100%;height:100%;object-fit:cover}
+.float-seed{
+  position:absolute;width:7px;height:7px;border-radius:50%;
+  background:var(--sprout);opacity:.55;
+  animation:float 9s ease-in-out infinite;
+}
+.float-seed.s1{left:8%;top:22%}
+.float-seed.s2{right:6%;top:38%;width:5px;height:5px;background:var(--mustard);opacity:.4;animation-delay:-3s}
+.float-seed.s3{left:16%;bottom:16%;width:4px;height:4px;animation-delay:-6s;opacity:.35}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+
+/* ===== 截图区 ===== */
+.shots{padding:64px 0 72px}
+.sec-head{text-align:center;margin-bottom:44px}
+.sec-head h2{font-size:clamp(24px,3.4vw,31px);letter-spacing:.04em}
+.sec-head p{margin-top:10px;color:var(--faint);font-size:13.5px;letter-spacing:.02em}
+.shot-row{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;align-items:start}
+.phone{
+  background:var(--bg3);border:1px solid var(--line);border-radius:26px;
+  padding:9px;box-shadow:0 26px 50px -30px rgba(0,0,0,.85);
+}
+.phone img{border-radius:19px;width:100%;height:auto}
+.shot-cap{margin-top:14px;text-align:center}
+.shot-cap b{display:block;font-family:var(--serif);font-size:14.5px;font-weight:600;letter-spacing:.04em}
+.shot-cap span{font-size:12px;color:var(--faint)}
+.shot-hint{display:none;text-align:center;margin-top:18px;font-size:11.5px;color:var(--faint);letter-spacing:.1em}
+
+/* ===== 能力 ===== */
+.ability{padding:12px 0 76px}
+.ab-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.ab-copy{padding-top:18px}
+.ab-copy h2{font-size:clamp(23px,3.2vw,29px);margin-bottom:16px;letter-spacing:.03em}
+.ab-copy p{color:var(--dim);font-size:15px;line-height:2;max-width:32em}
+.quote{
+  margin-top:26px;padding-left:16px;border-left:2px solid var(--mustard);
+  font-family:var(--serif);font-size:15.5px;color:var(--cream);line-height:1.95;
+}
+.q-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.q-list li{
+  display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;
+  padding:16px 18px;border-radius:12px;background:var(--bg2);
+  border:1px solid rgba(224,174,51,.10);
+}
+.q-list li + li{margin-top:8px}
+.q-ic{color:var(--sprout);padding-top:2px}
+.q-ic svg{width:18px;height:18px}
+.q-list b{display:block;font-weight:500;font-size:14.5px;color:var(--cream);letter-spacing:.02em}
+.q-list span{font-size:12.5px;color:var(--faint);line-height:1.8}
+
+/* ===== 树苗来历 ===== */
+.origin{padding:0 0 78px}
+.or-card{
+  background:linear-gradient(160deg,#20382a,#16281c 72%);
+  border:1px solid var(--line);border-radius:22px;
+  display:grid;grid-template-columns:.82fr 1.18fr;overflow:hidden;
+}
+.or-art{background:#EFE7D6;overflow:hidden;display:grid;place-items:center;min-height:100%}
+.or-art img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.or-txt{padding:44px 44px 44px 40px}
+.or-txt .eyebrow{margin-bottom:14px;display:block}
+.or-txt h2{font-size:clamp(21px,2.8vw,26px);margin-bottom:18px;letter-spacing:.03em}
+.verse{
+  font-family:var(--serif);font-size:14.5px;line-height:2.05;color:var(--cream);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:16px 0;margin-bottom:18px;
+}
+.verse cite{display:block;margin-top:10px;font-style:normal;font-size:12px;color:var(--mustard);letter-spacing:.08em}
+.or-txt p{font-size:14.5px;color:var(--dim);line-height:2}
+.or-txt p + p{margin-top:12px}
+
+/* ===== 隐私 ===== */
+.privacy{padding:0 0 82px}
+.pv-head{max-width:660px;margin-bottom:36px}
+.pv-head h2{font-size:clamp(23px,3.2vw,29px);margin-bottom:12px;letter-spacing:.03em}
+.pv-head > p{color:var(--dim);font-size:14.5px;line-height:2}
+.pv-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pv-card{
+  background:var(--bg2);border:1px solid rgba(224,174,51,.11);
+  border-radius:14px;padding:24px 22px 26px;
+}
+.pv-card .pv-num{
+  width:32px;height:32px;border-radius:50%;border:1px solid var(--line-strong);
+  display:grid;place-items:center;font-family:var(--serif);font-size:13px;color:var(--mustard);
+  margin-bottom:16px;
+}
+.pv-card b{display:block;font-weight:500;font-size:15px;margin-bottom:6px;letter-spacing:.02em}
+.pv-card .d{font-size:13px;color:var(--faint);line-height:1.9}
+.pv-note{
+  margin-top:26px;font-size:12.5px;color:var(--faint);line-height:1.95;
+  border-top:1px solid var(--line);padding-top:16px;max-width:820px;
+}
+
+/* ===== 下载 ===== */
+.dl{padding:0 0 82px}
+.dl-card{
+  border:1px solid var(--line-strong);border-radius:24px;
+  background:radial-gradient(120% 140% at 12% 0%,rgba(224,174,51,.10),transparent 55%),var(--bg2);
+  padding:44px;
+  display:grid;grid-template-columns:1.15fr .85fr;gap:44px;
+}
+.dl-card h2{font-size:clamp(23px,3vw,28px);margin-bottom:12px;letter-spacing:.03em}
+.dl-card > div > p{color:var(--dim);font-size:14px;line-height:1.95;max-width:30em}
+.dl-btn{display:flex;align-items:center;gap:14px;margin-top:26px;flex-wrap:wrap}
+.dl-file{font-size:12px;color:var(--faint);letter-spacing:.02em}
+.steps{margin-top:30px;display:grid;gap:14px}
+.step{display:grid;grid-template-columns:22px 1fr;gap:12px;font-size:13.5px;color:var(--dim)}
+.step em{
+  font-style:normal;font-family:var(--serif);color:var(--mustard);font-size:13px;
+}
+.dl-side{border-left:1px solid var(--line);padding-left:38px}
+.dl-side h3{font-size:15px;margin-bottom:12px;letter-spacing:.04em}
+.dl-side p{font-size:13px;color:var(--faint);line-height:1.95}
+.dl-side .ios-tag{
+  display:inline-block;font-size:11px;color:var(--mustard);
+  border:1px solid var(--line-strong);border-radius:999px;padding:2px 10px;margin-bottom:12px;
+}
+.dl-side a{color:var(--mustard);border-bottom:1px solid rgba(224,174,51,.35)}
+.btn-alt{
+  display:inline-flex;align-items:center;gap:9px;padding:11px 18px;border-radius:999px;
+  border:1px solid var(--line-strong);color:var(--cream);font-size:13.5px;
+  background:rgba(224,174,51,.06);transition:.2s;margin-top:16px;
+}
+.btn-alt:hover{border-color:var(--mustard);background:rgba(224,174,51,.14)}
+.btn-alt svg{width:16px;height:16px}
+.dl-alt{margin-top:24px;font-size:13px;color:var(--faint);line-height:1.9}
+.dl-alt a{color:var(--mustard);border-bottom:1px solid rgba(224,174,51,.35)}
+.dl-side .steps{margin-top:14px;gap:10px}
+.dl-side .step{font-size:12.5px;line-height:1.8}
+.dl-side .step em{font-size:12px}
+.dl-side .note{font-size:12px;color:#8FA089;margin-top:12px;line-height:1.8}
+
+/* ===== FAQ ===== */
+.faq{padding:0 0 72px}
+.faq h2{font-size:clamp(22px,3vw,27px);text-align:center;margin-bottom:32px;letter-spacing:.04em}
+.faq-list{max-width:720px;margin:0 auto;border-top:1px solid var(--line)}
+.faq-list details{border-bottom:1px solid var(--line)}
+.faq-list summary{
+  list-style:none;cursor:pointer;padding:18px 30px 18px 0;position:relative;
+  font-size:14.5px;font-weight:500;color:var(--cream);letter-spacing:.02em;
+}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary::after{
+  content:"";position:absolute;right:6px;top:50%;width:9px;height:9px;
+  border-right:1.4px solid var(--mustard);border-bottom:1.4px solid var(--mustard);
+  transform:translateY(-70%) rotate(45deg);transition:transform .22s;
+}
+.faq-list details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+.faq-list p{padding:0 30px 20px 0;font-size:13.5px;color:var(--dim);line-height:1.95}
+
+/* ===== 页脚 ===== */
+footer{border-top:1px solid rgba(224,174,51,.12);padding:30px 0 40px}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.foot p{font-size:12px;color:var(--faint);letter-spacing:.03em}
+.foot a{color:var(--dim);border-bottom:1px solid transparent;transition:.2s}
+.foot a:hover{color:var(--mustard);border-bottom-color:var(--line-strong)}
+
+/* ===== 响应式 ===== */
+@media (max-width:900px){
+  .hero-in{grid-template-columns:1fr;gap:36px}
+  .hero-art{order:-1;min-height:0}
+  .portrait{width:210px}
+  .halo{width:240px}
+  .hero{padding:34px 0 10px;text-align:center}
+  .hero-acts{justify-content:center}
+  .hero-lede{margin-left:auto;margin-right:auto}
+  .ab-grid{grid-template-columns:1fr;gap:32px}
+  .or-card{grid-template-columns:1fr}
+  .or-art{padding:0;height:auto;min-height:0}
+  .or-art img{max-width:none;width:100%;height:auto;object-fit:contain}
+  .or-txt{padding:30px 24px 34px}
+  .pv-cards{grid-template-columns:1fr}
+  .pv-head{margin-bottom:26px}
+  .dl-card{grid-template-columns:1fr;padding:30px 24px;gap:30px}
+  .dl-side{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:24px}
+}
+@media (max-width:780px){
+  .brand-sub{display:none}
+  .shot-row{
+    display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;
+    padding:0 18px 6px;margin:0 -18px;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .shot-row::-webkit-scrollbar{display:none}
+  .shot-row > div{flex:0 0 78%;max-width:300px;scroll-snap-align:center}
+  .shot-row > div:first-child{margin-left:2px}
+  .shot-cap{text-align:left;padding-left:4px}
+  .shot-cap span{white-space:normal;display:block;line-height:1.6}
+  .shot-hint{display:block}
+}
+@media (max-width:520px){
+  .wrap{padding:0 18px}
+  .top-in{padding:11px 18px;gap:8px}
+  .top-link{display:none}
+  .hero h1{font-size:46px}
+  .dl-card{padding:26px 20px}
+  .btn-main{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .float-seed{animation:none}
+}
+</style>
+<style>
+/* 语言切换（简/英/日/韩） */
+.ms-langs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:12px;line-height:1.6;margin:14px auto 0;padding:0 12px;max-width:680px;opacity:.9}
+.ms-langs a{color:inherit;padding:3px 10px;border:1px solid currentColor;border-radius:999px;text-decoration:none;opacity:.75}
+.ms-langs a:hover{opacity:1;border-color:#E0AE33;color:#E0AE33}
+.ms-langs a.on{border-color:#E0AE33;color:#E0AE33;font-weight:600;opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ===== 顶栏 ===== -->
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html" aria-label="Back to Mustard Seed Church website">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 20v-7" stroke="#8FBF5F" stroke-width="1.8" stroke-linecap="round"/><path d="M12 14c-.6-4.2-3.2-6.3-7.4-6.8 0 4.2 2.6 6.8 7.4 6.8z" fill="#8FBF5F"/><path d="M12 15.4c.6-3.2 2.8-5 6.4-5.6 0 3.6-2.2 5.6-6.4 5.6z" fill="#C9DC8E"/></svg>
+      </span>
+      <span class="brand-name">Jiemo</span>
+      <span class="brand-sub">The AI assistant of Mustard Seed Church</span>
+    </a>
+    <span class="top-sp"></span>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light mode" title="Toggle light mode">
+      <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <a class="top-link" href="https://zhuzhouchurch.com" target="_blank" rel="noopener">Main site ↗</a>
+    <a class="btn-sm" href="#download">Download</a>
+  </div>
+</header>
+
+<main>
+<!-- ===== Hero ===== -->
+<section class="hero">
+  <div class="wrap hero-in">
+    <div>
+      <span class="eyebrow">Android · iOS · v1.0.0</span>
+      <h1>Jiemo</h1>
+      <div class="hero-sub">The AI assistant of Mustard Seed Church</div>
+      <p class="hero-lede">
+        She lives on your phone. Ask her about the church — the twelve statements of faith, the main points of a sermon, when the church meets, what a verse means — and she will search what Mustard Seed Church has already written down, and tell you as much as she finds.
+      </p>
+      <div class="hero-acts">
+        <a class="btn-main" href="#download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>
+          Download the app
+        </a>
+        <a class="btn-ghost" href="#shots">See how she answers</a>
+      </div>
+      <div class="hero-meta">No sign-up · Free · Records stay on this phone only</div>
+    </div>
+    <div class="hero-art">
+      <span class="halo" aria-hidden="true"></span>
+      <span class="float-seed s1" aria-hidden="true"></span>
+      <span class="float-seed s2" aria-hidden="true"></span>
+      <span class="float-seed s3" aria-hidden="true"></span>
+      <div class="portrait">
+        <img src="../assets/jiamo/jiamo-avatar.png" width="640" height="640" alt="Jiemo: a cartoon little girl with a small sprout on her head">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 截图 ===== -->
+<section class="shots" id="shots">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>This is what she looks like on a phone</h2>
+      <p>Open and ask — no login, no menus</p>
+    </div>
+    <div class="shot-row">
+      <div>
+        <div class="phone"><img src="../assets/jiamo/shot-empty.jpg?v=20261201" width="720" height="1558" loading="lazy" alt="Jiemo’s home screen: avatar, self-introduction and four questions to start with"></div>
+        <div class="shot-cap"><b>First look</b><span>Four questions to start</span></div>
+      </div>
+      <div>
+        <div class="phone"><img src="../assets/jiamo/shot-chat.jpg?v=20261201" width="720" height="1558" loading="lazy" alt="Asking Jiemo “What sermons are on the website?” — she lists the number of sermons and the latest one"></div>
+        <div class="shot-cap"><b>Q&A</b><span>Follow up after each answer</span></div>
+      </div>
+      <div>
+        <div class="phone"><img src="../assets/jiamo/shot-history.jpg" width="720" height="1558" loading="lazy" alt="History screen: grouped by “Today”, showing the time asked and a summary of the answer"></div>
+        <div class="shot-cap"><b>History</b><span>Sorted by date</span></div>
+      </div>
+    </div>
+    <p class="shot-hint">Swipe to see all three</p>
+  </div>
+</section>
+
+<!-- ===== 能力 ===== -->
+<section class="ability">
+  <div class="wrap ab-grid">
+    <div class="ab-copy">
+      <h2>She only says what she knows</h2>
+      <p>
+        Jiemo does not make things up. Her answers come from what Mustard Seed Church has written over the years: the church’s history and vision, the twelve statements of faith, every sermon manuscript, healing testimonies, discussion topics, meeting times and contact details, and the Bible verses on the website.
+      </p>
+      <div class="quote">If it is not on the website, she will simply say so,<br>and she will not make one up for you.</div>
+    </div>
+    <ul class="q-list">
+      <li>
+        <span class="q-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h7v13H4z"/><path d="M13 5.5h7v13h-7z"/><path d="M11 8.5h2M11 12h2"/></svg></span>
+        <div><b>What the church believes</b><span>Profile, vision, core values, the twelve statements of faith</span></div>
+      </li>
+      <li>
+        <span class="q-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11l3 3v12H5z"/><path d="M8.5 9.5h7M8.5 13h7M8.5 16.5h4"/></svg></span>
+        <div><b>Every sermon</b><span>Text, summary and full points — all twenty-eight can be asked about</span></div>
+      </li>
+      <li>
+        <span class="q-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg></span>
+        <div><b>Testimonies & meetings</b><span>Healing testimonies, discussion topics, meeting times and locations</span></div>
+      </li>
+      <li>
+        <span class="q-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16v11H4z"/><path d="M12 6.5v11M8 10h1.5M14.5 10H16"/></svg></span>
+        <div><b>A Bible verse</b><span>What John 3:16 says, what the Psalms say about rest</span></div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 树苗来历 ===== -->
+<section class="origin">
+  <div class="wrap">
+    <div class="or-card">
+      <div class="or-art">
+        <img src="../assets/jiamo/jiamo-full.jpg" width="900" height="1200" loading="lazy" alt="Full-body illustration of Jiemo: dark green dress, mustard-yellow socks, a sprout on her head">
+      </div>
+      <div class="or-txt">
+        <span class="eyebrow">The little sprout on her head</span>
+        <h2>At first, just a seed</h2>
+        <div class="verse">
+          The kingdom of heaven is like a grain of mustard seed, which a man took and sowed in his field: which indeed is the least of all seeds, but when it is grown it is the greatest among herbs and becomes a tree, so that the birds of the air come and lodge in its branches.
+          <cite>Matthew 13:31–32</cite>
+        </div>
+        <p>
+          The church takes its name from this seed. It is so small you can hardly see it, yet once planted it grows into a tree where people can rest.
+        </p>
+        <p>
+          The little sprout on Jiemo’s head is a sign of this. She is not a pastor, nor is she the answer itself; she is only a helper the size of a seed, bringing you to the words the church has already written down — the rest is left to the reader.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 隐私 ===== -->
+<section class="privacy">
+  <div class="wrap">
+    <div class="pv-head">
+      <h2>What you ask stays in your hands</h2>
+      <p>Jiemo has no account and needs no login. Every conversation you have with her is stored only on this phone.</p>
+    </div>
+    <div class="pv-cards">
+      <div class="pv-card">
+        <span class="pv-num">1</span>
+        <b>On this device only</b>
+        <span class="d">Change phones and the records will not follow; uninstall the app and they disappear with it.</span>
+      </div>
+      <div class="pv-card">
+        <span class="pv-num">2</span>
+        <b>Sorted by date</b>
+        <span class="d">Today, yesterday, the day before, then earlier dates; each entry shows the time you asked.</span>
+      </div>
+      <div class="pv-card">
+        <span class="pv-num">3</span>
+        <b>Delete whenever you want</b>
+        <span class="d">Swipe left to delete one, delete one from its detail view, or clear everything at once — she always asks you first.</span>
+      </div>
+    </div>
+    <p class="pv-note">
+      To be clear and honest: only the question you are asking right now is sent to the church’s server to look up an answer, the same way as the Q&A on the website; your history is not uploaded and never synced to other devices.
+    </p>
+  </div>
+</section>
+
+<!-- ===== 下载 ===== -->
+<section class="dl" id="download">
+  <div class="wrap">
+    <div class="dl-card">
+      <div>
+        <span class="eyebrow">Download</span>
+        <h2 style="margin-top:12px">Put Jiemo on your phone</h2>
+        <p>Android phones can install it directly — no app store, no account. iPhone works too, with one extra signing step.</p>
+        <div class="dl-btn">
+          <a class="btn-main" href="../dist/jiemo-android-v1.0.0.apk" download="jiemo-android-v1.0.0.apk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>
+            Download Android APK · 18.7 MB
+          </a>
+          <span class="dl-file">v1.0.0 · Android 7.0+ · arm64</span>
+        </div>
+        <div class="steps">
+          <div class="step"><em>1</em><div>Tap the button above to download the installer and wait for the browser to finish.</div></div>
+          <div class="step"><em>2</em><div>Open the file. If it says installing unknown apps is not allowed, allow the browser to install in the pop-up.</div></div>
+          <div class="step"><em>3</em><div>Once installed, open it — the icon is a little girl with a sprout growing on her head.</div></div>
+        </div>
+        <p class="dl-alt">
+          Or use it right away without installing:
+          <a href="ai.html">Jiemo on the web</a>: the interface is just like the app, and records stay on this device too.
+        </p>
+      </div>
+      <div class="dl-side">
+        <span class="ios-tag">iOS</span>
+        <h3>iPhone needs one signing step</h3>
+        <p>
+          The installer is not signed by the App Store, so it cannot be opened directly. Use Sideloadly, AltStore or Xcode on a computer to sign it once with your own Apple ID, and it can be installed on your phone.
+        </p>
+        <a class="btn-alt" href="../dist/jiemo-ios-v1.0.0-unsigned.ipa" download="jiemo-ios-v1.0.0-unsigned.ipa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>
+          Download unsigned IPA · 9.2 MB
+        </a>
+        <div class="steps">
+          <div class="step"><em>1</em><div>Install Sideloadly on a computer, connect the iPhone and drag the IPA in.</div></div>
+          <div class="step"><em>2</em><div>Sign in with your Apple ID and install to the phone. On first launch, trust the developer in Settings → General → VPN & Device Management.</div></div>
+          <div class="step"><em>3</em><div>A free signature lasts seven days; sign again when it expires. For less hassle, use the web version first.</div></div>
+        </div>
+        <p class="note">
+          iOS 15 or later. If it will not install or open, or she cannot answer what you want to ask, write to <a href="mailto:xiaodongdaniel@icloud.com">xiaodongdaniel@icloud.com</a>。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="faq">
+  <div class="wrap">
+    <h2>A few more common questions</h2>
+    <div class="faq-list">
+      <details open>
+        <summary>Does it need internet?</summary>
+        <p>Yes. Each question is sent to the church’s server to look up an answer, usually back within a few seconds; if the connection is poor it will ask you to try again later.</p>
+      </details>
+      <details>
+        <summary>Does it cost anything? Do I need to sign up?</summary>
+        <p>No charge, no sign-up. Open and ask — no membership, no ads.</p>
+      </details>
+      <details>
+        <summary>Can she get it wrong?</summary>
+        <p>She answers only from the material on the website and will say when something is not there. Still, summarizing and wording may be imperfect; for important decisions of faith and life, please follow the Bible itself and the guidance of the church’s pastors.</p>
+      </details>
+      <details>
+        <summary>Will anyone else see my questions?</summary>
+        <p>Your history is stored only on your phone; others can see it only if they have your phone. The question itself passes through the church’s server to generate an answer and is not used for anything else. You can delete any entry or clear everything at any time.</p>
+      </details>
+      <details>
+        <summary>How do I install it on iPhone?</summary>
+        <p>Download the unsigned IPA and sign it once with your own Apple ID using Sideloadly, AltStore or Xcode on a computer, then install. Without a computer, just use the web version — the features and interface are the same.</p>
+      </details>
+      <details>
+        <summary>How often is the content updated?</summary>
+        <p>When the website adds a sermon or testimony, she updates along with it — no need to download the app again.</p>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p>© 2026 Mustard Seed Church · Content from zhuzhouchurch.com</p>
+    <p><a href="index.html">Main site</a> · <a href="ai.html">Web Q&A</a></p>
+  </div>
+  <nav class="ms-langs" aria-label="Language"><a href="../jiemo.html" hreflang="zh-CN">简体</a><a class="on" href="jiemo.html" hreflang="en">EN</a><a href="../ja/jiemo.html" hreflang="ja">日本語</a><a href="../ko/jiemo.html" hreflang="ko">한국어</a></nav>
+</footer>
+
+<script>
+(function(){
+  var KEY='ms-theme', meta=document.querySelector('meta[name="theme-color"]');
+  function syncMeta(t){ if(meta) meta.setAttribute('content', t==='light' ? '#F6F0E2' : '#16281C'); }
+  var saved=null;
+  try{ saved=localStorage.getItem(KEY); }catch(e){}
+  if(!saved){ var h=new Date().getHours(); saved=(h>=6&&h<18)?'light':'dark'; }
+  document.documentElement.setAttribute('data-theme',saved);
+  syncMeta(saved);
+  var btn=document.getElementById('themeToggle');
+  if(btn){
+    btn.addEventListener('click',function(){
+      var next=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
+      document.documentElement.setAttribute('data-theme',next);
+      syncMeta(next);
+      try{ localStorage.setItem(KEY,next); }catch(e){}
+    });
+  }
+})();
+</script>
+</body>
+</html>

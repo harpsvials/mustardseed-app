@@ -17,6 +17,11 @@
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Noto+Sans:wght@300;400;500&amp;family=Noto+Serif:wght@400;600;700&amp;family=Noto+Sans+JP:wght@300;400;500;700&amp;family=Noto+Sans+KR:wght@300;400;500;700&amp;display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="src/site.css">
 <link rel="canonical" href="https://www.zhuzhouchurch.com/qt.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://www.zhuzhouchurch.com/qt.html">
+  <link rel="alternate" hreflang="en" href="https://www.zhuzhouchurch.com/en/qt.html">
+  <link rel="alternate" hreflang="ja" href="https://www.zhuzhouchurch.com/ja/qt.html">
+  <link rel="alternate" hreflang="ko" href="https://www.zhuzhouchurch.com/ko/qt.html">
+  <link rel="alternate" hreflang="x-default" href="https://www.zhuzhouchurch.com/qt.html">
 <style>
 /* ===== 灵修页：纸卡 + 两枚贴纸（本页专属，颜色不随主题变量漂移） ===== */
 .page-qt{
@@ -599,18 +604,6 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
 <script src="src/shared.js?v=20261130a"></script>
 <script>
 (function(){
-  /* 本页目前只有简体版本：其余语言入口改跳该语言主页，避免 404 */
-  var bar = document.getElementById('langBar');
-  if(bar){
-    var other = bar.querySelectorAll('.lang-btn[data-lang]');
-    for(var i=0;i<other.length;i++){
-      var lang = other[i].getAttribute('data-lang');
-      if(lang === 'zh-CN') continue;
-      other[i].setAttribute('href', lang + '/index.html');
-      other[i].setAttribute('title', '该语言暂无本页，前往' + other[i].textContent);
-    }
-  }
-
   /* ===== 正文字号：本机记忆，85%–140% ===== */
   (function(){
     var sheet = document.getElementById('qtSheet');
