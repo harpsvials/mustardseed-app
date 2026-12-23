@@ -14,7 +14,7 @@
 <meta property="og:locale" content="zh_CN">
 <link rel="icon" href="favicon.ico">
 <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Noto+Sans:wght@300;400;500&amp;family=Noto+Serif:wght@400;600;700&amp;family=Noto+Sans+JP:wght@300;400;500;700&amp;family=Noto+Sans+KR:wght@300;400;500;700&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Noto+Sans:wght@300;400;500&amp;family=Noto+Serif:wght@400;600;700&amp;family=Noto+Serif+JP:wght@600;700&amp;family=Noto+Serif+KR:wght@600;700&amp;family=Noto+Sans+JP:wght@300;400;500;700&amp;family=Noto+Sans+KR:wght@300;400;500;700&amp;display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="src/site.css?v=20261219a">
 <link rel="canonical" href="https://www.zhuzhouchurch.com/qt.html">
   <link rel="alternate" hreflang="zh-CN" href="https://www.zhuzhouchurch.com/qt.html">
@@ -101,13 +101,16 @@ html[data-theme="light"] .qt-sheet{
 .qt-topic .qt-tag{color:rgba(34,48,28,.55)}
 .qt-topic h2{
   margin:11px 0 0;
-  font-family:"Kaiti SC","STKaiti","KaiTi",var(--font-serif);
+  font-family:"Noto Serif SC","Noto Serif",var(--font-serif);
   font-weight:700;
   font-size:calc(clamp(31px,9.2vw,44px) * var(--qt-ts));
   line-height:1.26;
   letter-spacing:.02em;
   overflow-wrap:break-word;
 }
+html[lang="en"] .qt-topic h2{font-family:"Noto Serif",var(--font-serif);letter-spacing:0}
+html[lang="ja"] .qt-topic h2{font-family:"Noto Serif JP","Noto Serif SC",var(--font-serif);letter-spacing:.01em}
+html[lang="ko"] .qt-topic h2{font-family:"Noto Serif KR","Noto Serif SC",var(--font-serif);letter-spacing:0}
 .qt-topic .qt-sub{margin:8px 0 0;font-family:var(--font-serif);font-weight:600;font-size:calc(clamp(16px,4.5vw,20px) * var(--qt-ts));line-height:1.55;letter-spacing:.03em;color:var(--qt-terra)}
 .qt-topic .qt-sub[hidden]{display:none}
 .qt-stamp{margin-top:clamp(14px,4vw,20px);padding-top:10px;border-top:1px dashed rgba(34,48,28,.34);display:flex;align-items:center;gap:9px;font-size:13px;font-variant-numeric:tabular-nums}
@@ -345,8 +348,8 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
 @media (min-width:720px){
   .qt-topic{padding:38px 40px 22px}
   .qt-reading{padding:20px 48px}
-  .qt-topic h2{font-size:46px}
-  .qt-num{font-size:29px}
+  .qt-topic h2{font-size:calc(46px * var(--qt-ts))}
+  .qt-num{font-size:calc(29px * var(--qt-ts))}
 }
 @media (prefers-reduced-motion:reduce){
   .qt-topic,.qt-reading{animation:none}
