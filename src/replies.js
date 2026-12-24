@@ -1,4 +1,4 @@
-/* replies.js — 留言板 / 祷告墙回复组件
+/* replies.js — 留言板回复组件
    依赖：window.I18N（i18n.js）；API：POST https://zhuzhouchurch.com/api/replies
    列表由页面渲染，每条 item 的 replies 字段由 GET 接口一并返回 */
 (function(){
@@ -25,10 +25,9 @@
     return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
 
-  /* item: 当前留言/祷告；kind: 'comment' | 'prayer'；reload: 发送成功后重新拉取列表 */
-  function build(item, kind, reload){
+  /* item: 当前留言；reload: 发送成功后重新拉取列表 */
+  function build(item, reload){
     var D = dict();
-    var isPrayer = kind === 'prayer';
     var replies = Array.isArray(item.replies) ? item.replies : [];
     var wrap = el('div', 'gb-replies');
 
@@ -65,7 +64,7 @@
     nameInput.type = 'text';
     nameInput.maxLength = 20;
     nameInput.autocomplete = 'off';
-    nameInput.placeholder = D[isPrayer ? 'pw.name.placeholder' : 'gb.name.placeholder'] || D['reply.name.placeholder'] || '你的昵称';
+    nameInput.placeholder = D['gb.name.placeholder'] || D['reply.name.placeholder'] || '你的昵称';
     nameInput.setAttribute('aria-label', D['reply.name.placeholder'] || D['reply.name.label'] || '昵称');
 
     var contentInput = document.createElement('textarea');
@@ -109,7 +108,7 @@
       if (!opening) { closeForm(); return; }
       formWrap.style.display = 'block';
       toggle.setAttribute('aria-expanded', 'true');
-      var mainName = document.getElementById(isPrayer ? 'pwName' : 'gbName');
+      var mainName = document.getElementById('gbName');
       if (!nameInput.value.trim() && mainName && mainName.value.trim()) {
         nameInput.value = mainName.value.trim();
       }
@@ -132,7 +131,7 @@
       fetch(API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ target: kind, parent_id: item.id, name: name, content: content })
+        body: JSON.stringify({ parent_id: item.id, name: name, content: content })
       })
         .then(function(r){ return r.json(); })
         .then(function(d){

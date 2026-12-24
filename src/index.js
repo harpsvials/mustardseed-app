@@ -191,7 +191,7 @@ export default {
       if (request.method === 'POST') return addPrayer(request, env);
       return json({ ok: false, error: 'method-not-allowed' }, 405);
     }
-    // —— 留言/祷告回复接口（POST：发表回复；列表随父项一并返回） ——
+    // —— 留言回复接口（POST：发表回复；列表随留言一并返回） ——
     if (url.pathname === '/api/replies') {
       if (request.method === 'POST') return addReply(request, env);
       return json({ ok: false, error: 'method-not-allowed' }, 405);
@@ -363,18 +363,6 @@ async function ensurePrayerTable(env) {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )`
   ).run();
-  await env.PRAYER_DB.prepare(
-    `CREATE TABLE IF NOT EXISTS prayer_replies (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      prayer_id INTEGER NOT NULL,
-      name TEXT NOT NULL,
-      content TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    )`
-  ).run();
-  await env.PRAYER_DB.prepare(
-    'CREATE INDEX IF NOT EXISTS idx_prayer_replies_prayer ON prayer_replies(prayer_id)'
-  ).run();
   prayerTableReady = true;
 }
 
@@ -383,21 +371,7 @@ async function getPrayers(env) {
   const { results } = await env.PRAYER_DB.prepare(
     'SELECT id, name, content, created_at FROM prayers ORDER BY id DESC LIMIT 100'
   ).all();
-  const items = results || [];
-  if (items.length) {
-    const byId = {};
-    for (const it of items) byId[it.id] = it;
-    const replyRows = (await env.PRAYER_DB.prepare(
-      'SELECT id, prayer_id, name, content, created_at FROM prayer_replies ORDER BY id ASC LIMIT 500'
-    ).all()).results || [];
-    for (const r of replyRows) {
-      const parent = byId[r.prayer_id];
-      if (!parent) continue;
-      if (!parent.replies) parent.replies = [];
-      parent.replies.push({ id: r.id, name: r.name, content: r.content, created_at: r.created_at });
-    }
-  }
-  return json({ ok: true, items });
+  return json({ ok: true, items: results || [] });
 }
 
 async function addPrayer(request, env) {
@@ -423,14 +397,13 @@ async function addPrayer(request, env) {
   return json({ ok: true, id: meta.last_row_id });
 }
 
-/* ==================== POST：发表回复（留言/祷告共用） ==================== */
+/* ==================== POST：发表留言回复 ==================== */
 async function addReply(request, env) {
   let body;
   try { body = await request.json(); } catch (e) {
     return json({ ok: false, error: 'bad-json' }, 400);
   }
 
-  const target = (body && body.target === 'prayer') ? 'prayer' : 'comment';
   const parentId = parseInt(body && body.parent_id, 10);
   const name = clean(body && body.name || '').slice(0, 20);
   const content = clean(body && body.content || '').slice(0, 500);
@@ -441,17 +414,6 @@ async function addReply(request, env) {
   if (!content) return json({ ok: false, error: 'content-required' }, 400);
   if (hasBlocked(name) || hasBlocked(content)) {
     return json({ ok: false, error: 'blocked' }, 400);
-  }
-
-  if (target === 'prayer') {
-    await ensurePrayerTable(env);
-    const parent = await env.PRAYER_DB.prepare('SELECT id FROM prayers WHERE id = ?')
-      .bind(parentId).first();
-    if (!parent) return json({ ok: false, error: 'not-found' }, 404);
-    const { meta } = await env.PRAYER_DB.prepare(
-      'INSERT INTO prayer_replies (prayer_id, name, content) VALUES (?, ?, ?)'
-    ).bind(parentId, name, content).run();
-    return json({ ok: true, id: meta.last_row_id });
   }
 
   await ensureTable(env);
