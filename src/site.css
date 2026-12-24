@@ -105,7 +105,10 @@ footer .seed{color:var(--sprout);}
   min-height:54px;color:rgba(243,235,216,.55);text-decoration:none;border-radius:16px;
   transition:color .2s ease,background .2s ease;-webkit-tap-highlight-color:transparent;
 }
-.app-tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.app-tab svg{width:22px;height:22px;fill:currentColor;stroke:none;display:block;}
+.app-tab .ic-on{display:none;}
+.app-tab.is-current .ic-off{display:none;}
+.app-tab.is-current .ic-on{display:block;}
 .app-tab span{font-family:var(--font-sans);font-size:10.5px;letter-spacing:.02em;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:break-word;word-break:break-word;display:block;max-width:100%;padding:0 2px;}
 .app-tab:hover{color:var(--mustard,#E0AE33);}
 .app-tab:active{transform:scale(.94);}
