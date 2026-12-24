@@ -944,7 +944,7 @@ const KO_BOOKS = {
   '1 John': '요한일서', '2 John': '요한이서', '3 John': '요한삼서', Jude: '유다서', Revelation: '요한계시록'
 };
 
-function decodeEntities(t) {
+function decodeBasicEntities(t) {
   return String(t || '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&#0*39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n));
 }
@@ -977,7 +977,7 @@ async function fetchJaBibleVerses(reading, count) {
   while ((mm = re.exec(html))) {
     const c = +mm[1], v = +mm[2];
     if (c !== ch || v < v1 || v > v2) continue;
-    let text = decodeEntities(mm[3].replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')).replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    let text = decodeBasicEntities(mm[3].replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')).replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
     if (text) out.push({ n: v, text });
   }
   out.sort((a, b) => a.n - b.n);
@@ -1007,7 +1007,7 @@ async function fetchKrBibleVerses(date, reading, count) {
   while ((mm = re.exec(html))) {
     const n = +mm[1];
     if (n < v1 || n > v2) continue;
-    const text = decodeEntities(mm[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    const text = decodeBasicEntities(mm[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
     if (text) out.push({ n, text });
   }
   out.sort((a, b) => a.n - b.n);
