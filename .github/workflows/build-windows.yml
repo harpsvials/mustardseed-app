@@ -29,9 +29,12 @@ jobs:
         run: |
           $tz = [TimeZoneInfo]::FindSystemTimeZoneById("China Standard Time")
           $now = [TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $tz)
+          # Windows 要求三段数字版本号，使用日期 + HHmm 构建号来保留时间信息
           $vname = $now.ToString("yyyy.MM.dd")
+          $vcode = $now.ToString("HHmm")
           "vname=$vname" >> $env:GITHUB_OUTPUT
-          "vcode=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())" >> $env:GITHUB_OUTPUT
+          "vcode=$vcode" >> $env:GITHUB_OUTPUT
+          "vstamp=v$($now.ToString("yyyy.MM.dd.HHmm"))" >> $env:GITHUB_OUTPUT
 
       - name: Build Windows release
         working-directory: app
