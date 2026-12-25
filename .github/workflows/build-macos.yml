@@ -1,0 +1,56 @@
+name: Build macOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter pub get
+        working-directory: app
+        run: flutter pub get
+
+      - name: Set version (China time)
+        id: ver
+        run: |
+          echo "vname=$(TZ=Asia/Shanghai date +%Y.%m.%d.%H%M)" >> "$GITHUB_OUTPUT"
+          echo "vcode=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+      - name: Build macOS release
+        working-directory: app
+        run: flutter build macos --release --no-codesign --build-name ${{ steps.ver.outputs.vname }} --build-number ${{ steps.ver.outputs.vcode }}
+
+      - name: Package DMG
+        run: |
+          APP="app/build/macos/Build/Products/Release/mustardseed_app.app"
+          mkdir -p dist/dmg
+          cp -R "$APP" "dist/dmg/芥菜种教会.app"
+          ln -sf /Applications "dist/dmg/Applications"
+          codesign --force --deep --sign - "dist/dmg/芥菜种教会.app"
+          hdiutil create -volname "芥菜种教会" -srcfolder dist/dmg -ov -format UDZO "dist/mustardseed-macos.dmg"
+          ls -lh "dist/mustardseed-macos.dmg"
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mustardseed-macos
+          path: dist/mustardseed-macos.dmg
+          if-no-files-found: error
+
+      - name: Publish to app-downloads release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload app-downloads "dist/mustardseed-macos.dmg" --clobber --repo "${{ github.repository }}"
