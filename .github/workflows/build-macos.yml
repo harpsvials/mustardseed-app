@@ -31,7 +31,12 @@ jobs:
 
       - name: Build macOS release
         working-directory: app
-        run: flutter build macos --release --no-codesign --build-name ${{ steps.ver.outputs.vname }} --build-number ${{ steps.ver.outputs.vcode }}
+        env:
+          FLUTTER_XCODE_CODE_SIGNING_ALLOWED: "NO"
+          FLUTTER_XCODE_CODE_SIGNING_REQUIRED: "NO"
+          FLUTTER_XCODE_DEVELOPMENT_TEAM: ""
+          FLUTTER_XCODE_CODE_SIGN_IDENTITY: "-"
+        run: flutter build macos --release --build-name ${{ steps.ver.outputs.vname }} --build-number ${{ steps.ver.outputs.vcode }}
 
       - name: Package DMG
         run: |
