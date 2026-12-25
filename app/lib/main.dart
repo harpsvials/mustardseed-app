@@ -211,7 +211,7 @@ class _Shell extends StatelessWidget {
         title: Text(titles[tab]),
         leading: const Padding(
           padding: EdgeInsets.only(left: 14),
-          child: _AppLogo(size: 10),
+          child: _AppLogo(size: 28),
         ),
         actions: [
           _ThemeButton(onToggle: onToggleTheme),
@@ -331,7 +331,7 @@ class _BottomNav extends StatelessWidget {
   }
 }
 
-/// 小嫩苗 logo（与启动图标一致的幼苗样式，无底部弧线）
+/// 新版小树苗 logo（与启动图标一致的幼苗样式）
 class _AppLogo extends StatelessWidget {
   final double size;
   const _AppLogo({this.size = 26});

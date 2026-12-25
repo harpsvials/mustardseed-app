@@ -310,6 +310,14 @@ def build_lang(lang_dir, is_en):
         s = read(os.path.join(det_dir, fn))
         main_html = get_main(s)
         chapters, questions = parse_sermon_body(main_html)
+        if not questions:
+            qdict = js_i18n(s)
+            if qdict.get('q.text'):
+                questions = {
+                    'tag': strip_tags(qdict.get('q.tag', '')),
+                    'title': strip_tags(qdict.get('q.title', '')),
+                    'text': strip_tags(qdict['q.text']),
+                }
         pages['sermon-details'][fn] = {
             'main': main_html,
             'chapters': chapters,
@@ -420,17 +428,21 @@ def main():
     sermons = []
     zdet = zh['sermon-details']
     edet = en['sermon-details']
+    total_sermons = len(zh_list)
     for i, (zc, ec) in enumerate(zip(zh_list, en_list), start=1):
         key = zc['key']
         slug = zc['slug']
         title = {'zh': zc['title'], 'en': ec['title']}
-        verse = {'zh': zc['verse'], 'en': ec['verse']}
         zt, zref = split_verse(zc['verse'])
         et, eref = split_verse(ec['verse'])
         verseText = {'zh': zt, 'en': et}
         verseRef = zref or eref
+        verse = {
+            'zh': f'{zt} —— {verseRef}' if verseRef else zt,
+            'en': f'{et} — {verseRef}' if verseRef else et,
+        }
         summary = {'zh': zc['summary'], 'en': ec['summary']}
-        tags = [{'zh': t, 'en': e} for t, e in zip(zc['tags'], ec['tags'])]
+        tags = list(zc['tags'])
         # 详情正文：按章节 id 对齐，缺英文时留空
         zch = zdet.get(slug, {}).get('chapters', [])
         ech = edet.get(slug, {}).get('chapters', [])
@@ -469,15 +481,18 @@ def main():
             })
         zq = zdet.get(slug, {}).get('questions')
         eq = edet.get(slug, {}).get('questions')
-        if zq and eq:
+        questions = None
+        if zq or eq:
+            zq = zq or {}
+            eq = eq or {}
             questions = {
-                'tag': {'zh': zq['tag'], 'en': eq['tag']},
-                'title': {'zh': zq['title'], 'en': eq['title']},
-                'text': {'zh': zq['text'], 'en': eq['text']},
+                'tag': {'zh': zq.get('tag', ''), 'en': eq.get('tag', '')},
+                'title': {'zh': zq.get('title', ''), 'en': eq.get('title', '')},
+                'text': {'zh': zq.get('text', ''), 'en': eq.get('text', '')},
             }
         sermons.append({
             'id': key,
-            'no': i,
+            'no': total_sermons - i + 1,
             'slug': slug,
             'title': title,
             'verse': verse,
