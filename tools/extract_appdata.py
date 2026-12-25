@@ -386,7 +386,7 @@ def main():
     z_common = common_js(read(os.path.join(ROOT, 'src', 'i18n.js')), 'zh-CN')
     e_common = js_i18n(read(os.path.join(ROOT, 'en', 'index.html')))
     for key in ['nav.home', 'nav.sermons', 'nav.testimonies', 'nav.discussion',
-                'nav.guestbook', 'nav.prayer', 'nav.about', 'nav.testify',
+                'nav.qt', 'nav.guestbook', 'nav.prayer', 'nav.about', 'nav.testify',
                 'footer.tag', 'footer.privacy', 'contact.label',
                 'lang.label', 'gb.section', 'gb.submit', 'gb.loading',
                 'gb.empty', 'gb.count', 'gb.name.label', 'gb.name.placeholder',

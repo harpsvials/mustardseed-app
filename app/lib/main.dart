@@ -200,7 +200,7 @@ class _Shell extends StatelessWidget {
     final titles = [
       AppLocale.t(data.nav['home'] as Map? ?? {'zh': '主页', 'en': 'Home'}),
       AppLocale.t(data.nav['sermons'] as Map? ?? {'zh': '讲道', 'en': 'Sermons'}),
-      AppLocale.t(data.nav['qt'] as Map? ?? {'zh': '灵修', 'en': 'QT'}),
+      AppLocale.t(data.nav['qt'] as Map? ?? {'zh': 'QT', 'en': 'QT'}),
       AppLocale.t(data.nav['testimonies'] as Map? ?? {'zh': '见证', 'en': 'Testimonies'}),
       AppLocale.t(data.nav['discussion'] as Map? ?? {'zh': '讨论', 'en': 'Discussion'}),
       AppLocale.t(data.nav['guestbook'] as Map? ?? {'zh': '留言', 'en': 'Guestbook'}),
@@ -301,7 +301,16 @@ class _BottomNav extends StatelessWidget {
     final map = data.nav[key] as Map? ?? {};
     var label = AppLocale.t(map);
     if (label.isEmpty) {
-      label = {'zh': '主页', 'en': 'Home'}[AppLocale.value] ?? '';
+      final fallback = <String, Map<String, String>>{
+        'home': {'zh': '主页', 'en': 'Home'},
+        'sermons': {'zh': '讲道', 'en': 'Sermons'},
+        'qt': {'zh': 'QT', 'en': 'QT'},
+        'testimonies': {'zh': '见证', 'en': 'Testimonies'},
+        'discussion': {'zh': '讨论', 'en': 'Discussion'},
+        'guestbook': {'zh': '留言', 'en': 'Guestbook'},
+        'prayer': {'zh': '祷告墙', 'en': 'Prayer Wall'},
+      };
+      label = AppLocale.t(fallback[key] ?? {'zh': '', 'en': ''});
     }
     final IconData icon = switch (key) {
       'home' => Icons.home_outlined,

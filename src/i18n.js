@@ -4,6 +4,7 @@ window.I18N_COMMON = {
   'lang.label':'语言',
   'nav.aria':'站点导航',
   'nav.home':'主页',
+  'nav.qt':'QT',
   'nav.sermons':'讲道',
   'nav.discussion':'讨论',
   'nav.testimonies':'见证',
