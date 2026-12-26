@@ -43,6 +43,12 @@ class UpdateChecker {
   // 走自己域名的 /api/data：静态路径会被 Cloudflare 验证拦成 403，/api/* 不受影响
   static const _rawVersion =
       'https://zhuzhouchurch.com/api/data?f=version.json';
+  static const _macVersion =
+      'https://zhuzhouchurch.com/api/data?f=version-macos.json';
+  static const _macVersionFallback =
+      'https://raw.githubusercontent.com/harpsvials/mustardseed-app/main/version-macos.json';
+  static const _macDownload =
+      'https://github.com/harpsvials/mustardseed-app/releases/download/app-downloads/mustardseed-macos.dmg';
   static const _fallback =
       'https://github.com/harpsvials/mustardseed-app/releases/latest';
 
@@ -57,21 +63,65 @@ class UpdateChecker {
     }
   }
 
+  static int _versionNum(String s) =>
+      int.tryParse(
+        s.replaceFirst(RegExp(r'^v'), '').replaceAll(RegExp(r'[^\d]'), ''),
+      ) ??
+      0;
+
+  /// macOS 按独立版本清单检查更新，下载地址为 DMG；
+  /// Windows 仍随安装包整体更新，避免误用 Android 版本号。
+  static Future<UpdateCheckInfo> _probeMac(String current) async {
+    final localNum = _versionNum(current);
+    String? error;
+    for (final src in [_macVersion, _macVersionFallback]) {
+      try {
+        final res = await http
+            .get(
+              Uri.parse(src),
+              headers: {
+                'Accept': 'application/json',
+                'User-Agent': 'mustardseed-app',
+                'cache-control': 'no-store',
+              },
+            )
+            .timeout(const Duration(seconds: 10));
+        if (res.statusCode != 200) {
+          error = '版本服务返回 ${res.statusCode}';
+          continue;
+        }
+        final data = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+        final tag = (data['version'] ?? '').toString();
+        if (tag.isEmpty) {
+          error = '版本号为空';
+          continue;
+        }
+        final remoteNum = _versionNum(tag);
+        final url = (data['url'] ?? _macDownload).toString();
+        return UpdateCheckInfo(
+          current: current,
+          latest: tag,
+          apkUrl: url,
+          hasUpdate: localNum > 0 && remoteNum > localNum,
+          error: localNum == 0 ? '读不到本机版本号' : null,
+        );
+      } catch (e) {
+        error = '连不上版本服务';
+      }
+    }
+    return UpdateCheckInfo(current: current, error: error ?? '连不上版本服务');
+  }
+
   /// 依次查各源，返回完整状态（关于页用来显示「当前 / 最新 / 结果」）
   static Future<UpdateCheckInfo> probe() async {
     final current = await currentVersion();
-    // macOS 桌面版随安装包整体更新，不提供 APK 式应用内更新；
-    // 避免把 Android 版本号误判成「桌面版有新版本」。
-    if (Platform.isMacOS || Platform.isWindows) {
+    if (Platform.isMacOS) {
+      return _probeMac(current);
+    }
+    if (Platform.isWindows) {
       return UpdateCheckInfo(current: current, latest: current);
     }
-    final localNum =
-        int.tryParse(
-          current
-              .replaceFirst(RegExp(r'^v'), '')
-              .replaceAll(RegExp(r'[^\d]'), ''),
-        ) ??
-        0;
+    final localNum = _versionNum(current);
     String? error;
     for (final src in [_rawVersion, _repo]) {
       try {
@@ -97,13 +147,7 @@ class UpdateChecker {
           error = '版本号为空';
           continue;
         }
-        final remoteNum =
-            int.tryParse(
-              tag
-                  .replaceFirst(RegExp(r'^v'), '')
-                  .replaceAll(RegExp(r'[^\d]'), ''),
-            ) ??
-            0;
+        final remoteNum = _versionNum(tag);
         String? apkUrl;
         if (isApi) {
           final assets = data['assets'] as List?;
@@ -160,6 +204,7 @@ class UpdateChecker {
     if (!context.mounted) return;
     final tag = info.latest ?? '';
     final url = info.apkUrl ?? _fallback;
+    final isMac = Platform.isMacOS;
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -173,8 +218,11 @@ class UpdateChecker {
           style: TextStyle(color: AppColors.cream, fontWeight: FontWeight.w700),
         ),
         content: Text(
-          '最新版本 $tag 已发布（当前 ${info.current}），是否立即下载并更新？\n'
-          '安装包约 86 MB，建议在 Wi-Fi 下进行。',
+          isMac
+              ? '最新版本 $tag 已发布（当前 ${info.current}），是否立即下载 macOS 安装包？\n'
+                    '下载完成后打开 DMG，将“芥菜种教会”拖入“应用程序”覆盖安装。'
+              : '最新版本 $tag 已发布（当前 ${info.current}），是否立即下载并更新？\n'
+                    '安装包约 86 MB，建议在 Wi-Fi 下进行。',
           style: TextStyle(color: AppColors.cream, height: 1.6),
         ),
         actions: [

@@ -468,6 +468,7 @@ const API_DATA_FILES = [
   'rpg-data.json',
   'notice.json',
   'version.json',
+  'version-macos.json',
   'appdata/appdata.json'
 ];
 const API_ASSET_PREFIXES = ['images/', 'mp3/', 'bible/'];
