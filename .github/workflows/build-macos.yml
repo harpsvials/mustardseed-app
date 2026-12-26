@@ -59,3 +59,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload app-downloads "dist/mustardseed-macos.dmg" --clobber --repo "${{ github.repository }}"
+
+      - name: Update macOS version manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          printf '{"version":"%s","url":"https://github.com/harpsvials/mustardseed-app/releases/download/app-downloads/mustardseed-macos.dmg"}\n' "${{ steps.ver.outputs.vname }}" > version-macos.json
+          git add version-macos.json
+          git commit -m "chore(release): update version-macos.json [skip ci]" || echo "no change"
+          git push "https://x-access-token:${{ github.token }}@github.com/harpsvials/mustardseed-app.git" main
