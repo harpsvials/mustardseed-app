@@ -88,6 +88,8 @@ jobs:
   ios-unsigned:
     name: iOS 无签名构建
     runs-on: macos-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -102,9 +104,15 @@ jobs:
         working-directory: app
         run: flutter pub get
 
+      - name: Set version (China time)
+        id: ver
+        run: |
+          echo "vname=$(TZ=Asia/Shanghai date +%Y.%m.%d.%H%M)" >> "$GITHUB_OUTPUT"
+          echo "vcode=$(date +%s)" >> "$GITHUB_OUTPUT"
+
       - name: Build unsigned iOS (no codesign)
         working-directory: app
-        run: flutter build ios --release --no-codesign
+        run: flutter build ios --release --no-codesign --build-name ${{ steps.ver.outputs.vname }} --build-number ${{ steps.ver.outputs.vcode }}
 
       - name: Package Runner.app
         working-directory: app/build/ios/iphoneos
@@ -122,3 +130,10 @@ jobs:
             app/build/ios/iphoneos/Runner.app.zip
             app/build/ios/iphoneos/芥菜种教会-ios无签名.ipa
           if-no-files-found: error
+
+      - name: Publish to app-downloads release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "app/build/ios/iphoneos/芥菜种教会-ios无签名.ipa" "app/build/ios/iphoneos/mustardseed-ios-unsigned.ipa"
+          gh release upload app-downloads "app/build/ios/iphoneos/mustardseed-ios-unsigned.ipa" --clobber --repo "${{ github.repository }}"
