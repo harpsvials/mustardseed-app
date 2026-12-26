@@ -64,6 +64,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git reset --hard HEAD
           git pull --rebase origin main
           printf '{"version":"%s","url":"https://github.com/harpsvials/mustardseed-app/releases/download/app-downloads/mustardseed-macos.dmg"}\n' "${{ steps.ver.outputs.vname }}" > version-macos.json
           git add version-macos.json
