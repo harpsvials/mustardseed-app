@@ -211,7 +211,10 @@ class _Shell extends StatelessWidget {
         title: Text(titles[tab]),
         leading: const Padding(
           padding: EdgeInsets.only(left: 14),
-          child: _AppLogo(size: 14),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: _AppLogo(size: 21),
+          ),
         ),
         actions: [
           _ThemeButton(onToggle: onToggleTheme),
