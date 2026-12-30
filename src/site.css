@@ -139,10 +139,10 @@ footer .seed{color:var(--sprout);}
 .home-btn{display:inline-flex;align-items:center;justify-content:center; margin-top:24px; min-height:48px;padding:0 36px; font-size:15px;font-weight:500;letter-spacing:.14em;text-indent:.14em; color:#24301B; background:var(--mustard); border-radius:var(--r-btn); text-decoration:none; transition:background .2s,transform .2s,opacity .2s; -webkit-tap-highlight-color:transparent; box-shadow:0 6px 20px rgba(224,174,51,.24); animation:rise .7s .24s var(--ease-out) both;}
 .home-btn:active{transform:scale(.96);opacity:.9;}
 .contact-ic{flex:none;width:44px;height:44px;border-radius:50%; background:transparent;border:0; color:var(--cream,#F3EBD8);display:flex;align-items:center;justify-content:center; transition:border-color .2s,color .2s,background .2s;}
-.contact-ic svg{width:16px;height:16px;}
+.contact-ic svg{width:19px;height:19px;}
 .contact-link{display:inline-flex;align-items:center;justify-content:center; width:44px;height:44px;padding:0; font-size:13px;font-weight:500;letter-spacing:.08em; color:var(--cream,#F3EBD8); text-decoration:none; border-radius:50%; background:rgba(255,255,255,.07);border:1px solid var(--glass-border); transition:color .2s,border-color .2s,background .2s; -webkit-tap-highlight-color:transparent;}
 .contact-link:hover{color:var(--mustard);}
-.contact-link svg{width:16px;height:16px;flex:none;}
+.contact-link svg{width:19px;height:19px;flex:none;}
 .contact-link:active{transform:scale(.97);background:rgba(224,174,51,.14);}
 .contact-link:focus-visible{border-color:var(--mustard);}
 .contact-link:hover .contact-ic{border-color:var(--mustard);color:var(--mustard);background:rgba(224,174,51,.08);}

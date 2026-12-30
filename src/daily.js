@@ -494,7 +494,7 @@ const QT_EN_HOME = 'https://www.duranno.com/livinglife/qt/';
 // 先 Qwen（中文更自然），失败再退 Llama 3.3
 const AI_MODELS = ['@cf/qwen/qwen3.8-27b', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
 // 译文规则改动时+1：KV 里旧版本会自动重译一次
-const REFLECTION_PROMPT_VERSION = 4;
+const REFLECTION_PROMPT_VERSION = 5;
 
 // 英文书卷名 → 中文（与 qt-data.json 的 reading 对齐，用来校验当天英文页与中文主题同章）
 const EN_BOOK_ZH = {
@@ -658,6 +658,7 @@ function normalizeZhRef(s) {
     .replace(/\s{2,}/g, ' ')
     .replace(/祢/g, '你')
     .replace(/在爱中说真话|以爱说真理|用爱说真理/g, '用爱心说诚实话')
+    .replace(/米迦(?!勒)/g, '弥迦')
     .trim();
 }
 
@@ -675,7 +676,8 @@ async function translateReflection(env, en) {
     '你是专业的英文到简体中文译者，翻译基督教灵修文字：忠于原意、语气庄重、通顺自然，避免直译腔。' +
     '用词按本站习惯：God→神，Lord→主，prayer→祷告（不写「祈祷」），forgive→赦免，repent→悔改，' +
     'church→教会，Spirit→圣灵，grace→恩典，salvation→救恩，reconciliation→和好，' +
-    'speak the truth in love→用爱心说诚实话，remember→记得（不写「记念」），opportunity→机会（不写「契机」）。' +
+    'speak the truth in love→用爱心说诚实话，remember→记得（不写「记念」），opportunity→机会（不写「契机」），' +
+    'Micah→弥迦（书卷名「弥迦书」，不可写成「米迦」，但 Michael→米迦勒）。' +
     '称呼神时用「你」，不用「祢」。标题必须完整译出原标题的全部意思，不得省略词，例如 The Hard Work of Reconciliation→和好的艰辛之路；小标题按上面的对照表，不得另创说法；letter 要像自然的中文祷告，避免英文语序和「以及」「并且」这类生硬连接。只输出 JSON。';
   const user =
     '把下面的英文灵修材料翻译成简体中文，只输出一个 JSON，字段与输入一致：' +
@@ -703,7 +705,7 @@ async function translateReflection(env, en) {
           return {
             heading: normalizeZhRef(t.heading || src.heading),
             paragraphs: (Array.isArray(t.paragraphs) ? t.paragraphs : [])
-              .map((p) => String(p).replace(/\s+/g, ' ').trim())
+              .map((p) => normalizeZhRef(String(p).replace(/\s+/g, ' ').trim()))
               .filter(Boolean),
             question: normalizeZhRef(t.question || '')
           };
@@ -712,7 +714,7 @@ async function translateReflection(env, en) {
         return {
           title: normalizeZhRef(obj.title || ''),
           sections,
-          letter: String(obj.letter || '').replace(/\s+/g, ' ').trim(),
+          letter: normalizeZhRef(String(obj.letter || '').replace(/\s+/g, ' ').trim()),
           model
         };
       } catch (_) {}
@@ -1048,7 +1050,7 @@ async function translateLocaleQT(env, en, lang) {
           return {
             heading: String(t.heading || src.heading).replace(/\s+/g, ' ').trim(),
             paragraphs: (Array.isArray(t.paragraphs) ? t.paragraphs : [])
-              .map((p) => String(p).replace(/\s+/g, ' ').trim())
+              .map((p) => normalizeZhRef(String(p).replace(/\s+/g, ' ').trim()))
               .filter(Boolean),
             question: String(t.question || '').replace(/\s+/g, ' ').trim()
           };

@@ -46,6 +46,9 @@ class QtReflection {
     return title.isNotEmpty ? title : titleEn;
   }
 
+  // 统一圣经书卷译名：米迦（先知/书卷）→ 弥迦，保留“米迦勒”。
+  static String _fixNames(String s) => s.replaceAll(RegExp(r'米迦(?!勒)'), '弥迦');
+
   factory QtReflection.fromJson(Map<String, dynamic> j) {
     final raw = j['reflection'];
     final sections = <ReflectionSection>[];
@@ -56,25 +59,25 @@ class QtReflection {
         final rawPs = e['paragraphs'];
         if (rawPs is List) {
           for (final p in rawPs) {
-            if (p is String && p.isNotEmpty) ps.add(p);
+            if (p is String && p.isNotEmpty) ps.add(_fixNames(p));
           }
         }
         sections.add(ReflectionSection(
-          heading: (e['heading'] ?? '').toString(),
+          heading: _fixNames((e['heading'] ?? '').toString()),
           paragraphs: ps,
-          question: (e['question'] ?? '').toString(),
+          question: _fixNames((e['question'] ?? '').toString()),
         ));
       }
     }
     return QtReflection(
       date: (j['date'] ?? '').toString(),
       dateLabel: (j['dateLabel'] ?? j['date'] ?? '').toString(),
-      title: (j['title'] ?? '').toString(),
+      title: _fixNames((j['title'] ?? '').toString()),
       titleEn: (j['titleEn'] ?? '').toString(),
       sourceUrl: (j['sourceUrl'] ?? '').toString(),
       sourceLabel: (j['sourceLabel'] ?? "CGN Chinese · 活潑的生命").toString(),
       sections: sections,
-      letter: (j['letter'] ?? '').toString(),
+      letter: _fixNames((j['letter'] ?? '').toString()),
     );
   }
 

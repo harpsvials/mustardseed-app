@@ -15,7 +15,7 @@
 <link rel="icon" href="favicon.ico">
 <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&amp;family=Noto+Sans+SC:wght@300;400;500&amp;family=Noto+Sans:wght@300;400;500&amp;family=Noto+Serif:wght@400;600;700&amp;family=Noto+Serif+JP:wght@600;700&amp;family=Noto+Serif+KR:wght@600;700&amp;family=Noto+Sans+JP:wght@300;400;500;700&amp;family=Noto+Sans+KR:wght@300;400;500;700&amp;display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="src/site.css?v=20261231y">
+<link rel="stylesheet" href="src/site.css?v=20261231z">
 <link rel="canonical" href="https://www.zhuzhouchurch.com/qt.html">
   <link rel="alternate" hreflang="zh-CN" href="https://www.zhuzhouchurch.com/qt.html">
   <link rel="alternate" hreflang="en" href="https://www.zhuzhouchurch.com/en/qt.html">
@@ -376,7 +376,7 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
   <!-- ===== 悬浮条：支持与合作 + 背景音乐 ===== -->
   <div class="contact-row">
     <a class="contact-link" href="mailto:xiaodongdaniel@icloud.com" aria-label="支持与合作">
-      <span class="contact-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span>
+      <span class="contact-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4.2-8 5-8-5V6l8 5 8-5v2.2z" fill="currentColor"/></svg></span>
     </a>
     <div class="ms-player" id="msPlayer">
       <div class="ms-chip">
@@ -700,6 +700,8 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
 
   // ===== 默想与写给神的信：按日期取 qt-reflection.json =====
   var reflectData = null;
+  // 统一圣经书卷译名：米迦（先知/书卷）→ 弥迦，保留“米迦勒”。
+  function fixQNames(v){ return String(v == null ? '' : v).replace(/米迦(?!勒)/g, '弥迦'); }
   // 个别日期抓取时思考题被并进了正文段落（question 为空、正文多出一段），
   // 渲染时若 question 为空且正文 >=2 段，把最后一段按思考题样式显示。
   function normalizeReflBlock(sec){
@@ -720,13 +722,13 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
     r.reflection.forEach(function(sec){
       var nb = normalizeReflBlock(sec);
       html += '<div class="qt-ref-block">';
-      if(nb.heading) html += '<h4>' + nb.heading + '</h4>';
-      nb.paragraphs.forEach(function(p){ html += '<p>' + p + '</p>'; });
-      if(nb.question) html += '<p class="qt-ref-q">' + nb.question + '</p>';
+      if(nb.heading) html += '<h4>' + fixQNames(nb.heading) + '</h4>';
+      nb.paragraphs.forEach(function(p){ html += '<p>' + fixQNames(p) + '</p>'; });
+      if(nb.question) html += '<p class="qt-ref-q">' + fixQNames(nb.question) + '</p>';
       html += '</div>';
     });
     body.innerHTML = html;
-    letter.textContent = r.letter || '';
+    letter.textContent = fixQNames(r.letter || '');
     setText('qtRefTitle', r.title ? r.title + (r.titleEn ? '（' + r.titleEn + '）' : '') : (r.titleEn || ''));
     box.hidden = false;
   }
@@ -808,8 +810,8 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
         var html = '';
         items.forEach(function(it, i){
           var meta = qmap[it.date] || {};
-          var reading = meta.reading || '';
-          var title = it.title || meta.topic || '';
+          var reading = fixQNames(meta.reading || '');
+          var title = fixQNames(it.title || meta.topic || '');
           var dateLabel = it.dateLabel || meta.dateLabel || it.date;
           html += '<article class="qt-hist-item">';
           html += '<button type="button" class="qt-hist-head" aria-expanded="false">';
@@ -822,7 +824,7 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
           html += '<div class="qt-hist-body" hidden>';
           if(reading) html += '<section class="qt-verses"><h3>经文</h3><ol class="qt-hist-verses"></ol></section>';
           html += '<div class="qt-hist-refl"></div>';
-          if(it.letter) html += '<p class="qt-letter">' + escapeHtml(it.letter) + '</p>';
+          if(it.letter) html += '<p class="qt-letter">' + escapeHtml(fixQNames(it.letter)) + '</p>';
           html += '<p class="qt-reflect-src">默想与祷文译自 Duranno · Living Life（英文 QT）· 中文由本站翻译</p>';
           html += '</div></article>';
         });
@@ -838,9 +840,9 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
             if(!blk) return;
             var nb = normalizeReflBlock(blk);
             rhtml += '<div class="qt-ref-block">';
-            if(nb.heading) rhtml += '<h4>' + escapeHtml(nb.heading) + '</h4>';
-            nb.paragraphs.forEach(function(p){ if(p) rhtml += '<p>' + escapeHtml(p) + '</p>'; });
-            if(nb.question) rhtml += '<p class="qt-ref-q">思考：' + escapeHtml(nb.question) + '</p>';
+            if(nb.heading) rhtml += '<h4>' + escapeHtml(fixQNames(nb.heading)) + '</h4>';
+            nb.paragraphs.forEach(function(p){ if(p) rhtml += '<p>' + escapeHtml(fixQNames(p)) + '</p>'; });
+            if(nb.question) rhtml += '<p class="qt-ref-q">思考：' + escapeHtml(fixQNames(nb.question)) + '</p>';
             rhtml += '</div>';
           });
           var rbox = card.querySelector('.qt-hist-refl');
