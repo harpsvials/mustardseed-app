@@ -1154,3 +1154,9 @@ body.reader-page main .prompt{font-size:calc(14px * var(--reader-ts));}
   html[data-theme] .contact-row .ms-chip,
   html[data-theme] .contact-row .ms-list{right:-4px;}
 }
+
+/* ===== 见证页：新发表的见证列表位于表单上方，表单贴近底部悬浮条 ===== */
+.page-testimonies .gb-section{scroll-margin-top:120px;}
+.page-testimonies .gb-head{margin-top:0;}
+.page-testimonies .gb-foot{margin:22px 0 0;}
+.page-testimonies .gb-form{margin-top:22px;}
