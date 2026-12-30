@@ -396,6 +396,60 @@
   });
 })();
 
+/* ===== 5.2 手机悬浮条中部：显示当天 QT 英文主题（每天自动更新） ===== */
+(function(){
+  var row = document.querySelector('.contact-row');
+  if(!row) return;
+  var player = row.querySelector('.ms-player');
+  if(!player) return;
+  var titleEl = document.createElement('span');
+  titleEl.className = 'contact-qt';
+  titleEl.id = 'contactQtTitle';
+  titleEl.textContent = 'Watching and Waiting';
+  row.insertBefore(titleEl, player);
+
+  var sc = document.currentScript && document.currentScript.src;
+  if(!sc){
+    var sEl = document.querySelector('script[src*="shared.js"]');
+    if(sEl) sc = sEl.src;
+  }
+  var base = sc ? sc.substring(0, sc.lastIndexOf('/') + 1) : '';
+  base = base.replace(/(^|\/)src\/$/, '$1');
+  try { base = new URL(base, location.href).href; } catch(e){}
+
+  function getJson(url){
+    return fetch(url, {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .catch(function(){ return null; });
+  }
+  function apply(obj){
+    if(obj && obj.title){
+      var t = String(obj.title).trim();
+      if(t) titleEl.textContent = t;
+    }
+  }
+  var lastLoad = 0;
+  function load(){
+    var now = Date.now();
+    if(now - lastLoad < 60000) return;
+    lastLoad = now;
+    Promise.all([
+      getJson('/api/data?f=qt-en.json'),
+      getJson('https://zhuzhouchurch.com/api/data?f=qt-en.json'),
+      getJson(base + 'qt-en.json?ts=' + now)
+    ]).then(function(list){
+      var api = list[0] || list[1];
+      var repo = list[2];
+      var apiDate = (api && api.date) || '';
+      var repoDate = (repo && repo.date) || '';
+      var pick = (repoDate && (!apiDate || repoDate > apiDate)) ? repo : (api ? api : repo);
+      apply(pick);
+    });
+  }
+  load();
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) load(); });
+})();
+
 /* ===== 6. 背景音乐播放器：悬浮播放列表（多曲目，点选任意曲目均单曲循环） ===== */
 (function(){
   /* 脚本顶层同步执行时 currentScript 有效；延迟执行（DOMContentLoaded）时回退到 DOM 查询 */

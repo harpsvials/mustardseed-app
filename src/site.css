@@ -1151,3 +1151,25 @@ body.reader-page main .prompt{font-size:calc(14px * var(--reader-ts));}
   html[data-theme] .contact-row .ms-chip,
   html[data-theme] .contact-row .ms-list{right:-4px;}
 }
+
+/* ===== 手机悬浮条中部：当天 QT 英文主题 ===== */
+.contact-qt{display:none;}
+@media (max-width:899px){
+  .contact-row .contact-qt{
+    display:block;
+    flex:1 1 auto;
+    min-width:0;
+    margin:0 6px;
+    text-align:center;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    font-family:var(--font-serif);
+    font-weight:600;
+    font-size:18px;
+    line-height:1.2;
+    letter-spacing:.01em;
+    color:var(--cream);
+    pointer-events:none;
+  }
+}
