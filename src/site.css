@@ -562,7 +562,8 @@ html[data-theme="light"] .lang-btn:hover{background:rgba(224,174,51,.12);border-
 html[data-theme="light"] .lang-btn.is-active{color:var(--mustard);background:rgba(224,174,51,.16);border-color:rgba(224,174,51,.55);}
 html[data-theme="light"] .site-link{color:var(--cream);background:rgba(36,48,27,.04);border-color:rgba(36,48,27,.26);}
 html[data-theme="light"] .site-link:hover{border-color:var(--mustard);color:var(--mustard);background:rgba(224,174,51,.08);}
-html[data-theme="light"] .site-nav{border-bottom:1px solid rgba(36,48,27,.12);}
+html[data-theme="light"] .site-nav{background:var(--bg-card);border-bottom:1px solid rgba(36,48,27,.12);}
+html[data-theme="dark"] .site-nav{background:#17362A;border-bottom:1px solid rgba(224,174,51,.18);box-shadow:0 4px 18px rgba(0,0,0,.18);}
 
 /* 底部 Tab 栏 */
 html[data-theme="light"] .app-tabbar{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);border-top:1px solid rgba(36,48,27,.12);box-shadow:0 -6px 24px rgba(84,62,24,.12);}
