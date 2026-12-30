@@ -1081,3 +1081,58 @@ body.reader-page main .prompt{font-size:calc(14px * var(--reader-ts));}
 .ask-card .ask-k{font-size:11px;letter-spacing:.08em;color:var(--mustard);text-transform:uppercase}
 .ask-card .ask-t{font-family:var(--font-serif);font-size:16px;font-weight:600}
 .ask-card .ask-q{font-size:13px;color:var(--cream-dim);line-height:1.6}
+
+/* ===== 手机版底部悬浮条：邮箱与音乐按钮合并为通透磨砂玻璃胶囊 ===== */
+@media (max-width:899px){
+  .contact-row,
+  .has-rd .contact-row{
+    left:50%;
+    right:auto;
+    width:max-content;
+    max-width:calc(100vw - 32px);
+    justify-content:center;
+    gap:0;
+    padding:4px;
+    margin-bottom:0;
+    border-radius:999px;
+    background:rgba(255,255,255,.50);
+    border:1px solid rgba(255,255,255,.68);
+    box-shadow:0 8px 24px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.72);
+    -webkit-backdrop-filter:blur(20px) saturate(1.6);
+    backdrop-filter:blur(20px) saturate(1.6);
+    transform:translateX(-50%) translateZ(0);
+    pointer-events:none;
+  }
+  html[data-theme="light"] .contact-row,
+  html[data-theme="light"] .has-rd .contact-row{
+    background:rgba(255,253,247,.56);
+    border-color:rgba(255,255,255,.78);
+    box-shadow:0 8px 24px rgba(84,62,24,.16), inset 0 1px 0 rgba(255,255,255,.86), 0 0 0 1px rgba(36,48,27,.07);
+  }
+  html[data-theme="festive"] .contact-row,
+  html[data-theme="festive"] .has-rd .contact-row{
+    background:rgba(255,252,248,.56);
+    border-color:rgba(255,255,255,.80);
+    box-shadow:0 8px 24px rgba(122,8,14,.16), inset 0 1px 0 rgba(255,255,255,.88), 0 0 0 1px rgba(201,23,31,.10);
+  }
+  html[data-theme="dark"] .contact-row,
+  html[data-theme="dark"] .has-rd .contact-row{
+    background:rgba(255,255,255,.10);
+    border-color:rgba(255,255,255,.30);
+    box-shadow:0 8px 24px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  html[data-theme] .contact-row .contact-link,
+  html[data-theme] .contact-row .ms-btn{
+    width:44px;
+    height:44px;
+    background:transparent;
+    border:0;
+    box-shadow:none;
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+  html[data-theme] .contact-row .ms-player{gap:0;}
+  html[data-theme] .contact-row .contact-ic{background:transparent;}
+  html[data-theme] .contact-row .ms-chip,
+  html[data-theme] .contact-row .ms-list{right:-4px;}
+}
