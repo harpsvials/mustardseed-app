@@ -56,7 +56,6 @@ class _MustardSeedAppState extends State<MustardSeedApp> {
   final AppDataController _controller = AppDataController();
   final AudioController _audio = AudioController();
   int _tab = 0;
-  final ValueNotifier<int> _writeTick = ValueNotifier<int>(0);
   AppThemeMode _mode = AppThemeMode.festive;
   static const _themeKey = 'ms_theme_mode';
   static const _legacyThemeKey = 'ms_theme_light';
@@ -157,7 +156,6 @@ class _MustardSeedAppState extends State<MustardSeedApp> {
     AppLocale.current.removeListener(() => setState(() {}));
     _controller.dispose();
     _audio.dispose();
-    _writeTick.dispose();
     super.dispose();
   }
 
@@ -184,11 +182,6 @@ class _MustardSeedAppState extends State<MustardSeedApp> {
             usingRemote: _controller.usingRemote,
             tab: _tab,
             onTab: (i) => setState(() => _tab = i),
-            onOpenWrite: () {
-              setState(() => _tab = 3);
-              _writeTick.value++;
-            },
-            writeRequest: _writeTick,
             onToggleTheme: _toggleTheme,
           );
         },
@@ -203,8 +196,6 @@ class _Shell extends StatelessWidget {
   final bool usingRemote;
   final int tab;
   final ValueChanged<int> onTab;
-  final VoidCallback onOpenWrite;
-  final ValueNotifier<int> writeRequest;
   final VoidCallback onToggleTheme;
 
   const _Shell({
@@ -213,18 +204,16 @@ class _Shell extends StatelessWidget {
     required this.usingRemote,
     required this.tab,
     required this.onTab,
-    required this.onOpenWrite,
-    required this.writeRequest,
     required this.onToggleTheme,
   });
 
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomePage(data: data, onOpenTab: onTab, onOpenWrite: onOpenWrite),
+      HomePage(data: data, onOpenTab: onTab),
       SermonsPage(data: data),
       const QtPage(),
-      TestimoniesPage(data: data, writeRequest: writeRequest),
+      TestimoniesPage(data: data),
       DiscussionPage(data: data),
       GuestbookPage(data: data),
       PrayerPage(data: data),

@@ -1160,3 +1160,7 @@ body.reader-page main .prompt{font-size:calc(14px * var(--reader-ts));}
 .page-testimonies .gb-head{margin-top:0;}
 .page-testimonies .gb-foot{margin:22px 0 0;}
 .page-testimonies .gb-form{margin-top:22px;}
+.page-testify .gb-section{scroll-margin-top:120px;}
+.page-testify .gb-head{margin-top:0;}
+.page-testify .gb-foot{margin:22px 0 0;}
+.page-testify .gb-form{margin-top:22px;}

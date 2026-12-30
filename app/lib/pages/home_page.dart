@@ -4,17 +4,15 @@ import '../i18n.dart';
 import '../data/app_data.dart';
 import '../widgets/shared.dart';
 import 'about_page.dart';
+import 'testify_page.dart';
 
 class HomePage extends StatelessWidget {
   final AppData data;
   final ValueChanged<int>? onOpenTab;
-  final VoidCallback? onOpenWrite;
-
   const HomePage({
     super.key,
     required this.data,
     this.onOpenTab,
-    this.onOpenWrite,
   });
 
   @override
@@ -61,8 +59,9 @@ class HomePage extends StatelessWidget {
 
   void _open(BuildContext context, Map<String, dynamic> card) {
     final href = (card['href'] ?? '').toString();
-    if (href == 'testimonies.html#write' || href == 'testify.html') {
-      onOpenWrite?.call();
+    if (href == 'testify.html' || href == 'testimonies.html#write') {
+      Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => TestifyPage(data: data)));
       return;
     }
     switch (href) {
@@ -91,7 +90,9 @@ IconData _homeIcon(String href) {
   if (href.startsWith('about.html')) return Icons.church_outlined;
   if (href.startsWith('sermons.html')) return Icons.menu_book;
   if (href.startsWith('qt.html')) return Icons.wb_sunny;
-  if (href.startsWith('testimonies.html#write')) return Icons.edit_outlined;
+  if (href.startsWith('testify.html') || href.startsWith('testimonies.html#write')) {
+    return Icons.edit_outlined;
+  }
   if (href.startsWith('testimonies.html')) return Icons.favorite;
   if (href.startsWith('discussion.html')) return Icons.forum;
   if (href.startsWith('prayer.html')) return Icons.add_box_outlined;
