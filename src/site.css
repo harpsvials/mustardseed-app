@@ -1090,11 +1090,11 @@ body.reader-page main .prompt{font-size:calc(14px * var(--reader-ts));}
     right:0;
     width:100%;
     max-width:none;
-    justify-content:center;
+    justify-content:space-between;
     gap:0;
-    padding:2px 16px;
+    padding:2px calc(max(8px, env(safe-area-inset-right)) + (100vw - max(8px, env(safe-area-inset-left)) - max(8px, env(safe-area-inset-right))) / 14 - 18px) 2px calc(max(8px, env(safe-area-inset-left)) + (100vw - max(8px, env(safe-area-inset-left)) - max(8px, env(safe-area-inset-right))) / 14 - 18px);
     margin-bottom:0;
-    border-radius:14px 14px 0 0;
+    border-radius:0;
     background:rgba(255,255,255,.50);
     border:1px solid rgba(255,255,255,.68);
     border-left:0;
