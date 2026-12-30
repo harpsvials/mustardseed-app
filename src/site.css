@@ -451,6 +451,8 @@ body.page-home,body.page-404,body.page-sermons,body.page-discussion{scroll-behav
 @media (max-width:899px){
   body{padding-bottom:var(--tb-h);}
   .page-testimonies main > .chapter:last-child .timeline{margin-bottom:0;}
+  .page-testimonies main > .chapter:last-child .tl-item:last-child{padding-bottom:0;}
+  .page-testimonies main > .chapter:last-child .testimony:last-child{margin-bottom:0;}
   .contact-row{bottom:var(--tb-h);}
   .has-rd .contact-row{bottom:var(--tb-h);}
   footer{display:none;}
