@@ -180,8 +180,8 @@ class _TestimoniesPageState extends State<TestimoniesPage> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               child: Center(
                 child: Text(
-                  _t('还没有留言，来做第一个分享的人吧',
-                      'No messages yet—be the first to share'),
+                  _t('快来分享见证吧',
+                      'Come share your testimony'),
                   style: TextStyle(color: AppColors.creamFaint, fontSize: 14),
                 ),
               ),
