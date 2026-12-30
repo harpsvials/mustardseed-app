@@ -8,7 +8,9 @@
   --line:rgba(224,174,51,.16); --line-strong:rgba(224,174,51,.30);
   --cream:#F3EBD8; --cream-dim:rgba(243,235,216,.68); --cream-faint:rgba(243,235,216,.42);
   --mustard:#E0AE33; --mustard-soft:#F0C868; --terra:#D98E5A; --terra-soft:#E8B088; --sprout:#8FBF5F;
-  --font-serif:"Noto Serif","Noto Serif SC","Songti SC","SimSun",serif;
+  --font-serif:"Noto Serif SC","Noto Serif","Songti SC","SimSun",serif;
+  --font-hero:var(--font-serif);
+  --hero-title-size:clamp(30px,9vw,42px); --hero-verse-size:clamp(14px,4vw,17px);
   --font-sans:"Noto Sans","Noto Sans SC","Noto Sans JP","Noto Sans KR","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   --ease-out:cubic-bezier(.22,1,.36,1);
   --glass-bg:rgba(255,255,255,.10); --glass-bg-strong:rgba(255,255,255,.15);
@@ -74,9 +76,9 @@ footer .seed{color:var(--sprout);}
 
 /* ===== 5. Hero（App 欢迎区） ===== */
 .hero{text-align:center;padding:26px 16px 22px;}
-.hero h1{font-family:var(--font-serif);font-weight:700; font-size:clamp(30px,9vw,42px); line-height:1.28;letter-spacing:.1em; animation:rise .7s var(--ease-out) both; text-wrap:balance;}
-.hero-verse{margin-top:14px; font-family:var(--font-serif); font-size:clamp(14px,4vw,17px); line-height:1.9; color:var(--cream-dim); letter-spacing:.05em; animation:rise .7s .12s var(--ease-out) both;}
-.hero-verse small{display:block;margin-top:6px; font-family:var(--font-sans); font-size:11.5px;letter-spacing:.28em; color:var(--cream-faint);}
+.hero h1{font-family:var(--font-hero);font-weight:700; font-size:var(--hero-title-size); line-height:1.28;letter-spacing:.1em;padding-left:.1em; animation:rise .7s var(--ease-out) both; text-wrap:balance;}
+.hero-verse{margin-top:14px; font-family:var(--font-hero); font-weight:400; font-size:var(--hero-verse-size); line-height:1.9; color:var(--cream-dim); letter-spacing:.05em;padding-left:.05em; animation:rise .7s .12s var(--ease-out) both;}
+.hero-verse small{display:block;margin-top:6px; font-family:var(--font-hero); font-weight:400; font-size:11.5px;letter-spacing:.28em;padding-left:.28em; color:var(--cream-faint);}
 .hero-rule{width:152px;height:1px;margin:22px auto 0; background:linear-gradient(90deg,transparent,rgba(224,174,51,.55),transparent); animation:rise .7s .2s var(--ease-out) both;}
 .sprout{width:126px;margin:0 auto 16px;}
 .sprout svg{width:100%;height:auto;display:block;overflow:visible;}
@@ -213,6 +215,8 @@ blockquote.quote + blockquote.quote{margin-top:12px;}
 .topic-card--warm .hint-toggle{color:var(--terra-soft);}
 .topic-card--warm .hint-toggle:hover{border-color:rgba(217,142,90,.55);background:rgba(217,142,90,.08);}
 .topics{margin-top:12px;}
+.topics > .rules,.topics > footer{grid-column:1 / -1;}
+.rules{align-items:center;align-content:center;}
 .hint-toggle{margin-top:20px; display:inline-flex;align-items:center;gap:9px; min-height:44px; background:rgba(255,255,255,.05); border:1px solid var(--line); color:var(--mustard-soft); font-family:var(--font-sans); font-size:14px; letter-spacing:.04em; padding:0 20px; border-radius:var(--r-btn); cursor:pointer; transition:border-color .2s,background .2s,color .2s; -webkit-tap-highlight-color:transparent;}
 .hint-toggle .chev{width:12px;height:12px;transition:transform .34s var(--ease-out);}
 .hint-toggle.is-open .chev{transform:rotate(180deg);}
@@ -433,7 +437,7 @@ body.page-home,body.page-404,body.page-sermons,body.page-discussion{scroll-behav
 .page-discussion .hero h1{text-wrap:balance;}
 .page-discussion footer{margin-top:32px;}
 .page-404 footer{margin-top:12px;}
-.page-fishing .hero-rule,.page-revival .hero-rule,.page-forgiveness .hero-rule,.page-prayer .hero-rule,.page-healing .hero-rule{margin:26px auto 0;}
+.page-fishing .hero-rule,.page-revival .hero-rule,.page-forgiveness .hero-rule,.page-healing .hero-rule{margin:26px auto 0;}
 .page-testimonies .timeline{margin:22px 0 6px;}
 .page-testimonies .timeline::before{top:12px;bottom:12px;}
 .page-testimonies .tl-dot{width:9px;height:9px;}
@@ -633,16 +637,291 @@ html[data-theme="light"] .notice-pop{background:rgba(255,255,255,.97);color:var(
 html[data-theme="light"] .notice-pop-x{color:var(--cream-faint);}
 html[data-theme="light"] .notice-pop-x:hover{color:var(--cream);background:rgba(36,48,27,.06);}
 
+/* ===== 24b. 新年红主题（html[data-theme="festive"]：导航大红，正文白底对齐白天主题） ===== */
+html[data-theme="festive"]{
+  --bg:#FFFFFF; --bg-raised:#F8F3E8; --bg-card:#FFFFFF;
+  --line:rgba(201,23,31,.18); --line-strong:rgba(201,23,31,.38);
+  --cream:#4A1C1A; --cream-dim:rgba(74,28,26,.78); --cream-faint:rgba(74,28,26,.54);
+  --mustard:#B8161E; --mustard-soft:#C8242A; --terra:#C24433; --terra-soft:#CF5A46; --sprout:#6E9A45;
+  --glass-bg:rgba(255,255,255,.62); --glass-bg-strong:rgba(255,255,255,.86);
+  --glass-ink:#24301B; --glass-ink-soft:rgba(74,28,24,.7); --glass-border:rgba(74,28,24,.16);
+  --shadow-card:0 2px 10px rgba(84,62,24,.10), inset 0 1px 0 rgba(255,255,255,.55);
+  --shadow-pop:0 8px 28px rgba(84,62,24,.16), inset 0 1px 0 rgba(255,255,255,.55);
+}
+html[data-theme="festive"] body{background:#FFFFFF;}
+html[data-theme="festive"] body::before{opacity:.018;}
+html[data-theme="festive"] ::selection{background:rgba(224,174,51,.30);}
+html[data-theme="festive"] footer .seed{color:var(--sprout);}
+
+/* 语言栏 / 导航链接（原白色玻璃 → 深色细线） */
+html[data-theme="festive"] .lang-btn{color:var(--cream);background:rgba(74,28,24,.05);border-color:rgba(74,28,24,.26);}
+html[data-theme="festive"] .lang-btn:hover{background:rgba(224,174,51,.12);border-color:var(--mustard);color:var(--mustard);}
+html[data-theme="festive"] .lang-btn.is-active{color:var(--mustard);background:rgba(224,174,51,.16);border-color:rgba(224,174,51,.55);}
+html[data-theme="festive"] .site-link{color:var(--cream);background:rgba(74,28,24,.04);border-color:rgba(74,28,24,.26);}
+html[data-theme="festive"] .site-link:hover{border-color:var(--mustard);color:var(--mustard);background:rgba(224,174,51,.08);}
+html[data-theme="festive"] .site-nav{border-bottom:1px solid rgba(74,28,24,.12);}
+
+/* 底部 Tab 栏 */
+html[data-theme="festive"] .app-tabbar{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);border-top:1px solid rgba(74,28,24,.12);box-shadow:0 -6px 24px rgba(84,62,24,.12);}
+html[data-theme="festive"] .app-tab{color:rgba(74,28,24,.52);}
+html[data-theme="festive"] .app-tab.is-current{color:var(--mustard);background:rgba(224,174,51,.15);}
+
+/* 正文硬编码奶油白 → 深墨绿 */
+html[data-theme="festive"] .para,
+html[data-theme="festive"] blockquote.quote,
+html[data-theme="festive"] .verse-text,
+html[data-theme="festive"] .sermon-summary,
+html[data-theme="festive"] .t-text,
+html[data-theme="festive"] .t-closing,
+html[data-theme="festive"] .talk-text,
+html[data-theme="festive"] .witness-text,
+html[data-theme="festive"] .tl-text,
+html[data-theme="festive"] .creed-body,
+html[data-theme="festive"] .intro-para,
+html[data-theme="festive"] .gb-content,
+html[data-theme="festive"] .question-text,
+html[data-theme="festive"] .prayer-text,
+html[data-theme="festive"] .notice-pop-msg{color:rgba(74,28,24,.86);}
+html[data-theme="festive"] .tag,
+html[data-theme="festive"] .note,
+html[data-theme="festive"] .rule{border-color:rgba(74,28,24,.18);}
+html[data-theme="festive"] .hints ul{border-top-color:rgba(74,28,24,.14);}
+html[data-theme="festive"] .testimony + .testimony,
+html[data-theme="festive"] .witness + .witness,
+html[data-theme="festive"] .tl-item + .tl-item,
+html[data-theme="festive"] .creed-item + .creed-item{border-top-color:rgba(74,28,24,.09);}
+/* 浅色相邻段落框顶边保持金棕（与整框一致，不被旧分隔线颜色覆盖） */
+html[data-theme="festive"] .page-testimonies .testimony + .testimony,
+html[data-theme="festive"] .page-about .creed-item + .creed-item{border-top-color:rgba(176,138,42,.22);}
+
+/* 音乐播放器 */
+html[data-theme="festive"] .ms-btn{background:rgba(74,28,24,.05);border-color:rgba(74,28,24,.20);color:var(--cream);}
+html[data-theme="festive"] .ms-btn:hover{background:rgba(224,174,51,.12);border-color:var(--mustard);color:var(--mustard);}
+html[data-theme="festive"] .ms-time{color:var(--cream);}
+html[data-theme="festive"] .ms-name{color:var(--cream);}
+html[data-theme="festive"] .ms-player.playing .ms-chip{background:rgba(255,255,255,.96);color:var(--cream);border-color:rgba(74,28,24,.20);box-shadow:var(--shadow-pop);}
+html[data-theme="festive"] .ms-list{background:rgba(255,255,255,.97);color:var(--cream);border-color:rgba(74,28,24,.20);box-shadow:var(--shadow-pop);}
+html[data-theme="festive"] .ms-item{color:var(--cream);}
+html[data-theme="festive"] .ms-item:hover{background:rgba(224,174,51,.12);color:var(--mustard);}
+
+/* 朗读条 / 章节导航 */
+html[data-theme="festive"] .rd-title{color:var(--cream);}
+html[data-theme="festive"] .rd-val,html[data-theme="festive"] .rd-voice{color:var(--cream);}
+html[data-theme="festive"] .chap-nav{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);border-bottom:1px solid rgba(74,28,24,.10);}
+html[data-theme="festive"] .chap{color:var(--cream);background:rgba(74,28,24,.04);border-color:rgba(74,28,24,.22);}
+html[data-theme="festive"] .chap:hover{background:rgba(74,28,24,.08);border-color:rgba(74,28,24,.42);color:var(--glass-ink);}
+
+/* 交互小控件 */
+html[data-theme="festive"] .hint-toggle{background:rgba(74,28,24,.04);color:var(--mustard-soft);}
+html[data-theme="festive"] .hint-toggle:hover{border-color:rgba(176,138,42,.5);background:rgba(224,174,51,.08);}
+html[data-theme="festive"] .contact-link{background:rgba(74,28,24,.05);border-color:rgba(74,28,24,.22);}
+html[data-theme="festive"] .contact-link:hover .contact-ic{color:var(--mustard);background:rgba(224,174,51,.08);}
+html[data-theme="festive"] .gb-input,html[data-theme="festive"] .gb-textarea{background:rgba(74,28,24,.05);color:var(--cream);}
+html[data-theme="festive"] .gb-input::placeholder,html[data-theme="festive"] .gb-textarea::placeholder{color:var(--cream-faint);}
+
+/* 页脚导航 */
+html[data-theme="festive"] .foot-nav .site-link{color:var(--cream);background:rgba(74,28,24,.05);border-color:rgba(74,28,24,.26);box-shadow:var(--shadow-pop);}
+html[data-theme="festive"] .foot-nav .site-link:hover,
+html[data-theme="festive"] .foot-nav .site-link:active,
+html[data-theme="festive"] .foot-nav .site-link.is-current,
+html[data-theme="festive"] .foot-nav .site-link.is-current:hover{background:rgba(74,28,24,.05);}
+
+/* 讨论页局部变量覆盖 */
+html[data-theme="festive"] .page-discussion{--cream-dim:rgba(74,28,24,.64);}
+
+/* 通知弹窗 */
+html[data-theme="festive"] .notice-pop{background:rgba(255,255,255,.97);color:var(--cream);border-color:rgba(176,138,42,.35);}
+html[data-theme="festive"] .notice-pop-x{color:var(--cream-faint);}
+html[data-theme="festive"] .notice-pop-x:hover{color:var(--cream);background:rgba(74,28,24,.06);}
+
+
+/* 新年红（白底版）：仅导航栏保持大红色，其余沿用白天主题白底效果 */
+html[data-theme="festive"] .site-nav{
+  background:linear-gradient(180deg,#D81D26,#C9171F);
+  border-bottom:1px solid rgba(255,224,150,.36);
+  box-shadow:0 4px 18px rgba(122,8,14,.18);
+}
+html[data-theme="festive"] .site-nav .site-link{color:#FFF6DF;background:rgba(255,255,255,.10);border-color:rgba(255,241,210,.40);}
+html[data-theme="festive"] .site-nav .site-link:hover{border-color:#FFF3C8;color:#FFF3C8;background:rgba(255,255,255,.16);}
+html[data-theme="festive"] .site-nav .site-link.is-current{color:#A9161F;background:#FFF3C8;border-color:#FFF3C8;box-shadow:0 4px 14px rgba(90,3,9,.22);font-weight:600;}
+html[data-theme="festive"] .app-tabbar{background:rgba(201,23,31,.97);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);border-top:1px solid rgba(255,224,150,.32);box-shadow:0 -6px 24px rgba(100,6,12,.24);}
+html[data-theme="festive"] .app-tab{color:rgba(255,246,223,.72);}
+html[data-theme="festive"] .app-tab:hover{color:#FFF3C8;}
+html[data-theme="festive"] .app-tab.is-current{color:#A9161F;background:rgba(255,243,200,.96);box-shadow:0 4px 14px rgba(90,3,9,.20);}
+html[data-theme="festive"] .app-tab.is-current span{font-weight:600;}
+
+/* 新年红（白底版）层次点缀：红金线条与局部暖光，不改白底基调 */
+html[data-theme="festive"] body{
+  background:
+    radial-gradient(120% 34% at 50% -8%,rgba(255,190,130,.24),rgba(255,190,130,0) 64%),
+    radial-gradient(76% 42% at 100% 100%,rgba(201,23,31,.05),rgba(201,23,31,0) 72%),
+    #FFFFFF;
+}
+html[data-theme="festive"] .site-header{position:relative;z-index:0;}
+html[data-theme="festive"] .site-header::before{content:"";position:absolute;left:50%;top:-60px;width:min(560px,110vw);height:260px;transform:translateX(-50%);pointer-events:none;z-index:-1;
+  background:radial-gradient(closest-side,rgba(255,196,132,.28),rgba(255,196,132,0));}
+html[data-theme="festive"] .site-header::after{content:none;display:none;}
+html[data-theme="festive"] .logo{color:#C9171F;}
+html[data-theme="festive"] .logo .dot{color:#C9171F;}
+html[data-theme="festive"] .hero-rule{background:linear-gradient(90deg,transparent,rgba(201,23,31,.62),transparent);}
+html[data-theme="festive"] .lang-btn:hover{border-color:#C9171F;color:#B8161E;background:rgba(201,23,31,.07);}
+html[data-theme="festive"] .lang-btn.is-active{color:#A9161F;background:rgba(201,23,31,.10);border-color:rgba(201,23,31,.55);font-weight:600;}
+html[data-theme="festive"] .theme-toggle:hover{border-color:#C9171F;color:#B8161E;background:rgba(201,23,31,.07);}
+html[data-theme="festive"] .site-nav{box-shadow:0 4px 18px rgba(122,8,14,.18),inset 0 -2px 0 rgba(255,214,130,.58);}
+html[data-theme="festive"] .nav-card,
+html[data-theme="festive"] .sermon-card,
+html[data-theme="festive"] .topic-card,
+html[data-theme="festive"] .milestone,
+html[data-theme="festive"] .value-card,
+html[data-theme="festive"] .gb-form,
+html[data-theme="festive"] .gb-item,
+html[data-theme="festive"] .app-item{
+  background:linear-gradient(180deg,#FFFFFF 0%,#FFFDF9 100%);
+  border-color:rgba(201,23,31,.16);
+  box-shadow:0 7px 22px rgba(122,16,18,.07),inset 0 1px 0 #FFFFFF;
+}
+html[data-theme="festive"] .nav-card:hover,
+html[data-theme="festive"] .topic-card:hover{border-color:rgba(201,23,31,.42);}
+html[data-theme="festive"] .nav-icon{background:rgba(201,23,31,.07);border-color:rgba(201,23,31,.24);color:#C01822;}
+html[data-theme="festive"] .nav-arrow{border-color:rgba(201,23,31,.34);color:#C01822;background:rgba(201,23,31,.05);}
+html[data-theme="festive"] .badge{background:linear-gradient(145deg,#D92029,#B9141D);color:#FFF3C8;box-shadow:0 6px 18px rgba(170,18,24,.24);}
+html[data-theme="festive"] .badge--warm{background:linear-gradient(145deg,#E26858,#CE463B);color:#FFF6EE;box-shadow:0 6px 18px rgba(170,48,36,.22);}
+html[data-theme="festive"] .hint-toggle{background:rgba(201,23,31,.04);border-color:rgba(201,23,31,.20);color:#B4151D;}
+html[data-theme="festive"] .hint-toggle:hover{border-color:rgba(201,23,31,.42);background:rgba(201,23,31,.07);}
+html[data-theme="festive"] .notice-pop-title{color:#B4151D;}
+html[data-theme="festive"] footer{margin-top:38px;padding-top:18px;border-top:1px solid rgba(201,23,31,.14);}
+html[data-theme="festive"] footer .seed{color:#C9171F;}
+html[data-theme="festive"] .foot-nav .site-link{border-color:rgba(201,23,31,.22);}
+html[data-theme="festive"] .foot-nav .site-link:hover,
+html[data-theme="festive"] .foot-nav .site-link.is-current{border-color:rgba(201,23,31,.48);color:#A9161F;}
+@media (max-width:600px){
+}
+
+
+
+/* 红色系文字层级 */
+html[data-theme="festive"] .hero h1,
+html[data-theme="festive"] .chapter-title,
+html[data-theme="festive"] .sermon-title,
+html[data-theme="festive"] .nav-title,
+html[data-theme="festive"] .topic-card h2,
+html[data-theme="festive"] .creed-title,
+html[data-theme="festive"] .question h2,
+html[data-theme="festive"] .prayer h2,
+html[data-theme="festive"] .value-card h3,
+html[data-theme="festive"] .section-head{color:#A9161F;}
+html[data-theme="festive"] .card-label,
+html[data-theme="festive"] .topic-meta,
+html[data-theme="festive"] .note{color:rgba(150,47,43,.72);}
+html[data-theme="festive"] .question{background:linear-gradient(180deg,rgba(201,23,31,.055),rgba(201,23,31,.02));border-color:rgba(201,23,31,.20);}
+html[data-theme="festive"] .question-tag{color:#B8161E;border-color:rgba(201,23,31,.34);}
+html[data-theme="festive"] .talk-card{background:rgba(201,23,31,.035);border-color:rgba(201,23,31,.16);}
+html[data-theme="festive"] .notice-pop-title{color:#A9161F;}
+
+/* 发送留言 / 发布祷告 / 回复按钮：更明亮通透的珊瑚红 */
+html[data-theme="festive"] .gb-submit,
+html[data-theme="festive"] .gb-reply-send{
+  background:linear-gradient(135deg,rgba(255,108,102,.88),rgba(239,56,68,.72));
+  color:#FFFBF7;
+  border:1px solid rgba(255,224,212,.78);
+  box-shadow:0 8px 22px rgba(232,55,62,.17),inset 0 1px 0 rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(10px) saturate(1.35);
+  backdrop-filter:blur(10px) saturate(1.35);
+  text-shadow:0 1px 1px rgba(140,10,16,.18);
+  transition:background .2s,border-color .2s,box-shadow .2s,transform .2s;
+}
+html[data-theme="festive"] .gb-submit:hover,
+html[data-theme="festive"] .gb-reply-send:hover{
+  background:linear-gradient(135deg,rgba(255,126,116,.95),rgba(245,68,78,.82));
+  border-color:rgba(255,236,224,.92);
+  box-shadow:0 10px 26px rgba(232,55,62,.22),inset 0 1px 0 rgba(255,255,255,.62);
+}
+html[data-theme="festive"] .gb-submit[disabled],
+html[data-theme="festive"] .gb-reply-send[disabled]{opacity:.58;box-shadow:none;}
+
+/* ===== QT 灵修页：红色系纸卡与贴纸 ===== */
+html[data-theme="festive"] .page-qt{
+  --qt-paper:#FFFDFC;
+  --qt-ink:#4A1C1A;
+  --qt-ink-soft:rgba(74,28,26,.76);
+  --qt-ink-faint:rgba(74,28,26,.52);
+  --qt-gold:#FFE2BC;
+  --qt-gold-deep:#B8161E;
+  --qt-terra:#B3352D;
+  --qt-tape:#9E141C;
+  --qt-tape-ink:#FFF6EE;
+}
+html[data-theme="festive"] .qt-sheet,
+html[data-theme="festive"] .qt-history,
+html[data-theme="festive"] .qt-rpg{
+  border:1px solid rgba(201,23,31,.18);
+  box-shadow:0 14px 34px rgba(122,16,18,.10),inset 0 1px 0 #FFFFFF;
+}
+html[data-theme="festive"] .qt-sheet::before{background:rgba(224,54,62,.88);filter:drop-shadow(0 6px 9px rgba(122,16,18,.20));}
+html[data-theme="festive"] .qt-topic{background:linear-gradient(145deg,#E43B45,#C9171F);color:#FFF7EF;box-shadow:0 0 0 5px rgba(255,255,255,.94),0 18px 26px -8px rgba(122,16,18,.32);}
+html[data-theme="festive"] .qt-topic .qt-tag{color:rgba(255,246,238,.74);}
+html[data-theme="festive"] .qt-topic .qt-sub{color:#FFE6C6;}
+html[data-theme="festive"] .qt-topic .qt-stamp{color:rgba(255,246,238,.82);border-top-color:rgba(255,246,238,.36);}
+html[data-theme="festive"] .qt-topic .qt-dot{background:rgba(255,246,238,.55);}
+html[data-theme="festive"] .qt-reading{background:linear-gradient(135deg,#F76B72 0%,#EB414B 52%,#DE2B36 100%);color:#FFF9F4;filter:drop-shadow(0 12px 18px rgba(201,23,31,.20));}
+html[data-theme="festive"] .qt-reading .qt-tag{color:rgba(255,249,244,.84);}
+html[data-theme="festive"] .qt-reading .qt-book{color:#FFF9F4;}
+html[data-theme="festive"] .qt-reading .qt-num{color:#FFF1CC;}
+html[data-theme="festive"] .qt-reading .qt-stamp{color:rgba(255,249,244,.80);}
+html[data-theme="festive"] .qt-reading .qt-dot{background:rgba(255,249,244,.62);}
+html[data-theme="festive"] .qt-reading .qt-tag,
+html[data-theme="festive"] .qt-reading .qt-stamp{color:rgba(255,246,238,.72);}
+html[data-theme="festive"] .qt-num{color:#FFE3C2;}
+html[data-theme="festive"] .qt-textsize button{background:rgba(201,23,31,.04);border-color:rgba(201,23,31,.24);color:var(--qt-ink);}
+html[data-theme="festive"] .qt-textsize button:hover{border-color:rgba(201,23,31,.5);background:rgba(201,23,31,.08);}
+html[data-theme="festive"] .qt-textsize button:focus-visible{outline-color:#C9171F;}
+html[data-theme="festive"] .qt-meta{border-top-color:rgba(201,23,31,.16);}
+html[data-theme="festive"] .qt-meta a{color:#B8161E;}
+html[data-theme="festive"] .qt-meta a:hover{color:#7E1015;}
+html[data-theme="festive"] .qt-verses,
+html[data-theme="festive"] .qt-reflect{background:#FFFFFF;border-color:rgba(201,23,31,.16);box-shadow:0 6px 18px rgba(122,16,18,.07);}
+html[data-theme="festive"] .qt-verses h3,
+html[data-theme="festive"] .qt-reflect h3{color:#A9161F;}
+html[data-theme="festive"] .qt-verses h3::after,
+html[data-theme="festive"] .qt-reflect h3::after{background:rgba(201,23,31,.18);}
+html[data-theme="festive"] .qt-verses li,
+html[data-theme="festive"] .qt-ref-block p{color:#3F1816;}
+html[data-theme="festive"] .qt-verses li>b{color:#B2605A;}
+html[data-theme="festive"] .qt-verses .qt-verses-src,
+html[data-theme="festive"] .qt-reflect .qt-reflect-src{color:rgba(120,52,48,.72);border-top-color:rgba(201,23,31,.16);}
+html[data-theme="festive"] .qt-verses .qt-verses-src a,
+html[data-theme="festive"] .qt-reflect .qt-reflect-src a{color:#B8161E;}
+html[data-theme="festive"] .qt-reflect h3.qt-reflect-letter-h,
+html[data-theme="festive"] .qt-ref-block .qt-ref-q{border-top-color:rgba(201,23,31,.16);}
+html[data-theme="festive"] .qt-ref-block h4{color:#A9161F;}
+html[data-theme="festive"] .qt-ref-block .qt-ref-q{color:rgba(120,52,48,.86);}
+html[data-theme="festive"] .qt-letter{background:#FFF3F0;color:#3F1816;}
+html[data-theme="festive"] .qt-hist-item{border-color:rgba(201,23,31,.16);background:#FFFFFF;}
+html[data-theme="festive"] .qt-hist-head:hover{background:rgba(201,23,31,.05);}
+html[data-theme="festive"] .qt-hist-title{color:#A9161F;}
+html[data-theme="festive"] .qt-hist-body{border-top-color:rgba(201,23,31,.16);}
+html[data-theme="festive"] .qt-history .qt-kicker,
+html[data-theme="festive"] .qt-rpg .qt-kicker{color:#A9161F;}
+html[data-theme="festive"] .qt-figure > a{background:#FFFFFF;box-shadow:0 10px 24px rgba(122,16,18,.14);}
+html[data-theme="festive"] .qt-figure figcaption .qt-dot{background:rgba(201,23,31,.46);}
+html[data-theme="festive"] .qt-figure figcaption a{color:#B8161E;}
+html[data-theme="festive"] .qt-figure figcaption .qt-tag{background:rgba(201,23,31,.08);color:#A9161F;}
+html[data-theme="festive"] .qt-thumb[aria-current="true"]{box-shadow:0 0 0 2px #C9171F,0 6px 12px rgba(122,16,18,.18);}
+html[data-theme="festive"] .qt-hist-body .qt-reflect-src{color:rgba(120,52,48,.72);border-top-color:rgba(201,23,31,.16);}
 /* ===== 25. 主题切换按钮（明亮 / 暗色） ===== */
 .theme-toggle{flex:none;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.35);color:var(--cream);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s,color .2s,background .2s;}
 .theme-toggle svg{width:18px;height:18px;display:block;}
 .theme-toggle:hover{border-color:var(--mustard);color:var(--mustard);background:rgba(224,174,51,.08);}
 .theme-toggle:active{opacity:.7;}
 html[data-theme="light"] .theme-toggle{background:rgba(36,48,27,.05);border-color:rgba(36,48,27,.26);color:var(--cream);}
-.theme-toggle .ic-sun{display:none;}
+html[data-theme="festive"] .theme-toggle{background:rgba(255,214,130,.10);border-color:rgba(255,214,130,.55);color:var(--mustard-soft);}
+html[data-theme="festive"] .theme-toggle:hover{background:rgba(255,214,130,.18);border-color:var(--mustard);color:var(--mustard);}
+.theme-toggle .ic-sun,.theme-toggle .ic-festive{display:none;}
 .theme-toggle .ic-moon{display:block;}
 html[data-theme="light"] .theme-toggle .ic-sun{display:block;}
 html[data-theme="light"] .theme-toggle .ic-moon{display:none;}
+html[data-theme="festive"] .theme-toggle .ic-moon{display:none;}
+html[data-theme="festive"] .theme-toggle .ic-festive{display:block;}
 
 /* ===== 26. 亮色正文白底衬（讲道文字稿 / 见证 / 关于，对齐首页白卡片） ===== */
 /* 章节容器与深色一致：不加卡片框（避免与段落框嵌套套框）；仅保留标题间距 */
@@ -688,7 +967,7 @@ body.reader-page main .sub-title{font-size:calc(var(--reader-h3) * var(--reader-
 body.reader-page main .note,
 body.reader-page main .t-note{font-size:calc(var(--reader-note) * var(--reader-ts));}
 body.reader-page main .sermon-verse{font-size:calc(var(--reader-verse) * var(--reader-ts));}
-body.reader-page main .hero-verse{font-size:calc(var(--reader-hero) * var(--reader-ts));}
+body.reader-page main .hero-verse{font-size:var(--hero-verse-size);}
 body.reader-page main .creed-title{font-size:calc(18px * var(--reader-ts));}
 body.reader-page main .milestone-year{font-size:calc(19px * var(--reader-ts));}
 body.reader-page main .milestone-label{font-size:calc(12.5px * var(--reader-ts));}

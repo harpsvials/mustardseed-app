@@ -56,8 +56,9 @@ class _MustardSeedAppState extends State<MustardSeedApp> {
   final AppDataController _controller = AppDataController();
   final AudioController _audio = AudioController();
   int _tab = 0;
-  bool _light = false;
-  static const _themeKey = 'ms_theme_light';
+  AppThemeMode _mode = AppThemeMode.dark;
+  static const _themeKey = 'ms_theme_mode';
+  static const _legacyThemeKey = 'ms_theme_light';
 
   @override
   void initState() {
@@ -71,25 +72,45 @@ class _MustardSeedAppState extends State<MustardSeedApp> {
   Future<void> _loadTheme() async {
     try {
       final sp = await SharedPreferences.getInstance();
-      final hour = DateTime.now().hour;
-      final light = sp.getBool(_themeKey) ?? (hour >= 6 && hour < 18);
+      AppThemeMode mode;
+      final stored = sp.getString(_themeKey);
+      if (stored == 'light') {
+        mode = AppThemeMode.light;
+      } else if (stored == 'festive') {
+        mode = AppThemeMode.festive;
+      } else if (stored == 'dark') {
+        mode = AppThemeMode.dark;
+      } else {
+        final legacyLight = sp.getBool(_legacyThemeKey);
+        if (legacyLight != null) {
+          mode = legacyLight ? AppThemeMode.light : AppThemeMode.dark;
+        } else {
+          final hour = DateTime.now().hour;
+          mode = (hour >= 6 && hour < 18) ? AppThemeMode.light : AppThemeMode.dark;
+        }
+      }
       if (!mounted) return;
       setState(() {
-        _light = light;
-        AppColors.isLight = light;
+        _mode = mode;
+        AppColors.mode = mode;
       });
     } catch (_) {
-      AppColors.isLight = _light;
+      AppColors.mode = _mode;
     }
   }
 
   void _toggleTheme() {
+    final next = switch (_mode) {
+      AppThemeMode.light => AppThemeMode.dark,
+      AppThemeMode.dark => AppThemeMode.festive,
+      AppThemeMode.festive => AppThemeMode.light,
+    };
     setState(() {
-      _light = !_light;
-      AppColors.isLight = _light;
+      _mode = next;
+      AppColors.mode = next;
     });
     SharedPreferences.getInstance().then((sp) {
-      sp.setBool(_themeKey, _light);
+      sp.setString(_themeKey, next.name);
     }).catchError((_) {});
   }
 
@@ -224,7 +245,12 @@ class _Shell extends StatelessWidget {
       ),
       body: Column(
         children: [
-          Expanded(child: IndexedStack(index: tab, children: pages)),
+          Expanded(
+            child: DecoratedBox(
+              decoration: BoxDecoration(gradient: AppColors.pageGradient),
+              child: IndexedStack(index: tab, children: pages),
+            ),
+          ),
           MusicPlayerBar(audio: audio),
         ],
       ),
@@ -239,17 +265,83 @@ class _ThemeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = AppColors.isLight;
+    final mode = AppColors.mode;
+    final isEn = AppLocale.value == AppLocale.en;
+    final String tooltip;
+    final Widget icon;
+    switch (mode) {
+      case AppThemeMode.light:
+        tooltip = isEn ? 'Switch to night mode' : '切换到黑夜模式';
+        icon = Icon(Icons.dark_mode_outlined, color: AppColors.cream);
+      case AppThemeMode.dark:
+        tooltip = isEn ? 'Switch to New Year Red' : '切换到新年红';
+        icon = Icon(Icons.light_mode_outlined, color: AppColors.mustardSoft);
+      case AppThemeMode.festive:
+        tooltip = isEn ? 'Switch to day mode' : '切换到白天模式';
+        icon = SizedBox(
+          width: 24,
+          height: 24,
+          child: CustomPaint(
+            painter: _LanternIconPainter(color: Color(0xFFFFF6DF)),
+          ),
+        );
+    }
     return IconButton(
       onPressed: onToggle,
-      tooltip: isLight ? '切换到暗色' : '切换到明亮',
-      icon: Icon(
-        isLight ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-        color: AppColors.cream,
-      ),
+      tooltip: tooltip,
+      icon: icon,
       color: AppColors.cream,
     );
   }
+}
+
+/// 新年红主题按钮上的小灯笼线性图标（不含生肖元素）
+class _LanternIconPainter extends CustomPainter {
+  final Color color;
+  const _LanternIconPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.7
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final w = size.width;
+    final h = size.height;
+
+    // 顶部挂绳与灯帽
+    canvas.drawLine(Offset(w * .5, h * .08), Offset(w * .5, h * .17), p);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * .31, h * .17, w * .38, h * .09),
+        Radius.circular(w * .03),
+      ),
+      p,
+    );
+
+    // 灯笼身
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(w * .5, h * .55),
+        width: w * .56,
+        height: h * .56,
+      ),
+      p,
+    );
+    canvas.drawLine(Offset(w * .42, h * .29), Offset(w * .42, h * .81), p);
+    canvas.drawLine(Offset(w * .58, h * .29), Offset(w * .58, h * .81), p);
+
+    // 底座与流苏
+    canvas.drawLine(Offset(w * .34, h * .83), Offset(w * .66, h * .83), p);
+    canvas.drawLine(Offset(w * .5, h * .83), Offset(w * .5, h * .95), p);
+    canvas.drawLine(Offset(w * .42, h * .95), Offset(w * .58, h * .95), p);
+  }
+
+  @override
+  bool shouldRepaint(covariant _LanternIconPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class _LangButton extends StatelessWidget {
@@ -266,7 +358,7 @@ class _LangButton extends StatelessWidget {
       child: Text(
         isZh ? 'EN' : '中文',
         style: TextStyle(
-          color: AppColors.mustard,
+          color: AppColors.isFestive ? const Color(0xFFFFF3C8) : AppColors.mustard,
           fontWeight: FontWeight.w600,
           letterSpacing: .5,
         ),
@@ -337,7 +429,16 @@ class _BottomNav extends StatelessWidget {
     };
     return BottomNavigationBarItem(
       icon: Icon(icon),
-      activeIcon: Icon(activeIcon),
+      activeIcon: AppColors.isFestive
+          ? Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF3C8),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(activeIcon, color: const Color(0xFFA9161F)),
+            )
+          : Icon(activeIcon),
       label: label,
     );
   }

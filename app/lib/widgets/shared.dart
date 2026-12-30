@@ -21,7 +21,7 @@ class ComposeButton extends StatelessWidget {
         label: const Text('写一条'),
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.mustard,
-          foregroundColor: const Color(0xFF24301B),
+          foregroundColor: AppColors.onAccent,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           textStyle: const TextStyle(
             fontWeight: FontWeight.w700,
@@ -146,10 +146,10 @@ class ChapterTitle extends StatelessWidget {
             ),
             child: Text(
               no,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF24301B),
+                color: AppColors.onAccent,
               ),
             ),
           ),

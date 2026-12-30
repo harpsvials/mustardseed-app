@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
 
 /// 芥菜种 mustardseed 色板（对齐 src/site.css）
-/// 支持明亮 / 暗色双主题：切换 `AppColors.isLight` 后全局取色自动跟随。
+/// 支持白天 / 黑夜 / 新年红三套主题：设置 [AppColors.mode] 后全局取色自动跟随。
+enum AppThemeMode { light, dark, festive }
+
 abstract class AppColors {
   AppColors._();
 
-  /// 当前是否明亮主题（由 main.dart 切换时设置）
-  static bool isLight = false;
+  /// 当前主题模式（由 main.dart 切换时设置）
+  static AppThemeMode mode = AppThemeMode.dark;
+
+  /// 明亮主题（白天）
+  static bool get isLight => mode == AppThemeMode.light;
+
+  /// 新年红主题
+  static bool get isFestive => mode == AppThemeMode.festive;
 
   // —— 暗色（默认，对齐 --bg 等）——
   static const _bgD = Color(0xFF16281C); // --bg
@@ -38,29 +46,104 @@ abstract class AppColors {
   static const _lineL = Color(0x38B08A2A); // rgba(176,138,42,.22)
   static const _lineStrongL = Color(0x6BB08A2A); // rgba(176,138,42,.42)
 
-  static Color get bg => isLight ? _bgL : _bgD;
-  static Color get bgRaised => isLight ? _bgRaisedL : _bgRaisedD;
-  static Color get bgCard => isLight ? _bgCardL : _bgCardD;
-  static Color get mustard => isLight ? _mustardL : _mustardD;
-  static Color get mustardSoft => isLight ? _mustardSoftL : _mustardSoftD;
-  static Color get terra => isLight ? _terraL : _terraD;
-  static Color get terraSoft => isLight ? _terraSoftL : _terraSoftD;
-  static Color get sprout => isLight ? _sproutL : _sproutD;
-  static Color get cream => isLight ? _creamL : _creamD;
-  static Color get creamDim => isLight ? _creamDimL : _creamDimD;
-  static Color get creamFaint => isLight ? _creamFaintL : _creamFaintD;
-  static Color get line => isLight ? _lineL : _lineD;
-  static Color get lineStrong => isLight ? _lineStrongL : _lineStrongD;
+  // —— 新年红（导航大红，正文白底，其余沿用白天主题）——
+  static const navRed = Color(0xFFC9171F); // 导航栏大红
+  static const _bgF = Color(0xFFFFFFFF); // --bg 白底
+  static const _bgRaisedF = Color(0xFFF8F3E8); // --bg-raised
+  static const _bgCardF = Color(0xFFFFFFFF); // --bg-card
+  static const _mustardF = Color(0xFFB8161E); // --mustard
+  static const _mustardSoftF = Color(0xFFC8242A); // --mustard-soft
+  static const _terraF = Color(0xFFC24433); // --terra
+  static const _terraSoftF = Color(0xFFCF5A46);
+  static const _sproutF = Color(0xFF6E9A45); // --sprout
+  static const _creamF = Color(0xFF4A1C1A); // --cream 红褐墨色
+  static const _creamDimF = Color(0xC74A1C1A); // rgba(74,28,26,.78)
+  static const _creamFaintF = Color(0x8A4A1C1A); // rgba(74,28,26,.54)
+  static const _lineF = Color(0x2EC9171F); // rgba(201,23,31,.18)
+  static const _lineStrongF = Color(0x61C9171F); // rgba(201,23,31,.38)
+
+  static Color get bg => switch (mode) {
+        AppThemeMode.light => _bgL,
+        AppThemeMode.festive => _bgF,
+        AppThemeMode.dark => _bgD,
+      };
+  static Color get bgRaised => switch (mode) {
+        AppThemeMode.light => _bgRaisedL,
+        AppThemeMode.festive => _bgRaisedF,
+        AppThemeMode.dark => _bgRaisedD,
+      };
+  static Color get bgCard => switch (mode) {
+        AppThemeMode.light => _bgCardL,
+        AppThemeMode.festive => _bgCardF,
+        AppThemeMode.dark => _bgCardD,
+      };
+  static Color get mustard => switch (mode) {
+        AppThemeMode.light => _mustardL,
+        AppThemeMode.festive => _mustardF,
+        AppThemeMode.dark => _mustardD,
+      };
+  static Color get mustardSoft => switch (mode) {
+        AppThemeMode.light => _mustardSoftL,
+        AppThemeMode.festive => _mustardSoftF,
+        AppThemeMode.dark => _mustardSoftD,
+      };
+  static Color get terra => switch (mode) {
+        AppThemeMode.light => _terraL,
+        AppThemeMode.festive => _terraF,
+        AppThemeMode.dark => _terraD,
+      };
+  static Color get terraSoft => switch (mode) {
+        AppThemeMode.light => _terraSoftL,
+        AppThemeMode.festive => _terraSoftF,
+        AppThemeMode.dark => _terraSoftD,
+      };
+  static Color get sprout => switch (mode) {
+        AppThemeMode.light => _sproutL,
+        AppThemeMode.festive => _sproutF,
+        AppThemeMode.dark => _sproutD,
+      };
+  static Color get cream => switch (mode) {
+        AppThemeMode.light => _creamL,
+        AppThemeMode.festive => _creamF,
+        AppThemeMode.dark => _creamD,
+      };
+  static Color get creamDim => switch (mode) {
+        AppThemeMode.light => _creamDimL,
+        AppThemeMode.festive => _creamDimF,
+        AppThemeMode.dark => _creamDimD,
+      };
+  static Color get creamFaint => switch (mode) {
+        AppThemeMode.light => _creamFaintL,
+        AppThemeMode.festive => _creamFaintF,
+        AppThemeMode.dark => _creamFaintD,
+      };
+  static Color get line => switch (mode) {
+        AppThemeMode.light => _lineL,
+        AppThemeMode.festive => _lineF,
+        AppThemeMode.dark => _lineD,
+      };
+  static Color get lineStrong => switch (mode) {
+        AppThemeMode.light => _lineStrongL,
+        AppThemeMode.festive => _lineStrongF,
+        AppThemeMode.dark => _lineStrongD,
+      };
+
+  /// 强调按钮上的文字/图标颜色
+  static Color get onAccent =>
+      isFestive ? const Color(0xFFFFF6EE) : const Color(0xFF24301B);
+
+  /// 页面背景渐变（新年红改为白底，不再使用红金渐变）
+  static LinearGradient? get pageGradient => null;
 }
 
 ThemeData buildAppTheme() {
-  final isLight = AppColors.isLight;
+  final isBright = AppColors.isLight || AppColors.isFestive;
   final base = ThemeData(
     useMaterial3: true,
-    brightness: isLight ? Brightness.light : Brightness.dark,
+    brightness: isBright ? Brightness.light : Brightness.dark,
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.mustard,
-      brightness: isLight ? Brightness.light : Brightness.dark,
+      brightness: isBright ? Brightness.light : Brightness.dark,
       primary: AppColors.mustard,
       secondary: AppColors.terra,
       tertiary: AppColors.sprout,
@@ -71,21 +154,24 @@ ThemeData buildAppTheme() {
   );
   return base.copyWith(
     appBarTheme: AppBarTheme(
-      backgroundColor: AppColors.bgRaised,
-      foregroundColor: AppColors.cream,
+      backgroundColor: AppColors.isFestive ? AppColors.navRed : AppColors.bgRaised,
+      foregroundColor: AppColors.isFestive ? const Color(0xFFFFF6DF) : AppColors.cream,
       elevation: 0,
       centerTitle: true,
+      shape: AppColors.isFestive
+          ? Border(bottom: BorderSide(color: AppColors.lineStrong))
+          : null,
       titleTextStyle: TextStyle(
-        color: AppColors.cream,
+        color: AppColors.isFestive ? const Color(0xFFFFF6DF) : AppColors.cream,
         fontSize: 17,
         fontWeight: FontWeight.w600,
         letterSpacing: .5,
       ),
     ),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
-      backgroundColor: AppColors.bgRaised,
-      selectedItemColor: AppColors.mustard,
-      unselectedItemColor: AppColors.creamFaint,
+      backgroundColor: AppColors.isFestive ? AppColors.navRed : AppColors.bgRaised,
+      selectedItemColor: AppColors.isFestive ? const Color(0xFFFFF3C8) : AppColors.mustard,
+      unselectedItemColor: AppColors.isFestive ? const Color(0xB8FFF6DF) : AppColors.creamFaint,
       type: BottomNavigationBarType.fixed,
       selectedLabelStyle: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
       unselectedLabelStyle: TextStyle(fontSize: 11),
@@ -95,7 +181,7 @@ ThemeData buildAppTheme() {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: AppColors.line),
+        side: BorderSide(color: AppColors.isFestive ? AppColors.lineStrong : AppColors.line),
       ),
     ),
     dividerTheme: DividerThemeData(color: AppColors.line),

@@ -192,7 +192,7 @@ class _UpdateCardState extends State<_UpdateCard> {
                       UpdateChecker.showUpdateDialog(context, info!),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.mustard,
-                    foregroundColor: const Color(0xFF24301B),
+                    foregroundColor: AppColors.onAccent,
                   ),
                   child: const Text('立即更新'),
                 ),

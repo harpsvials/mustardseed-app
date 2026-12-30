@@ -104,17 +104,17 @@ class _TestifyPageState extends State<TestifyPage> {
             onPressed: _submitting ? null : _submit,
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.mustard,
-              foregroundColor: const Color(0xFF24301B),
+              foregroundColor: AppColors.onAccent,
               padding: const EdgeInsets.symmetric(vertical: 14),
               textStyle:
                   const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
             ),
             child: _submitting
-                ? const SizedBox(
+                ? SizedBox(
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Color(0xFF24301B)))
+                        strokeWidth: 2, color: AppColors.onAccent))
                 : const Text('提交见证'),
           ),
         ],

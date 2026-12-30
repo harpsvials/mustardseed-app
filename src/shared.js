@@ -70,47 +70,70 @@
   }
   bar.innerHTML = html;
 
-  /* 主题切换按钮：注入语言栏首位；明亮/暗色切换 + localStorage 记忆 + meta theme-color 同步 */
+  /* 主题切换按钮：注入语言栏首位；白天 / 黑夜 / 新年红三态切换 + localStorage 记忆 + meta theme-color 同步 */
+  var THEMES = ['light', 'dark', 'festive'];
+  var THEME_META = { light: '#F6F0E2', dark: '#16281C', festive: '#C9171F' };
+  var THEME_LABEL = {
+    'zh-CN': { light: '白天模式', dark: '黑夜模式', festive: '新年红', hint: '点击切换主题' },
+    'en': { light: 'Day mode', dark: 'Night mode', festive: 'New Year Red', hint: 'Click to switch theme' },
+    'ja': { light: '昼モード', dark: '夜モード', festive: '新年レッド', hint: 'クリックでテーマ切替' },
+    'ko': { light: '낮 모드', dark: '밤 모드', festive: '새해 레드', hint: '클릭하여 테마 전환' }
+  };
   var KEY = 'ms-theme';
   var savedTheme = null;
   try { savedTheme = localStorage.getItem(KEY); } catch (e) {}
+  if (THEMES.indexOf(savedTheme) < 0) savedTheme = null;
   if (!savedTheme) {
-    /* 未手动选择过：按浏览器本地时间自动决定——白天(6:00-17:59)浅色，夜晚深色 */
-    var nowHour = new Date().getHours();
-    savedTheme = (nowHour >= 6 && nowHour < 18) ? 'light' : 'dark';
+    /* 未手动选择过：默认使用新年红主题 */
+    savedTheme = 'festive';
   }
-  document.documentElement.setAttribute('data-theme', savedTheme);
   var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var tBtn = null;
   function syncThemeMeta(t) {
-    if (themeMeta) themeMeta.setAttribute('content', t === 'light' ? '#F6F0E2' : '#16281C');
+    if (themeMeta) themeMeta.setAttribute('content', THEME_META[t] || '#16281C');
   }
-  syncThemeMeta(savedTheme);
+  function refreshThemeButton(t) {
+    if (!tBtn) return;
+    var dict = THEME_LABEL[cur] || THEME_LABEL['zh-CN'];
+    var text = (dict[t] || t) + ' · ' + dict.hint;
+    tBtn.setAttribute('aria-label', text);
+    tBtn.setAttribute('title', text);
+  }
+  function applyTheme(t, persist) {
+    if (THEMES.indexOf(t) < 0) t = 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    syncThemeMeta(t);
+    refreshThemeButton(t);
+    if (persist) {
+      try { localStorage.setItem(KEY, t); } catch (e) {}
+    }
+  }
+  applyTheme(savedTheme, false);
   /* 未手动选择时，按浏览器本地时间自动切换主题（每分钟检查一次） */
   function followDayTime() {
     var stored = null;
     try { stored = localStorage.getItem(KEY); } catch (e) {}
-    if (stored) return; // 用户手动选择过，不自动覆盖
-    var h = new Date().getHours();
-    var want = (h >= 6 && h < 18) ? 'light' : 'dark';
+    if (THEMES.indexOf(stored) >= 0) return; // 用户手动选择过，不自动覆盖
+    var want = 'festive';
     if (document.documentElement.getAttribute('data-theme') !== want) {
-      document.documentElement.setAttribute('data-theme', want);
-      syncThemeMeta(want);
+      applyTheme(want, false);
     }
   }
   setInterval(followDayTime, 60000);
-  var tBtn = document.createElement('button');
+  tBtn = document.createElement('button');
   tBtn.type = 'button';
   tBtn.className = 'theme-toggle';
-  tBtn.setAttribute('aria-label', '切换明亮模式');
-  tBtn.setAttribute('title', '切换明亮模式');
-  tBtn.innerHTML = '<svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  tBtn.setAttribute('aria-label', '切换主题');
+  tBtn.setAttribute('title', '切换主题');
+  tBtn.innerHTML = '<svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-festive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v1.8"/><rect x="8.2" y="4.3" width="7.6" height="1.9" rx=".9"/><path d="M7.4 6.2C5.5 8 4.6 10.1 4.6 12.2c0 3.2 3.1 5.2 7.4 5.2s7.4-2 7.4-5.2c0-2.1-.9-4.2-2.8-6"/><path d="M9.6 6.4v10.8M14.4 6.4v10.8"/><path d="M9 17.4v1.4h6v-1.4"/><path d="M12 18.8v2.7"/></svg>';
   tBtn.addEventListener('click', function () {
-    var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', next);
-    syncThemeMeta(next);
-    try { localStorage.setItem(KEY, next); } catch (e) {}
+    var current = document.documentElement.getAttribute('data-theme');
+    var idx = THEMES.indexOf(current);
+    var next = THEMES[(idx + 1) % THEMES.length];
+    applyTheme(next, true);
   });
   if (bar && !bar.querySelector('.theme-toggle')) bar.insertBefore(tBtn, bar.firstChild);
+  refreshThemeButton(document.documentElement.getAttribute('data-theme'));
 })();
 
 /* ===== 3. i18n 语言核心（URL 权威：/<lang>/ 决定当前语言；静态化页面无需本地改写） ===== */

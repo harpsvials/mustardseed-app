@@ -232,7 +232,7 @@ class _QtPageState extends State<QtPage> {
             style: TextStyle(
               fontSize: 14,
               color: AppColors.creamDim,
-              height: 1.55,
+              height: 1.5,
             ),
           ),
           const SizedBox(height: 12),
@@ -308,7 +308,7 @@ class _QtPageState extends State<QtPage> {
             onPressed: _load,
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.mustard,
-              foregroundColor: const Color(0xFF24301B),
+              foregroundColor: AppColors.onAccent,
             ),
             child: const Text('重新读取'),
           ),
