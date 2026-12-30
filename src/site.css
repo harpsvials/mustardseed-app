@@ -820,7 +820,8 @@ html[data-theme="festive"] .notice-pop-title{color:#A9161F;}
 
 /* 发送留言 / 发布祷告 / 回复按钮：更明亮通透的珊瑚红 */
 html[data-theme="festive"] .gb-submit,
-html[data-theme="festive"] .gb-reply-send{
+html[data-theme="festive"] .gb-reply-send,
+html[data-theme="festive"] .sermon-link{
   background:linear-gradient(135deg,rgba(255,108,102,.88),rgba(239,56,68,.72));
   color:#FFFBF7;
   border:1px solid rgba(255,224,212,.78);
@@ -831,13 +832,16 @@ html[data-theme="festive"] .gb-reply-send{
   transition:background .2s,border-color .2s,box-shadow .2s,transform .2s;
 }
 html[data-theme="festive"] .gb-submit:hover,
-html[data-theme="festive"] .gb-reply-send:hover{
+html[data-theme="festive"] .gb-reply-send:hover,
+html[data-theme="festive"] .sermon-link:hover{
   background:linear-gradient(135deg,rgba(255,126,116,.95),rgba(245,68,78,.82));
   border-color:rgba(255,236,224,.92);
   box-shadow:0 10px 26px rgba(232,55,62,.22),inset 0 1px 0 rgba(255,255,255,.62);
 }
 html[data-theme="festive"] .gb-submit[disabled],
 html[data-theme="festive"] .gb-reply-send[disabled]{opacity:.58;box-shadow:none;}
+html[data-theme="festive"] .sermon-link{align-self:flex-start;padding:12px 24px;font-weight:700;letter-spacing:.04em;border-radius:var(--r-btn);}
+html[data-theme="festive"] .sermon-link:active{opacity:.86;transform:scale(.98);}
 
 /* ===== QT 灵修页：红色系纸卡与贴纸 ===== */
 html[data-theme="festive"] .page-qt{
