@@ -90,12 +90,14 @@ html[data-theme="light"] .dl-card{background:var(--bg-card);}
 .dl-spec-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.5;}
 .dl-spec-row span{color:var(--cream-faint);letter-spacing:.04em;}
 .dl-spec-row b{font-weight:500;color:var(--cream);text-align:right;font-variant-numeric:tabular-nums;}
-.dl-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:49px;margin-top:auto;padding:0 17px;border-radius:999px;background:var(--mustard);color:#14261B;font-size:13.5px;font-weight:600;letter-spacing:.03em;text-decoration:none;transition:background .2s,transform .2s,box-shadow .2s;}
-.dl-btn:hover{background:var(--mustard-soft);transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.18);}
+.dl-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:49px;margin-top:auto;padding:0 17px;border-radius:999px;background:rgba(243,235,216,.16);border:1px solid rgba(243,235,216,.34);color:var(--cream);font-size:13.5px;font-weight:600;letter-spacing:.03em;text-decoration:none;-webkit-backdrop-filter:blur(18px) saturate(1.45);backdrop-filter:blur(18px) saturate(1.45);box-shadow:0 8px 24px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(255,255,255,.06);transition:background .2s,border-color .2s,color .2s,transform .2s,box-shadow .2s;}
+.dl-btn:hover{background:rgba(243,235,216,.25);border-color:rgba(243,235,216,.56);color:var(--mustard-soft);transform:translateY(-1px);box-shadow:0 10px 26px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.52);}
 .dl-btn:active{transform:translateY(0);}
 .dl-btn svg{width:17px;height:17px;flex:none;}
-html[data-theme="light"] .dl-btn{color:#fff;}
-html[data-theme="light"] .dl-btn:hover{box-shadow:0 6px 18px rgba(84,62,24,.16);}
+html[data-theme="light"] .dl-btn,
+html[data-theme="festive"] .dl-btn{background:rgba(255,253,247,.55);border-color:rgba(224,174,51,.38);color:#3B2E18;box-shadow:0 8px 22px rgba(84,62,24,.12), inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(224,174,51,.10);}
+html[data-theme="light"] .dl-btn:hover,
+html[data-theme="festive"] .dl-btn:hover{background:rgba(255,253,247,.74);border-color:rgba(224,174,51,.62);color:#2D220F;box-shadow:0 10px 24px rgba(84,62,24,.16), inset 0 1px 0 rgba(255,255,255,.92);}
 .dl-footnote{margin-top:11px;font-size:11px;line-height:1.6;color:var(--cream-faint);text-align:center;letter-spacing:.03em;}
 
 /* 安装提示 */
