@@ -1086,21 +1086,24 @@ body.reader-page main .prompt{font-size:calc(14px * var(--reader-ts));}
 @media (max-width:899px){
   .contact-row,
   .has-rd .contact-row{
-    left:50%;
-    right:auto;
-    width:max-content;
-    max-width:calc(100vw - 32px);
+    left:0;
+    right:0;
+    width:100%;
+    max-width:none;
     justify-content:center;
     gap:0;
-    padding:4px;
+    padding:2px 16px;
     margin-bottom:0;
-    border-radius:999px;
+    border-radius:14px 14px 0 0;
     background:rgba(255,255,255,.50);
     border:1px solid rgba(255,255,255,.68);
+    border-left:0;
+    border-right:0;
+    border-bottom:0;
     box-shadow:0 8px 24px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.72);
     -webkit-backdrop-filter:blur(20px) saturate(1.6);
     backdrop-filter:blur(20px) saturate(1.6);
-    transform:translateX(-50%) translateZ(0);
+    transform:translateZ(0);
     pointer-events:none;
   }
   html[data-theme="light"] .contact-row,
@@ -1123,8 +1126,8 @@ body.reader-page main .prompt{font-size:calc(14px * var(--reader-ts));}
   }
   html[data-theme] .contact-row .contact-link,
   html[data-theme] .contact-row .ms-btn{
-    width:44px;
-    height:44px;
+    width:36px;
+    height:36px;
     background:transparent;
     border:0;
     box-shadow:none;
