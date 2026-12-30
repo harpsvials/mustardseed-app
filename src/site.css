@@ -186,7 +186,7 @@ blockquote.quote + blockquote.quote{margin-top:12px;}
 
 /* ===== 10. 讲道列表 / 详情 ===== */
 .sermon-card{background:var(--bg-card); border:1px solid var(--line); border-radius:var(--r-card); padding:24px 20px; display:flex;flex-direction:column; box-shadow:var(--shadow-card);}
-.sermon-link{margin-top:20px; display:inline-flex;align-items:center;justify-content:center;gap:8px; min-height:46px; font-size:14.5px;font-weight:500;letter-spacing:.1em; color:#24301B; background:var(--mustard); border-radius:var(--r-btn); text-decoration:none; transition:background .2s,transform .2s; -webkit-tap-highlight-color:transparent; box-shadow:0 6px 18px rgba(224,174,51,.22);}
+.sermon-link{margin-top:20px; align-self:flex-start; display:inline-flex;align-items:center;justify-content:center;gap:8px; min-height:46px; padding:12px 24px; font-size:14.5px;font-weight:700;letter-spacing:.04em; color:#24301B; background:var(--mustard); border-radius:var(--r-btn); text-decoration:none; transition:background .2s,transform .2s; -webkit-tap-highlight-color:transparent; box-shadow:0 6px 18px rgba(224,174,51,.22);}
 .sermon-link .arrow{width:15px;height:15px; border-top:1.8px solid currentColor; border-right:1.8px solid currentColor; transform:rotate(45deg); margin-left:2px;}
 .sermon-link:active{opacity:.85;transform:scale(.98);}
 .sermon-list{display:flex;flex-direction:column;gap:12px;margin-top:12px;}
@@ -842,6 +842,53 @@ html[data-theme="festive"] .gb-submit[disabled],
 html[data-theme="festive"] .gb-reply-send[disabled]{opacity:.58;box-shadow:none;}
 html[data-theme="festive"] .sermon-link{align-self:flex-start;padding:12px 24px;font-weight:700;letter-spacing:.04em;border-radius:var(--r-btn);}
 html[data-theme="festive"] .sermon-link:active{opacity:.86;transform:scale(.98);}
+
+/* 白天主题：发送留言 / 发布祷告 / 回复 / 阅读全文按钮——通透蜂蜜金玻璃 */
+html[data-theme="light"] .gb-submit,
+html[data-theme="light"] .gb-reply-send,
+html[data-theme="light"] .sermon-link{
+  background:linear-gradient(135deg,rgba(255,219,128,.90),rgba(224,176,60,.72));
+  color:#2A2410;
+  border:1px solid rgba(255,244,208,.95);
+  box-shadow:0 8px 20px rgba(176,138,42,.20),inset 0 1px 0 rgba(255,255,255,.75);
+  -webkit-backdrop-filter:blur(10px) saturate(1.25);
+  backdrop-filter:blur(10px) saturate(1.25);
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+  transition:background .2s,border-color .2s,box-shadow .2s,transform .2s;
+}
+html[data-theme="light"] .gb-submit:hover,
+html[data-theme="light"] .gb-reply-send:hover,
+html[data-theme="light"] .sermon-link:hover{
+  background:linear-gradient(135deg,rgba(255,229,154,.98),rgba(233,187,74,.84));
+  border-color:#FFF7DF;
+  box-shadow:0 10px 24px rgba(176,138,42,.25),inset 0 1px 0 rgba(255,255,255,.85);
+}
+/* 黑夜主题：发送留言 / 发布祷告 / 回复 / 阅读全文按钮——通透暖金玻璃 */
+html[data-theme="dark"] .gb-submit,
+html[data-theme="dark"] .gb-reply-send,
+html[data-theme="dark"] .sermon-link{
+  background:linear-gradient(135deg,rgba(238,190,78,.56),rgba(214,160,42,.34));
+  color:#F8E8B8;
+  border:1px solid rgba(243,207,116,.56);
+  box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.22);
+  -webkit-backdrop-filter:blur(10px) saturate(1.3);
+  backdrop-filter:blur(10px) saturate(1.3);
+  text-shadow:0 1px 2px rgba(0,0,0,.35);
+  transition:background .2s,border-color .2s,box-shadow .2s,transform .2s;
+}
+html[data-theme="dark"] .gb-submit:hover,
+html[data-theme="dark"] .gb-reply-send:hover,
+html[data-theme="dark"] .sermon-link:hover{
+  background:linear-gradient(135deg,rgba(247,205,104,.68),rgba(226,176,58,.46));
+  border-color:rgba(255,226,158,.75);
+  box-shadow:0 10px 26px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.30);
+}
+html[data-theme="light"] .gb-submit[disabled],
+html[data-theme="light"] .gb-reply-send[disabled],
+html[data-theme="dark"] .gb-submit[disabled],
+html[data-theme="dark"] .gb-reply-send[disabled]{opacity:.55;box-shadow:none;}
+html[data-theme="light"] .sermon-link:active,
+html[data-theme="dark"] .sermon-link:active{opacity:.86;transform:scale(.98);}
 
 /* ===== QT 灵修页：红色系纸卡与贴纸 ===== */
 html[data-theme="festive"] .page-qt{
