@@ -4,7 +4,7 @@ import '../i18n.dart';
 import '../data/app_data.dart';
 import '../data/api_client.dart';
 
-/// 我要做见证：提交到留言板（page=testimony）
+/// 我要做见证：提交到见证留言（page=testimonies）
 class TestifyPage extends StatefulWidget {
   final AppData data;
 
@@ -133,7 +133,7 @@ class _TestifyPageState extends State<TestifyPage> {
     }
     setState(() => _submitting = true);
     final err =
-        await ApiClient.postComment(name: name, content: content, page: 'testimony');
+        await ApiClient.postComment(name: name, content: content, page: 'testimonies');
     if (!mounted) return;
     setState(() => _submitting = false);
     if (err == null) {

@@ -5,7 +5,7 @@
       "zh",
       "en"
     ],
-    "generated": "2026-10-23"
+    "generated": "2026-12-30"
   },
   "ui": {
     "nav.home": {
@@ -150,9 +150,8 @@
       {
         "href": "about.html",
         "no": "01",
-        "titleKey": "nav.about",
         "title": {
-          "zh": "关于",
+          "zh": "关于我们",
           "en": "About Us"
         },
         "summary": {
@@ -161,11 +160,34 @@
         }
       },
       {
-        "href": "testimonies.html",
+        "href": "sermons.html",
         "no": "02",
-        "titleKey": "nav.testimonies",
         "title": {
-          "zh": "见证",
+          "zh": "讲道文字",
+          "en": "Sermons"
+        },
+        "summary": {
+          "zh": "三十一篇讲道文字稿合集：《耶稣在加利利传福音》、《预备道路 显明救主》、《圣经中十一和奉献》、《话语中的力量》、《神透过异梦、异象和人说话》、《向下扎根、向上结果》、《要成为传福音的教会》、《效法耶稣那样活着》、《圣灵带下智慧和能力》、《芥菜种要聆听神的声音》、《得着脚掌所踏之地》、《成为新造的人》、《凡事兴盛》、《基督耶稣的福音》、《信福音、靠圣灵入门》、《五饼二鱼和传福音》、《学习顺服》、《相信加上专注于神的话语》、《我们需要神的医治》、《如何跟上帝祷告才能得到回应？》、《逆水行舟、还是顺水行舟？》、《救主耶稣也是主、更是君王！》、《建造信心的话语》、《拜偶像和家族性咒诅》、《天堂和地狱和“我”有什么关系吗？》、《信耶稣意味着什么》、《耶稣两次教导彼得捕鱼》、《神听我们的呼求》、《饶恕人就得自由释放》、《医治和释放》、《透过医治看见神对复兴的心意》——经文、摘要与完整讲道文字稿。",
+          "en": "A collection of thirty-one sermon transcripts: “Jesus Preaches the Gospel in Galilee”, “Prepare the Way, Reveal the Savior”, “Tithing and Giving in the Bible”, “The Power of Words”, “God Speaks Through Dreams, Visions, and People”, “Root Downward, Bear Fruit Upward”, “Becoming a Church That Evangelizes”, “Living the Way Jesus Lived”, “The Spirit Brings Wisdom and Power”, “Listening for the Voice of God”, “Every Place Your Foot Treads”, “Becoming a New Creation”, “Prospering in All Things”, “The Gospel of Jesus Christ”, “Believe the Gospel, Begin by the Spirit”, “The Five Loaves and Two Fish and Evangelism”, “Learning to Obey”, “Believing and Focusing on the Word of God”, “We Need God’s Healing”, “How Do We Pray to God and Receive an Answer?”, “Rowing Against the Current, or Sailing With It?”, “Jesus Is Our Savior—and He Is Our Lord and King!”, “Words That Build Faith”, “Idolatry and Familial Curses”, “What Does Heaven and Hell Have to Do with Me?”, “What Does It Mean to Believe in Jesus?”, “Jesus Teaches Peter to Fish Twice”, “God Hears Our Cry”, “Forgiveness Sets You Free”, “Healing and Deliverance” and “Seeing God’s Heart for Revival Through Healing” — with Scripture, summaries, and full sermon transcripts."
+        }
+      },
+      {
+        "href": "qt.html",
+        "no": "03",
+        "title": {
+          "zh": "今日灵修",
+          "en": "Today’s Quiet Time"
+        },
+        "summary": {
+          "zh": "《活泼的生命》每日灵修：今天的主题与经文范围，用两枚贴纸呈现、各自标注日期；只摘录这两行，全文请看原页。",
+          "en": "Living Life daily quiet time: today’s topic and Scripture reading presented as two stickers, each with its date; only these two lines are excerpted — see the original page for the full text."
+        }
+      },
+      {
+        "href": "testimonies.html",
+        "no": "04",
+        "title": {
+          "zh": "见证分享",
           "en": "Testimonies"
         },
         "summary": {
@@ -174,35 +196,8 @@
         }
       },
       {
-        "href": "sermons.html",
-        "no": "03",
-        "titleKey": "nav.sermons",
-        "title": {
-          "zh": "讲道",
-          "en": "Sermons"
-        },
-        "summary": {
-          "zh": "三十篇讲道文字稿合集：《预备道路 显明救主》、《圣经中十一和奉献》、《话语中的力量》、《神透过异梦、异象和人说话》、《向下扎根、向上结果》、《要成为传福音的教会》、《效法耶稣那样活着》、《圣灵带下智慧和能力》、《芥菜种要聆听神的声音》、《得着脚掌所踏之地》、《成为新造的人》、《凡事兴盛》、《基督耶稣的福音》、《信福音、靠圣灵入门》、《五饼二鱼和传福音》、《学习顺服》、《相信加上专注于神的话语》、《我们需要神的医治》、《如何跟上帝祷告才能得到回应？》、《逆水行舟、还是顺水行舟？》、《救主耶稣也是主、更是君王！》、《建造信心的话语》、《拜偶像和家族性咒诅》、《天堂和地狱和“我”有什么关系吗？》、《信耶稣意味着什么》、《耶稣两次教导彼得捕鱼》、《神听我们的呼求》、《饶恕人就得自由释放》、《医治和释放》、《透过医治看见神对复兴的心意》——经文、摘要与完整讲道文字稿。",
-          "en": "A collection of thirty sermon transcripts: “Prepare the Way, Reveal the Savior”, “Tithing and Giving in the Bible”, “The Power of Words”, “God Speaks Through Dreams, Visions, and People”, “Root Downward, Bear Fruit Upward”, “Becoming a Church That Evangelizes”, “Living the Way Jesus Lived”, “The Spirit Brings Wisdom and Power”, “Listening for the Voice of God”, “Every Place Your Foot Treads”, “Becoming a New Creation”, “Prospering in All Things”, “The Gospel of Jesus Christ”, “Believe the Gospel, Begin by the Spirit”, “The Five Loaves and Two Fish and Evangelism”, “Learning to Obey”, “Believing and Focusing on the Word of God”, “We Need God’s Healing”, “How Do We Pray to God and Receive an Answer?”, “Rowing Against the Current, or Sailing With It?”, “Jesus Is Our Savior—and He Is Our Lord and King!”, “Words That Build Faith”, “Idolatry and Familial Curses”, “What Does Heaven and Hell Have to Do with Me?”, “What Does It Mean to Believe in Jesus?”, “Jesus Teaches Peter to Fish Twice”, “God Hears Our Cry”, “Forgiveness Sets You Free”, “Healing and Deliverance” and “Seeing God’s Heart for Revival Through Healing” — with Scripture, summaries, and full sermon transcripts."
-        }
-      },
-      {
-        "href": "discussion.html",
-        "no": "04",
-        "titleKey": "nav.discussion",
-        "title": {
-          "zh": "讨论",
-          "en": "Discussion"
-        },
-        "summary": {
-          "zh": "二十八个交流讨论题目：内心争战、饶恕、医治、管教、AI、门徒与传福音，附破冰提示。",
-          "en": "Twenty-eight discussion topics: inner conflict, forgiveness, healing, discipline, AI, discipleship, and evangelism—with icebreakers."
-        }
-      },
-      {
-        "href": "testify.html",
+        "href": "testimonies.html#write",
         "no": "05",
-        "titleKey": "nav.testify",
         "title": {
           "zh": "我要做见证",
           "en": "Share Your Testimony"
@@ -213,16 +208,27 @@
         }
       },
       {
-        "href": "qt.html",
+        "href": "discussion.html",
         "no": "06",
-        "titleKey": "card6.title",
         "title": {
-          "zh": "今日灵修",
-          "en": ""
+          "zh": "交流讨论",
+          "en": "Discussion"
         },
         "summary": {
-          "zh": "《活泼的生命》每日灵修：今天的主题与经文范围，用两枚贴纸呈现、各自标注日期；只摘录这两行，全文请看原页。",
-          "en": ""
+          "zh": "二十八个交流讨论题目：内心争战、饶恕、医治、管教、AI、门徒与传福音，附破冰提示。",
+          "en": "Twenty-eight discussion topics: inner conflict, forgiveness, healing, discipline, AI, discipleship, and evangelism—with icebreakers."
+        }
+      },
+      {
+        "href": "prayer.html",
+        "no": "07",
+        "title": {
+          "zh": "祷告墙",
+          "en": "Prayer Wall"
+        },
+        "summary": {
+          "zh": "把心愿放在这里：写下祷告与代祷事项，我们一起在耶稣里守望。",
+          "en": "Bring your requests here: share prayers and intercessions, and together we keep watch in Jesus."
         }
       }
     ]

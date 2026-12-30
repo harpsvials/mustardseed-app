@@ -8,7 +8,7 @@ abstract class AppColors {
   AppColors._();
 
   /// 当前主题模式（由 main.dart 切换时设置）
-  static AppThemeMode mode = AppThemeMode.dark;
+  static AppThemeMode mode = AppThemeMode.festive;
 
   /// 明亮主题（白天）
   static bool get isLight => mode == AppThemeMode.light;
@@ -16,7 +16,7 @@ abstract class AppColors {
   /// 新年红主题
   static bool get isFestive => mode == AppThemeMode.festive;
 
-  // —— 暗色（默认，对齐 --bg 等）——
+  // —— 暗色（对齐 --bg 等）——
   static const _bgD = Color(0xFF16281C); // --bg
   static const _bgRaisedD = Color(0xFF1D3526); // --bg-raised
   static const _bgCardD = Color(0xFF1A3122); // --bg-card

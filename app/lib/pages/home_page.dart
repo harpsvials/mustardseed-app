@@ -4,13 +4,18 @@ import '../i18n.dart';
 import '../data/app_data.dart';
 import '../widgets/shared.dart';
 import 'about_page.dart';
-import 'testify_page.dart';
 
 class HomePage extends StatelessWidget {
   final AppData data;
   final ValueChanged<int>? onOpenTab;
+  final VoidCallback? onOpenWrite;
 
-  const HomePage({super.key, required this.data, this.onOpenTab});
+  const HomePage({
+    super.key,
+    required this.data,
+    this.onOpenTab,
+    this.onOpenWrite,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +61,10 @@ class HomePage extends StatelessWidget {
 
   void _open(BuildContext context, Map<String, dynamic> card) {
     final href = (card['href'] ?? '').toString();
+    if (href == 'testimonies.html#write' || href == 'testify.html') {
+      onOpenWrite?.call();
+      return;
+    }
     switch (href) {
       case 'sermons.html':
         onOpenTab?.call(1);
@@ -65,16 +74,29 @@ class HomePage extends StatelessWidget {
         onOpenTab?.call(3);
       case 'discussion.html':
         onOpenTab?.call(4);
+      case 'guestbook.html':
+        onOpenTab?.call(5);
+      case 'prayer.html':
+        onOpenTab?.call(6);
       case 'about.html':
         Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => AboutPage(data: data)));
-      case 'testify.html':
-        Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => TestifyPage(data: data)));
       default:
         break;
     }
   }
+}
+
+IconData _homeIcon(String href) {
+  if (href.startsWith('about.html')) return Icons.church_outlined;
+  if (href.startsWith('sermons.html')) return Icons.menu_book;
+  if (href.startsWith('qt.html')) return Icons.wb_sunny;
+  if (href.startsWith('testimonies.html#write')) return Icons.edit_outlined;
+  if (href.startsWith('testimonies.html')) return Icons.favorite;
+  if (href.startsWith('discussion.html')) return Icons.forum;
+  if (href.startsWith('prayer.html')) return Icons.add_box_outlined;
+  if (href.startsWith('guestbook.html')) return Icons.mail_outlined;
+  return Icons.circle_outlined;
 }
 
 class _HomeCard extends StatelessWidget {
@@ -85,6 +107,7 @@ class _HomeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final href = (card['href'] ?? '').toString();
     final no = (card['no'] ?? '').toString();
     final title = AppLocale.t(
         (card['title'] as Map?)?.cast<String, dynamic>() ?? {});
@@ -105,24 +128,32 @@ class _HomeCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.mustard.withValues(alpha: .14),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                      color: AppColors.mustard.withValues(alpha: .35)),
-                ),
-                child: Text(
-                  no,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.mustard,
+              Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.mustard.withValues(alpha: .14),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                          color: AppColors.mustard.withValues(alpha: .35)),
+                    ),
+                    child: Icon(_homeIcon(href),
+                        size: 18, color: AppColors.mustard),
                   ),
-                ),
+                  const Spacer(),
+                  Text(
+                    no,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.creamFaint,
+                      letterSpacing: .5,
+                    ),
+                  ),
+                ],
               ),
               const Spacer(),
               Text(
