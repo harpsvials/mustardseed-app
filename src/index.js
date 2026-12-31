@@ -286,10 +286,26 @@ async function ensureVisitsTable(env) {
       org TEXT NOT NULL DEFAULT '',
       ua TEXT NOT NULL DEFAULT '',
       device TEXT NOT NULL DEFAULT 'desktop',
+      model TEXT NOT NULL DEFAULT '',
+      os TEXT NOT NULL DEFAULT '',
+      browser TEXT NOT NULL DEFAULT '',
       lang TEXT NOT NULL DEFAULT '',
       bot INTEGER NOT NULL DEFAULT 0
     )`
   ).run();
+  try {
+    const info = await env.DB.prepare('PRAGMA table_info(visits)').all();
+    const existing = new Set((info.results || []).map((r) => r.name));
+    for (const [col, ddl] of [
+      ['model', "TEXT NOT NULL DEFAULT ''"],
+      ['os', "TEXT NOT NULL DEFAULT ''"],
+      ['browser', "TEXT NOT NULL DEFAULT ''"]
+    ]) {
+      if (!existing.has(col)) {
+        try { await env.DB.prepare(`ALTER TABLE visits ADD COLUMN ${col} ${ddl}`).run(); } catch (e) {}
+      }
+    }
+  } catch (e) {}
   await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_visits_ts ON visits(ts)').run();
   await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_visits_page ON visits(page)').run();
   await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_visits_ip ON visits(ip)').run();
@@ -315,6 +331,147 @@ function detectDevice(ua) {
   return { device: 'desktop', bot: 0 };
 }
 
+function trimVersion(v, maxParts) {
+  const m = String(v || '').match(/\d+(?:[._]\d+)*/);
+  if (!m) return '';
+  let parts = m[0].replace(/_/g, '.').split('.').filter(Boolean);
+  if (maxParts && parts.length > maxParts) parts = parts.slice(0, maxParts);
+  while (parts.length > 1 && parts[parts.length - 1] === '0') parts.pop();
+  return parts.join('.');
+}
+
+function parseModelFromUA(ua) {
+  const u = String(ua || '');
+  const ul = u.toLowerCase();
+  if (/bot|crawler|spider|slurp|bingpreview|facebookexternalhit|headless|curl|wget|python|scrapy/.test(ul)) return '';
+  if (/iphone/.test(ul)) return 'iPhone';
+  if (/ipad/.test(ul)) return 'iPad';
+  if (/ipod/.test(ul)) return 'iPod touch';
+  if (/harmonyos/i.test(u)) {
+    const hm = u.match(/(?:HarmonyOS|OpenHarmony)[^;)]*;?\s*([A-Za-z0-9_-]{3,})?/i);
+    if (hm && hm[1] && !/^(?:Build|Mobile|wv)$/i.test(hm[1])) return hm[1];
+  }
+  if (/android/i.test(u)) {
+    const m = u.match(/Android\s+[\d.]+\s*;\s*(?:[a-z]{2}[-_][a-z]{2}\s*;\s*)?([^;)]+?)(?:\s+Build\/|\s+Build|\)|;|$)/i);
+    if (m) {
+      let model = m[1].trim();
+      model = model.replace(/\s+wv$/i, '').trim();
+      if (model && !/^(K|wv|Mobile|Linux|U|Android)$/i.test(model)) return model;
+    }
+  }
+  if (/windows/i.test(u)) return 'Windows PC';
+  if (/cros/i.test(u)) return 'Chromebook';
+  if (/macintosh|mac os x/i.test(u)) return 'Mac';
+  if (/linux/i.test(u)) return 'Linux PC';
+  return '';
+}
+
+function parseOSFromUA(ua) {
+  const u = String(ua || '');
+  if (/iphone|ipad|ipod/i.test(u)) {
+    const m = u.match(/(?:CPU (?:iPhone )?OS|OS)\s+(\d+(?:[._]\d+)*)/i);
+    const v = m ? trimVersion(m[1], 3) : '';
+    const osName = /ipad/i.test(u) ? 'iPadOS' : 'iOS';
+    return osName + (v ? ' ' + v : '');
+  }
+  if (/harmonyos/i.test(u)) {
+    const m = u.match(/HarmonyOS\s*(\d+(?:\.\d+)*)?/i);
+    return 'HarmonyOS' + (m && m[1] ? ' ' + trimVersion(m[1], 3) : '');
+  }
+  if (/android/i.test(u)) {
+    const m = u.match(/Android\s+(\d+(?:\.\d+)*)/i);
+    return 'Android' + (m ? ' ' + trimVersion(m[1], 3) : '');
+  }
+  if (/windows nt/i.test(u)) {
+    const m = u.match(/Windows NT\s+([\d.]+)/i);
+    const mapv = { '10.0': '10/11', '6.3': '8.1', '6.2': '8', '6.1': '7', '6.0': 'Vista', '5.1': 'XP' };
+    const v = m ? (mapv[m[1]] || m[1]) : '';
+    return 'Windows' + (v ? ' ' + v : '');
+  }
+  if (/windows phone/i.test(u)) return 'Windows Phone';
+  if (/cros/i.test(u)) return 'ChromeOS';
+  if (/mac os x/i.test(u)) {
+    const m = u.match(/Mac OS X\s+(\d+(?:[._]\d+)*)/i);
+    return 'macOS' + (m ? ' ' + trimVersion(m[1], 3) : '');
+  }
+  if (/linux/i.test(u)) return 'Linux';
+  return '';
+}
+
+function parseBrowserFromUA(ua) {
+  const u = String(ua || '');
+  const pick = (re) => { const m = u.match(re); return m ? trimVersion(m[1], 4) : ''; };
+  let name = '', ver = '';
+  if (/Edg(?:A|iOS)?\//.test(u)) { name = 'Edge'; ver = pick(/(?:EdgA|EdgiOS|Edg)\/([\d.]+)/); }
+  else if (/OPR\/|Opera/.test(u)) { name = 'Opera'; ver = pick(/(?:OPR|Opera)[\/ ]([\d.]+)/); }
+  else if (/SamsungBrowser\//.test(u)) { name = 'Samsung Internet'; ver = pick(/SamsungBrowser\/([\d.]+)/); }
+  else if (/MicroMessenger\//.test(u)) { name = '微信内置浏览器'; ver = pick(/MicroMessenger\/([\d.]+)/); }
+  else if (/Firefox\/|FxiOS\//.test(u)) { name = 'Firefox'; ver = pick(/(?:Firefox|FxiOS)\/([\d.]+)/); }
+  else if (/CriOS\//.test(u)) { name = 'Chrome'; ver = pick(/CriOS\/([\d.]+)/); }
+  else if (/Chrome\//.test(u)) { name = /; wv\)|Version\/4\.0 Chrome\//.test(u) ? 'Android WebView' : 'Chrome'; ver = pick(/Chrome\/([\d.]+)/); }
+  else if (/Version\/[\d.]+.*Safari\//.test(u)) { name = 'Safari'; ver = pick(/Version\/([\d.]+)/); }
+  else if (/Safari\//.test(u)) { name = 'Safari'; }
+  else if (/MSIE|Trident/.test(u)) { name = 'IE'; ver = pick(/(?:MSIE |rv:)([\d.]+)/); }
+  if (!name) return '';
+  return cleanVisitText(name + (ver ? ' ' + ver : ''), 80);
+}
+
+function normalizeHintOS(name, ver) {
+  const n = cleanVisitText(name || '', 40);
+  const vRaw = cleanVisitText(ver || '', 40);
+  if (!n) return '';
+  const low = n.toLowerCase();
+  let v = trimVersion(vRaw, 4);
+  if (/windows/.test(low)) {
+    // Chrome 的 platformVersion：Windows 11 为 13+（Windows 10 通常为 1-10）
+    const major = parseInt((vRaw.match(/\d+/) || ['0'])[0], 10) || 0;
+    if (major >= 13) v = '11';
+    else if (major > 0) v = '10';
+    return 'Windows' + (v ? ' ' + v : '');
+  }
+  if (/macos|mac os/.test(low)) return 'macOS' + (v ? ' ' + v : '');
+  if (/chrome os|chromeos/.test(low)) return 'ChromeOS' + (v ? ' ' + v : '');
+  if (/android/.test(low)) return 'Android' + (v ? ' ' + v : '');
+  if (/ios|ipados/.test(low)) return (n === 'iOS' || low === 'ios' ? 'iOS' : n) + (v ? ' ' + v : '');
+  return n + (v ? ' ' + v : '');
+}
+
+function parseClientInfo(ua, body) {
+  const b = body || {};
+  let model = cleanVisitText(b.model || '', 60);
+  if (!model) model = parseModelFromUA(ua);
+  else if (/^K$|^wv$|^Mobile$/i.test(model)) model = '';
+
+  let os = normalizeHintOS(b.osName || '', b.osVersion || '');
+  if (!os) os = parseOSFromUA(ua);
+
+  let browser = '';
+  const bName = cleanVisitText(b.browserName || '', 40);
+  if (bName) {
+    const bVer = trimVersion(b.browserVersion || '', 4);
+    browser = bName + (bVer ? ' ' + bVer : '');
+  } else {
+    browser = parseBrowserFromUA(ua);
+  }
+  return {
+    model: cleanVisitText(model, 60),
+    os: cleanVisitText(os, 60),
+    browser: cleanVisitText(browser, 80)
+  };
+}
+
+function withClientInfo(row) {
+  if (!row) return row;
+  if (row.model && row.os && row.browser) return row;
+  const info = parseClientInfo(row.ua || '', {});
+  return {
+    ...row,
+    model: row.model || info.model,
+    os: row.os || info.os,
+    browser: row.browser || info.browser
+  };
+}
+
 async function recordVisit(request, env, url) {
   try {
     let body = {};
@@ -333,6 +490,7 @@ async function recordVisit(request, env, url) {
 
     const ua = cleanVisitText(request.headers.get('User-Agent') || '', 400);
     const { device, bot } = detectDevice(ua);
+    const clientInfo = parseClientInfo(ua, body);
     const cf = request.cf || {};
     const ip =
       request.headers.get('CF-Connecting-IP') ||
@@ -341,8 +499,8 @@ async function recordVisit(request, env, url) {
     const referrer = cleanVisitText(body.ref || request.headers.get('Referer') || '', 500);
 
     await env.DB.prepare(
-      `INSERT INTO visits (ts, page, title, referrer, ip, country, region, city, colo, timezone, asn, org, ua, device, lang, bot)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO visits (ts, page, title, referrer, ip, country, region, city, colo, timezone, asn, org, ua, device, model, os, browser, lang, bot)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
       Math.floor(Date.now() / 1000),
       page || '/',
@@ -358,6 +516,9 @@ async function recordVisit(request, env, url) {
       cleanVisitText(cf.asOrganization || '', 120),
       ua,
       device,
+      clientInfo.model,
+      clientInfo.os,
+      clientInfo.browser,
       cleanVisitText(body.lang || '', 20),
       bot
     ).run();
@@ -445,8 +606,8 @@ async function getVisits(request, env, url) {
     if (ip) { where.push('ip LIKE ?'); params.push('%' + ip + '%'); }
     if (q) {
       const like = '%' + q + '%';
-      where.push('(page LIKE ? OR title LIKE ? OR ip LIKE ? OR city LIKE ? OR region LIKE ? OR country LIKE ? OR referrer LIKE ? OR ua LIKE ?)');
-      params.push(like, like, like, like, like, like, like, like);
+      where.push('(page LIKE ? OR title LIKE ? OR ip LIKE ? OR city LIKE ? OR region LIKE ? OR country LIKE ? OR referrer LIKE ? OR ua LIKE ? OR model LIKE ? OR os LIKE ? OR browser LIKE ?)');
+      params.push(like, like, like, like, like, like, like, like, like, like, like);
     }
     if (excludeBots) where.push('bot = 0');
     const whereSql = where.length ? ' WHERE ' + where.join(' AND ') : '';
@@ -454,14 +615,15 @@ async function getVisits(request, env, url) {
     // 导出 CSV（最多 10000 行）
     if (url.searchParams.get('format') === 'csv') {
       const rows = await env.DB.prepare(
-        `SELECT ts, ip, country, region, city, page, title, referrer, device, lang, ua FROM visits${whereSql} ORDER BY ts DESC LIMIT 10000`
+        `SELECT ts, ip, country, region, city, page, title, referrer, device, model, os, browser, lang, ua FROM visits${whereSql} ORDER BY ts DESC LIMIT 10000`
       ).bind(...params).all();
-      const header = ['访问时间(北京时间)', 'IP', '国家', '地区', '城市', '访问页面', '页面标题', '来源', '设备', '语言', 'User-Agent'];
+      const header = ['访问时间(北京时间)', 'IP', '国家', '地区', '城市', '访问页面', '页面标题', '来源', '设备', '设备型号', '系统', '浏览器', '语言', 'User-Agent'];
       const lines = [header.join(',')];
-      for (const r of (rows.results || [])) {
+      for (const r0 of (rows.results || [])) {
+        const r = withClientInfo(r0);
         lines.push([
           shanghaiTime(r.ts), r.ip, r.country, r.region, r.city,
-          r.page, r.title, r.referrer, r.device, r.lang, r.ua
+          r.page, r.title, r.referrer, r.device, r.model, r.os, r.browser, r.lang, r.ua
         ].map(csvCell).join(','));
       }
       const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -504,7 +666,7 @@ async function getVisits(request, env, url) {
     const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10) || 0);
 
     const listRes = await env.DB.prepare(
-      `SELECT id, ts, page, title, referrer, ip, country, region, city, colo, timezone, asn, org, ua, device, lang, bot
+      `SELECT id, ts, page, title, referrer, ip, country, region, city, colo, timezone, asn, org, ua, device, model, os, browser, lang, bot
        FROM visits${whereSql} ORDER BY ts DESC LIMIT ? OFFSET ?`
     ).bind(...params, limit, offset).all();
 
@@ -521,7 +683,7 @@ async function getVisits(request, env, url) {
       topCountries: topCountriesRes.results || [],
       countryShare: countryShareRes.results || [],
       topCities: topCitiesRes.results || [],
-      items: listRes.results || [],
+      items: (listRes.results || []).map(withClientInfo),
       total: Number(summary.total || 0),
       limit,
       offset,

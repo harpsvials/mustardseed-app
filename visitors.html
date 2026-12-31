@@ -108,7 +108,7 @@ button{cursor:pointer;}
 .pager{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dim);}
 .pager .btn{height:32px;padding:0 11px;font-size:12px;}
 .table-scroll{overflow-x:auto;}
-table{width:100%;min-width:980px;border-collapse:collapse;table-layout:fixed;}
+table{width:100%;min-width:1140px;border-collapse:collapse;table-layout:fixed;}
 th{font-size:11px;font-weight:500;color:var(--dim);text-align:left;letter-spacing:.05em;padding:11px 12px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.14);white-space:nowrap;}
 td{font-size:12.5px;padding:11px 12px;border-bottom:1px solid rgba(224,174,51,.09);vertical-align:top;color:var(--cream);word-break:break-word;}
 tbody tr:hover{background:rgba(224,174,51,.045);}
@@ -251,6 +251,7 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
       <div class="note" style="text-align:left;margin:0;line-height:1.9;">
         每个页面加载时自动上报一次访问；<br>
         IP、国家、地区、城市、时间与访问页面均由 Worker 服务端记录；<br>
+        设备型号、系统与浏览器版本优先读取浏览器 Client Hints，缺失时从 User-Agent 解析；<br>
         占比优先按独立访客（同一国家/地区去重 IP）计算，同时列出访问次数；<br>
         统计页不加入导航，也不在公开页面展示；<br>
         打开本页需在服务端校验访问密码。
@@ -270,10 +271,10 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     <div class="table-scroll">
       <table>
         <colgroup>
-          <col style="width:150px"><col style="width:130px"><col style="width:180px"><col style="width:250px"><col style="width:150px"><col style="width:120px">
+          <col style="width:12%"><col style="width:10%"><col style="width:14%"><col style="width:18%"><col style="width:9%"><col style="width:12%"><col style="width:11%"><col style="width:14%">
         </colgroup>
         <thead>
-          <tr><th>访问时间（北京时间）</th><th>访客 IP</th><th>国家 / 地区 / 城市</th><th>访问页面</th><th>来源</th><th>设备</th></tr>
+          <tr><th>访问时间（北京时间）</th><th>访客 IP</th><th>国家 / 地区 / 城市</th><th>访问页面</th><th>来源</th><th>设备型号</th><th>系统</th><th>浏览器版本</th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
@@ -507,7 +508,7 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
   function renderRows(items) {
     var tb = $('rows');
     if (!items.length) {
-      tb.innerHTML = '<tr><td colspan="6"><div class="empty">当前筛选条件暂无访问记录</div></td></tr>';
+      tb.innerHTML = '<tr><td colspan="8"><div class="empty">当前筛选条件暂无访问记录</div></td></tr>';
       return;
     }
     tb.innerHTML = items.map(function (r) {
@@ -532,8 +533,11 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
         '<td class="page-cell" title="' + esc(titleAttr) + '"><a href="' + esc(pageSafe) + '" target="_blank" rel="noopener">' + esc(pagePath) + '</a>' +
           (r.title ? '<span class="sub">' + esc(r.title) + '</span>' : '') + '</td>' +
         '<td title="' + esc(ref) + '"><span class="' + refCls + '">' + esc(refText) + '</span></td>' +
-        '<td title="' + esc(r.ua || '') + '"><span class="' + devCls + '">' + esc(devLabel) + '</span>' +
+        '<td title="' + esc(r.model || '') + '"><span class="' + devCls + '">' + esc(devLabel) + '</span>' +
+          '<span class="sub">' + esc(r.model || '—') + '</span></td>' +
+        '<td><span>' + esc(r.os || '—') + '</span>' +
           (r.lang ? '<span class="sub">' + esc(r.lang) + '</span>' : '') + '</td>' +
+        '<td title="' + esc(r.ua || '') + '"><span>' + esc(r.browser || '—') + '</span></td>' +
       '</tr>';
     }).join('');
   }
