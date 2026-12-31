@@ -392,7 +392,10 @@ function parseOSFromUA(ua) {
   if (/cros/i.test(u)) return 'ChromeOS';
   if (/mac os x/i.test(u)) {
     const m = u.match(/Mac OS X\s+(\d+(?:[._]\d+)*)/i);
-    return 'macOS' + (m ? ' ' + trimVersion(m[1], 3) : '');
+    const v = m ? trimVersion(m[1], 3) : '';
+    // Safari 等浏览器在 macOS 11+ 会把 UA 里的系统版本冻结为 10.15.7，不能当成真实版本
+    if (!v || v === '10.15.7' || v === '10.15') return 'macOS';
+    return 'macOS ' + v;
   }
   if (/linux/i.test(u)) return 'Linux';
   return '';
@@ -462,13 +465,15 @@ function parseClientInfo(ua, body) {
 
 function withClientInfo(row) {
   if (!row) return row;
-  if (row.model && row.os && row.browser) return row;
-  const info = parseClientInfo(row.ua || '', {});
+  const info = (row.model && row.os && row.browser) ? null : parseClientInfo(row.ua || '', {});
+  let os = row.os || (info ? info.os : '');
+  // 旧记录里同样可能存了被浏览器冻结的 macOS 10.15.7，展示时去掉不准确的版本号
+  if (/^macOS 10\.15(\.\d+)?$/i.test(os)) os = 'macOS';
   return {
     ...row,
-    model: row.model || info.model,
-    os: row.os || info.os,
-    browser: row.browser || info.browser
+    model: row.model || (info ? info.model : ''),
+    os,
+    browser: row.browser || (info ? info.browser : '')
   };
 }
 
