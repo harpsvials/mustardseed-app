@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#16281C">
+<title>访问统计 · mustardseed</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --bg:#122117; --bg-deep:#0E1A12; --card:#182D1F; --card-2:#1D3526;
+  --line:rgba(224,174,51,.18); --line-strong:rgba(224,174,51,.36);
+  --cream:#F3EBD8; --dim:rgba(243,235,216,.68); --faint:rgba(243,235,216,.42);
+  --mustard:#E0AE33; --soft:#F0C868; --sprout:#8FBF5F; --terra:#D98E5A; --danger:#E2776B;
+  --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --serif:"Noto Serif SC","Songti SC",serif;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;background:var(--bg-deep);}
+body{
+  min-height:100vh; color:var(--cream); font-family:var(--sans); font-weight:400; line-height:1.55;
+  background:radial-gradient(110% 42% at 50% -6%, rgba(224,174,51,.15), rgba(224,174,51,0) 62%), var(--bg-deep);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit;}
+button{cursor:pointer;}
+[hidden]{display:none!important;}
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.gate-card{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:38px 28px 30px;box-shadow:0 24px 70px rgba(0,0,0,.35);text-align:center;}
+.brand{font-family:var(--serif);font-size:15px;letter-spacing:.3em;text-indent:.3em;color:var(--mustard);}
+.brand span{color:var(--sprout);}
+.gate-card h1{font-family:var(--serif);font-size:26px;color:var(--cream);margin:18px 0 6px;letter-spacing:.06em;}
+.gate-card p.sub{font-size:13px;color:var(--dim);margin-bottom:24px;}
+.gate-field{position:relative;}
+.gate-card input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line-strong);background:rgba(0,0,0,.22);color:var(--cream);padding:0 14px;font-size:15px;outline:none;transition:border-color .2s,background .2s;}
+.gate-card input:focus{border-color:var(--mustard);background:rgba(0,0,0,.32);}
+.gate-card button{width:100%;height:48px;margin-top:14px;border:0;border-radius:12px;background:linear-gradient(180deg,var(--soft),var(--mustard));color:#172418;font-size:15px;font-weight:700;letter-spacing:.08em;transition:filter .2s,transform .15s;}
+.gate-card button:hover{filter:brightness(1.06);}
+.gate-card button:active{transform:scale(.985);}
+.gate-card button:disabled{opacity:.55;cursor:wait;}
+.gate-err{min-height:20px;margin-top:12px;font-size:12.5px;color:var(--danger);}
+.dash{max-width:1240px;margin:0 auto;padding:28px 22px 54px;}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px;}
+.top h1{font-family:var(--serif);font-size:clamp(22px,3vw,30px);letter-spacing:.06em;color:var(--cream);font-weight:700;}
+.top .meta{font-size:12px;color:var(--faint);margin-top:5px;}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line-strong);background:rgba(255,255,255,.04);color:var(--cream);font-size:13px;display:inline-flex;align-items:center;gap:6px;transition:background .18s,border-color .18s,color .18s;}
+.btn:hover{border-color:var(--mustard);color:var(--soft);background:rgba(224,174,51,.08);}
+.btn.primary{background:linear-gradient(180deg,var(--soft),var(--mustard));border-color:transparent;color:#172418;font-weight:700;}
+.btn.primary:hover{filter:brightness(1.05);color:#172418;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:repeat(12,1fr);gap:10px;margin-bottom:18px;}
+.filters .f{display:flex;flex-direction:column;gap:5px;}
+.filters label{font-size:11px;color:var(--dim);letter-spacing:.04em;}
+.filters select,.filters input{width:100%;height:38px;border-radius:9px;border:1px solid rgba(224,174,51,.2);background:rgba(0,0,0,.24);color:var(--cream);padding:0 10px;font-size:13px;outline:none;}
+.filters select:focus,.filters input:focus{border-color:var(--mustard);}
+.f-days{grid-column:span 2;}.f-page{grid-column:span 3;}.f-country{grid-column:span 2;}.f-ip{grid-column:span 2;}.f-q{grid-column:span 3;}
+.f-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px;position:relative;overflow:hidden;}
+.card::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(224,174,51,.14),rgba(224,174,51,0) 70%);}
+.card .k{font-size:12px;color:var(--dim);letter-spacing:.05em;}
+.card .v{font-family:var(--serif);font-size:30px;font-weight:700;color:var(--soft);margin-top:5px;line-height:1.2;font-variant-numeric:tabular-nums;}
+.card .h{font-size:11.5px;color:var(--faint);margin-top:3px;}
+.grid-2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:18px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:18px;}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;}
+.panel h2{font-family:var(--serif);font-size:15px;color:var(--cream);letter-spacing:.04em;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.panel h2 small{font-family:var(--sans);font-weight:400;font-size:11px;color:var(--faint);letter-spacing:0;}
+.chart-scroll{overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;}
+.chart{display:flex;align-items:flex-end;gap:6px;height:220px;padding:16px 2px 0;min-width:100%;}
+.c-col{flex:1 0 18px;min-width:18px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;}
+.c-track{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;}
+.c-bar{width:100%;max-width:20px;min-height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--soft),rgba(224,174,51,.45));transition:filter .18s;}
+.c-col:hover .c-bar{filter:brightness(1.22);}
+.c-lab{font-size:10px;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums;transform:rotate(-35deg);transform-origin:center;height:20px;line-height:20px;}
+.empty{font-size:13px;color:var(--faint);padding:34px 0;text-align:center;}
+.rank{display:flex;flex-direction:column;gap:10px;}
+.rank-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:12.5px;}
+.rank-row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cream);}
+.rank-row .n{color:var(--soft);font-variant-numeric:tabular-nums;font-weight:500;}
+.rank-row .bar{grid-column:1/-1;height:5px;border-radius:99px;background:rgba(224,174,51,.13);overflow:hidden;}
+.rank-row .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mustard),var(--sprout));}
+.table-panel{padding:0;overflow:hidden;}
+.table-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid var(--line);}
+.table-head h2{margin:0;}
+.pager{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dim);}
+.pager .btn{height:32px;padding:0 11px;font-size:12px;}
+.table-scroll{overflow-x:auto;}
+table{width:100%;min-width:980px;border-collapse:collapse;table-layout:fixed;}
+th{font-size:11px;font-weight:500;color:var(--dim);text-align:left;letter-spacing:.05em;padding:11px 12px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.14);white-space:nowrap;}
+td{font-size:12.5px;padding:11px 12px;border-bottom:1px solid rgba(224,174,51,.09);vertical-align:top;color:var(--cream);word-break:break-word;}
+tbody tr:hover{background:rgba(224,174,51,.045);}
+tbody tr:last-child td{border-bottom:0;}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:var(--soft);}
+.page-cell a{color:var(--cream);text-decoration:none;border-bottom:1px dotted rgba(224,174,51,.45);}
+.page-cell a:hover{color:var(--soft);}
+.sub{display:block;font-size:11px;color:var(--faint);margin-top:3px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.geo .country{color:var(--cream);}
+.geo .region{font-size:11.5px;color:var(--dim);display:block;margin-top:2px;}
+.tag{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:99px;border:1px solid rgba(224,174,51,.25);color:var(--dim);white-space:nowrap;}
+.tag.bot{border-color:rgba(226,119,107,.4);color:var(--danger);}
+.tag.origin{border-color:rgba(143,191,95,.35);color:var(--sprout);}
+.note{font-size:11.5px;color:var(--faint);text-align:center;margin-top:20px;}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:rgba(0,0,0,.75);border:1px solid var(--line-strong);color:var(--cream);font-size:13px;padding:9px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;backdrop-filter:blur(20px);}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+@media(max-width:960px){
+  .cards{grid-template-columns:repeat(2,1fr);}
+  .grid-2,.grid-3{grid-template-columns:1fr;}
+  .f-days{grid-column:span 4;}.f-page{grid-column:span 8;}.f-country{grid-column:span 4;}.f-ip{grid-column:span 4;}.f-q{grid-column:span 4;}
+}
+@media(max-width:560px){
+  .dash{padding:20px 14px 40px;}
+  .cards{gap:10px;}
+  .card{padding:14px 13px;}
+  .card .v{font-size:24px;}
+  .filters{grid-template-columns:repeat(2,1fr);padding:12px;}
+  .f-days,.f-page,.f-country,.f-ip,.f-q{grid-column:1/-1;}
+  .f-actions .btn{flex:1;justify-content:center;}
+  .top-actions{width:100%;}
+  .top-actions .btn{flex:1;justify-content:center;}
+}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <form class="gate-card" id="gateForm">
+    <div class="brand">mustard<span>·</span>seed</div>
+    <h1>访问统计</h1>
+    <p class="sub">站长专用 · 请输入访问密码</p>
+    <div class="gate-field">
+      <input type="password" id="gateKey" placeholder="访问密码" autocomplete="current-password" aria-label="访问密码" autofocus>
+    </div>
+    <button type="submit" id="gateBtn">进入统计</button>
+    <div class="gate-err" id="gateErr" role="alert"></div>
+  </form>
+</div>
+
+<div class="dash" id="dash" hidden>
+  <div class="top">
+    <div>
+      <h1>访问统计</h1>
+      <div class="meta" id="meta">仅站长可见 · 页面未加入导航 · 数据实时记录</div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn" id="btnRefresh">刷新</button>
+      <button type="button" class="btn" id="btnExport">导出 CSV</button>
+      <button type="button" class="btn" id="btnLogout">退出</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <div class="f f-days">
+      <label for="fDays">时间范围</label>
+      <select id="fDays">
+        <option value="7">近 7 天</option>
+        <option value="30" selected>近 30 天</option>
+        <option value="90">近 90 天</option>
+        <option value="all">全部</option>
+      </select>
+    </div>
+    <div class="f f-page">
+      <label for="fPage">访问页面</label>
+      <input id="fPage" placeholder="如 /qt.html 或 /en/">
+    </div>
+    <div class="f f-country">
+      <label for="fCountry">国家代码</label>
+      <input id="fCountry" list="countryList" placeholder="如 CN / US">
+      <datalist id="countryList"></datalist>
+    </div>
+    <div class="f f-ip">
+      <label for="fIp">访客 IP</label>
+      <input id="fIp" placeholder="支持部分匹配">
+    </div>
+    <div class="f f-q">
+      <label for="fQ">关键词</label>
+      <input id="fQ" placeholder="标题 / 地区 / 来源 / UA">
+    </div>
+    <div class="f-actions">
+      <button type="button" class="btn" id="btnReset">重置</button>
+      <button type="button" class="btn primary" id="btnApply">筛选</button>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="k">访问次数</div><div class="v" id="sTotal">0</div><div class="h" id="sTotalHint">当前筛选范围</div></div>
+    <div class="card"><div class="k">独立访客（按 IP）</div><div class="v" id="sIps">0</div><div class="h">同一 IP 多次访问去重</div></div>
+    <div class="card"><div class="k">覆盖国家/地区</div><div class="v" id="sCountries">0</div><div class="h">来自 Cloudflare 边缘定位</div></div>
+    <div class="card"><div class="k">被访问页面数</div><div class="v" id="sPages">0</div><div class="h">不同页面路径去重</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2>每日访问趋势 <small id="chartRange"></small></h2>
+      <div class="chart-scroll"><div class="chart" id="chart"></div></div>
+    </div>
+    <div class="panel">
+      <h2>热门页面 <small>点击量为访问次数</small></h2>
+      <div class="rank" id="topPages"></div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="panel">
+      <h2>国家 / 地区分布</h2>
+      <div class="rank" id="topCountries"></div>
+    </div>
+    <div class="panel">
+      <h2>城市分布</h2>
+      <div class="rank" id="topCities"></div>
+    </div>
+    <div class="panel">
+      <h2>说明</h2>
+      <div class="note" style="text-align:left;margin:0;line-height:1.9;">
+        每个页面加载时自动上报一次访问；<br>
+        IP、国家、地区、城市、时间与访问页面均由 Worker 服务端记录；<br>
+        统计页不加入导航，也不在公开页面展示；<br>
+        打开本页需在服务端校验访问密码。
+      </div>
+    </div>
+  </div>
+
+  <div class="panel table-panel">
+    <div class="table-head">
+      <h2>访问明细</h2>
+      <div class="pager">
+        <button type="button" class="btn" id="prevPage">上一页</button>
+        <span id="pageInfo">第 1 页</span>
+        <button type="button" class="btn" id="nextPage">下一页</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <colgroup>
+          <col style="width:150px"><col style="width:130px"><col style="width:180px"><col style="width:250px"><col style="width:150px"><col style="width:120px">
+        </colgroup>
+        <thead>
+          <tr><th>访问时间（北京时间）</th><th>访客 IP</th><th>国家 / 地区 / 城市</th><th>访问页面</th><th>来源</th><th>设备</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="note">mustard·seed 访问统计 · 数据仅站长可见，请勿分享此页面地址与密码</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY_STORAGE = 'ms_visits_key';
+  var state = { key: '', offset: 0, limit: 50, total: 0, loading: false, data: null };
+  var $ = function (id) { return document.getElementById(id); };
+  var gate = $('gate'), dash = $('dash');
+  var regionNames = null;
+  try { regionNames = new Intl.DisplayNames(['zh-CN'], { type: 'region' }); } catch (e) {}
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function countryName(code) {
+    var c = String(code || '').toUpperCase();
+    if (!c) return '未知';
+    if (c === 'T1' || c === 'XX') return '未知';
+    if (regionNames) {
+      try { return regionNames.of(c) || c; } catch (e) {}
+    }
+    return c;
+  }
+  function fmtTime(ts) {
+    try {
+      return new Date(ts * 1000).toLocaleString('zh-CN', {
+        timeZone: 'Asia/Shanghai', hour12: false,
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    } catch (e) { return new Date(ts * 1000).toISOString(); }
+  }
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._tm); toast._tm = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+  function filters() {
+    return {
+      days: $('fDays').value,
+      page: $('fPage').value.trim(),
+      country: $('fCountry').value.trim(),
+      ip: $('fIp').value.trim(),
+      q: $('fQ').value.trim()
+    };
+  }
+  function queryString(extra) {
+    var f = filters();
+    var p = new URLSearchParams();
+    p.set('days', f.days || '30');
+    if (f.page) p.set('page', f.page);
+    if (f.country) p.set('country', f.country);
+    if (f.ip) p.set('ip', f.ip);
+    if (f.q) p.set('q', f.q);
+    if (extra) Object.keys(extra).forEach(function (k) { p.set(k, extra[k]); });
+    return p.toString();
+  }
+  function authHeaders() {
+    return { 'Authorization': 'Bearer ' + state.key };
+  }
+  function showGate(msg) {
+    dash.hidden = true; gate.hidden = false;
+    $('gateErr').textContent = msg || '';
+    $('gateKey').value = '';
+    setTimeout(function () { $('gateKey').focus(); }, 60);
+  }
+  function showDash() {
+    gate.hidden = true; dash.hidden = false;
+    $('gateKey').value = '';
+    $('gateErr').textContent = '';
+  }
+
+  function load() {
+    if (!state.key || state.loading) return;
+    state.loading = true;
+    var qs = queryString({ limit: state.limit, offset: state.offset });
+    fetch('/api/visits?' + qs, { headers: authHeaders(), cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) { try { sessionStorage.removeItem(KEY_STORAGE); } catch (e) {} state.key = ''; throw { auth: true, msg: '密码错误或已失效，请重新输入' }; }
+        if (r.status === 503) { throw { msg: 'Worker 尚未配置访问密码，请先完成部署' }; }
+        if (!r.ok) throw { msg: '加载失败（' + r.status + '），请稍后重试' };
+        return r.json();
+      })
+      .then(function (data) {
+        if (!data || !data.ok) throw { msg: '加载失败，请稍后重试' };
+        state.data = data;
+        state.total = data.total || 0;
+        render(data);
+        state.loading = false;
+      })
+      .catch(function (err) {
+        state.loading = false;
+        if (err && err.auth) { showGate(err.msg); return; }
+        toast((err && err.msg) || '网络异常，请稍后重试');
+      });
+  }
+
+  function render(data) {
+    var s = data.summary || {};
+    $('sTotal').textContent = Number(s.total || 0).toLocaleString('zh-CN');
+    $('sIps').textContent = Number(s.uniqueIps || 0).toLocaleString('zh-CN');
+    $('sCountries').textContent = Number(s.countries || 0).toLocaleString('zh-CN');
+    $('sPages').textContent = Number(s.pages || 0).toLocaleString('zh-CN');
+    $('meta').textContent = '仅站长可见 · 页面未加入导航 · 更新于 ' + fmtTime(data.generatedAt || Math.floor(Date.now() / 1000));
+
+    renderChart(data.daily || []);
+    renderRank($('topPages'), (data.topPages || []).map(function (x) {
+      return { label: x.page || '/', n: x.n, title: x.page };
+    }), '暂无页面访问记录');
+    renderRank($('topCountries'), (data.topCountries || []).map(function (x) {
+      return { label: x.country ? countryName(x.country) + '（' + x.country + '）' : '未知', n: x.n, title: x.country };
+    }), '暂无国家数据');
+    renderRank($('topCities'), (data.topCities || []).map(function (x) {
+      var loc = [x.city, x.region, x.country ? countryName(x.country) : ''].filter(Boolean).join(' · ');
+      return { label: loc || '未知', n: x.n, title: loc };
+    }), '暂无城市数据');
+
+    var dl = $('countryList');
+    dl.innerHTML = (data.topCountries || []).filter(function (x) { return x.country; }).map(function (x) {
+      return '<option value="' + esc(x.country) + '">' + esc(countryName(x.country)) + '</option>';
+    }).join('');
+
+    renderRows(data.items || []);
+    var start = state.total ? state.offset + 1 : 0;
+    var end = Math.min(state.offset + state.limit, state.total);
+    $('pageInfo').textContent = '第 ' + start + '–' + end + ' 条 / 共 ' + state.total.toLocaleString('zh-CN') + ' 条';
+    $('prevPage').disabled = state.offset <= 0;
+    $('nextPage').disabled = state.offset + state.limit >= state.total;
+  }
+
+  function renderChart(daily) {
+    var el = $('chart');
+    if (!daily.length) { el.innerHTML = '<div class="empty" style="width:100%;align-self:center;">当前筛选范围暂无访问数据</div>'; $('chartRange').textContent = ''; return; }
+    var max = 1;
+    daily.forEach(function (d) { if (d.n > max) max = d.n; });
+    var firstDay = daily[0].day, lastDay = daily[daily.length - 1].day;
+    $('chartRange').textContent = firstDay + ' 至 ' + lastDay + ' · 共 ' + daily.length + ' 天';
+    el.style.minWidth = Math.max(100, daily.length * 24) + 'px';
+    el.innerHTML = daily.map(function (d) {
+      var h = Math.max(2, Math.round(d.n / max * 100));
+      var label = String(d.day || '').slice(5);
+      return '<div class="c-col" title="' + esc(d.day) + '：' + esc(d.n) + ' 次访问">' +
+        '<div class="c-track"><div class="c-bar" style="height:' + h + '%"></div></div>' +
+        '<div class="c-lab">' + esc(label) + '</div></div>';
+    }).join('');
+  }
+
+  function renderRank(el, items, emptyText) {
+    if (!items.length) { el.innerHTML = '<div class="empty">' + esc(emptyText) + '</div>'; return; }
+    var max = 1;
+    items.forEach(function (x) { if (x.n > max) max = x.n; });
+    el.innerHTML = items.map(function (x) {
+      var pct = Math.max(3, Math.round(x.n / max * 100));
+      return '<div class="rank-row" title="' + esc(x.title || x.label) + '">' +
+        '<span class="name">' + esc(x.label) + '</span><span class="n">' + esc(Number(x.n).toLocaleString('zh-CN')) + '</span>' +
+        '<span class="bar"><i style="width:' + pct + '%"></i></span></div>';
+    }).join('');
+  }
+
+  function renderRows(items) {
+    var tb = $('rows');
+    if (!items.length) {
+      tb.innerHTML = '<tr><td colspan="6"><div class="empty">当前筛选条件暂无访问记录</div></td></tr>';
+      return;
+    }
+    tb.innerHTML = items.map(function (r) {
+      var ref = r.referrer || '';
+      var refText = '直接访问', refCls = 'tag origin';
+      if (ref) {
+        try { refText = new URL(ref).hostname || ref; } catch (e) { refText = ref; }
+        refCls = 'tag';
+      }
+      var geo = [r.city, r.region].filter(Boolean).join(' · ');
+      var devLabel = { mobile: '手机', desktop: '桌面', tablet: '平板', bot: '爬虫' }[r.device] || r.device || '未知';
+      var devCls = r.device === 'bot' || Number(r.bot) === 1 ? 'tag bot' : 'tag';
+      var pagePath = r.page || '/';
+      var pageSafe = /^\//.test(pagePath) ? pagePath : '/';
+      var titleAttr = [r.title, r.ua, r.org, r.asn ? 'AS' + r.asn : ''].filter(Boolean).join('\n');
+      return '<tr>' +
+        '<td title="' + esc(fmtTime(r.ts)) + '">' + esc(fmtTime(r.ts)) + '</td>' +
+        '<td><span class="mono">' + esc(r.ip || '—') + '</span>' +
+          (r.org ? '<span class="sub" title="' + esc(r.org) + '">' + esc(r.org) + '</span>' : '') + '</td>' +
+        '<td class="geo"><span class="country">' + esc(countryName(r.country)) + (r.country ? ' (' + esc(r.country) + ')' : '') + '</span>' +
+          (geo ? '<span class="region">' + esc(geo) + '</span>' : '') + '</td>' +
+        '<td class="page-cell" title="' + esc(titleAttr) + '"><a href="' + esc(pageSafe) + '" target="_blank" rel="noopener">' + esc(pagePath) + '</a>' +
+          (r.title ? '<span class="sub">' + esc(r.title) + '</span>' : '') + '</td>' +
+        '<td title="' + esc(ref) + '"><span class="' + refCls + '">' + esc(refText) + '</span></td>' +
+        '<td title="' + esc(r.ua || '') + '"><span class="' + devCls + '">' + esc(devLabel) + '</span>' +
+          (r.lang ? '<span class="sub">' + esc(r.lang) + '</span>' : '') + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  $('gateForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var key = $('gateKey').value.trim();
+    if (!key) { $('gateErr').textContent = '请输入访问密码'; return; }
+    $('gateBtn').disabled = true;
+    $('gateErr').textContent = '';
+    fetch('/api/visits?days=30&limit=20&offset=0', { headers: { 'Authorization': 'Bearer ' + key }, cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) throw { msg: '密码不正确，请重新输入' };
+        if (r.status === 503) throw { msg: 'Worker 尚未配置访问密码，请先完成部署' };
+        if (!r.ok) throw { msg: '验证失败（' + r.status + '），请稍后重试' };
+        return r.json();
+      })
+      .then(function (data) {
+        if (!data || !data.ok) throw { msg: '验证失败，请稍后重试' };
+        state.key = key;
+        try { sessionStorage.setItem(KEY_STORAGE, key); } catch (e) {}
+        state.offset = 0;
+        showDash();
+        state.data = data; state.total = data.total || 0; render(data);
+      })
+      .catch(function (err) { $('gateErr').textContent = (err && err.msg) || '网络异常，请稍后重试'; })
+      .finally(function () { $('gateBtn').disabled = false; });
+  });
+
+  $('btnApply').addEventListener('click', function () { state.offset = 0; load(); });
+  $('btnRefresh').addEventListener('click', function () { load(); toast('已刷新'); });
+  $('btnReset').addEventListener('click', function () {
+    $('fDays').value = '30'; $('fPage').value = ''; $('fCountry').value = ''; $('fIp').value = ''; $('fQ').value = '';
+    state.offset = 0; load();
+  });
+  $('prevPage').addEventListener('click', function () {
+    if (state.offset <= 0) return;
+    state.offset = Math.max(0, state.offset - state.limit); load();
+  });
+  $('nextPage').addEventListener('click', function () {
+    if (state.offset + state.limit >= state.total) return;
+    state.offset += state.limit; load();
+  });
+  $('btnLogout').addEventListener('click', function () {
+    try { sessionStorage.removeItem(KEY_STORAGE); } catch (e) {}
+    state.key = ''; state.data = null; showGate('');
+  });
+  $('btnExport').addEventListener('click', function () {
+    if (!state.key) return;
+    var url = '/api/visits?' + queryString({ format: 'csv' });
+    fetch(url, { headers: authHeaders(), cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) { showGate('密码已失效，请重新登录'); throw new Error('auth'); }
+        if (!r.ok) throw new Error('export');
+        return r.blob();
+      })
+      .then(function (blob) {
+        var a = document.createElement('a');
+        var u = URL.createObjectURL(blob);
+        a.href = u;
+        a.download = 'mustardseed-visits-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.csv';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+        toast('已开始导出 CSV');
+      })
+      .catch(function (e) { if (e && e.message !== 'auth') toast('导出失败，请稍后重试'); });
+  });
+  ['fPage', 'fCountry', 'fIp', 'fQ'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); state.offset = 0; load(); }
+    });
+  });
+  $('fDays').addEventListener('change', function () { state.offset = 0; load(); });
+
+  var saved = '';
+  try { saved = sessionStorage.getItem(KEY_STORAGE) || ''; } catch (e) {}
+  if (saved) {
+    state.key = saved;
+    fetch('/api/visits?days=30&limit=20&offset=0', { headers: { 'Authorization': 'Bearer ' + saved }, cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) { try { sessionStorage.removeItem(KEY_STORAGE); } catch (e) {} state.key = ''; throw new Error('auth'); }
+        if (!r.ok) throw new Error('err');
+        return r.json();
+      })
+      .then(function (data) {
+        if (!data || !data.ok) throw new Error('err');
+        showDash();
+        state.data = data; state.total = data.total || 0; state.offset = 0; render(data);
+      })
+      .catch(function () { showGate(''); });
+  } else {
+    showGate('');
+  }
+})();
+</script>
+</body>
+</html>

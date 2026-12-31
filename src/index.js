@@ -148,7 +148,7 @@ window.I18N = {
   'ms.play':'배경 음악 재생','ms.pause':'배경 음악 일시정지'
 }
 };
-</script><script src="/src/i18n.js"></script><script>window.RD_SEL = ['.nf-desc'];</script><script src="/src/shared.js"></script>
+</script><script src="/src/i18n.js"></script><script>window.RD_SEL = ['.nf-desc'];</script><script src="/src/shared.js"></script><script src="/src/visit.js?v=1" defer></script>
 </body>
 </html>
 `;
@@ -173,10 +173,20 @@ export default {
         headers: {
           'Access-Control-Allow-Origin': '*',
           'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type',
+          'Access-Control-Allow-Headers': 'Content-Type,Authorization',
           'Access-Control-Max-Age': '86400'
         }
       });
+    }
+
+    // —— 访客统计接口：公开上报 / 密码保护的后台查询 ——
+    if (url.pathname === '/api/visit') {
+      if (request.method === 'POST') return recordVisit(request, env, url);
+      return json({ ok: false, error: 'method-not-allowed' }, 405);
+    }
+    if (url.pathname === '/api/visits') {
+      if (request.method !== 'GET') return json({ ok: false, error: 'method-not-allowed' }, 405);
+      return getVisits(request, env, url);
     }
 
     // —— 留言接口 ——
@@ -250,6 +260,262 @@ export default {
     }
   }
 };
+
+/* ==================== 访客来源统计 ====================
+ * 记录每个页面的访问：IP、国家/地区/城市、访问时间、页面、来源、设备等。
+ * 仅站长通过 /visitors.html 输入密码后查询，公开页面不展示任何统计。
+ */
+let visitsTableReady = false;
+
+async function ensureVisitsTable(env) {
+  if (visitsTableReady) return;
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS visits (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ts INTEGER NOT NULL,
+      page TEXT NOT NULL DEFAULT '/',
+      title TEXT NOT NULL DEFAULT '',
+      referrer TEXT NOT NULL DEFAULT '',
+      ip TEXT NOT NULL DEFAULT '',
+      country TEXT NOT NULL DEFAULT '',
+      region TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL DEFAULT '',
+      colo TEXT NOT NULL DEFAULT '',
+      timezone TEXT NOT NULL DEFAULT '',
+      asn TEXT NOT NULL DEFAULT '',
+      org TEXT NOT NULL DEFAULT '',
+      ua TEXT NOT NULL DEFAULT '',
+      device TEXT NOT NULL DEFAULT 'desktop',
+      lang TEXT NOT NULL DEFAULT '',
+      bot INTEGER NOT NULL DEFAULT 0
+    )`
+  ).run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_visits_ts ON visits(ts)').run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_visits_page ON visits(page)').run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_visits_ip ON visits(ip)').run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_visits_country ON visits(country)').run();
+  visitsTableReady = true;
+}
+
+function cleanVisitText(v, max) {
+  return String(v == null ? '' : v)
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+
+function detectDevice(ua) {
+  const u = String(ua || '').toLowerCase();
+  if (/bot|crawler|spider|slurp|bingpreview|facebookexternalhit|headless|curl|wget|python|scrapy/.test(u)) {
+    return { device: 'bot', bot: 1 };
+  }
+  if (/ipad|tablet/.test(u)) return { device: 'tablet', bot: 0 };
+  if (/mobi|iphone|android/.test(u)) return { device: 'mobile', bot: 0 };
+  return { device: 'desktop', bot: 0 };
+}
+
+async function recordVisit(request, env, url) {
+  try {
+    let body = {};
+    try {
+      const text = await request.text();
+      if (text && text.length <= 4096) body = JSON.parse(text);
+    } catch (e) {}
+
+    let page = cleanVisitText(body.page || '', 300);
+    if (page && !page.startsWith('/')) page = '/' + page;
+    page = (page.split('#')[0].split('?')[0] || '/').slice(0, 300);
+    page = page.replace(/\/index\.html$/i, '/') || '/';
+    if (page === '/visitors.html' || page === '/visitors') return new Response(null, { status: 204 });
+
+    await ensureVisitsTable(env);
+
+    const ua = cleanVisitText(request.headers.get('User-Agent') || '', 400);
+    const { device, bot } = detectDevice(ua);
+    const cf = request.cf || {};
+    const ip =
+      request.headers.get('CF-Connecting-IP') ||
+      (request.headers.get('X-Forwarded-For') || '').split(',')[0].trim() ||
+      request.headers.get('X-Real-IP') || '';
+    const referrer = cleanVisitText(body.ref || request.headers.get('Referer') || '', 500);
+
+    await env.DB.prepare(
+      `INSERT INTO visits (ts, page, title, referrer, ip, country, region, city, colo, timezone, asn, org, ua, device, lang, bot)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      Math.floor(Date.now() / 1000),
+      page || '/',
+      cleanVisitText(body.title || '', 200),
+      referrer,
+      cleanVisitText(ip, 64),
+      cleanVisitText(cf.country || request.headers.get('CF-IPCountry') || '', 8).toUpperCase(),
+      cleanVisitText(cf.region || '', 80),
+      cleanVisitText(cf.city || '', 80),
+      cleanVisitText(cf.colo || '', 16),
+      cleanVisitText(cf.timezone || '', 64),
+      cleanVisitText(cf.asn == null ? '' : cf.asn, 24),
+      cleanVisitText(cf.asOrganization || '', 120),
+      ua,
+      device,
+      cleanVisitText(body.lang || '', 20),
+      bot
+    ).run();
+
+    return new Response(null, { status: 204 });
+  } catch (e) {
+    console.error('[visit] record failed', e);
+    return json({ ok: false, error: 'record-failed' }, 500);
+  }
+}
+
+function safeKeyEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function csvCell(v) {
+  const s = String(v == null ? '' : v);
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function shanghaiTime(ts) {
+  try {
+    return new Date(ts * 1000).toLocaleString('zh-CN', {
+      timeZone: 'Asia/Shanghai', hour12: false,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+  } catch (e) {
+    return new Date(ts * 1000).toISOString();
+  }
+}
+
+async function getVisits(request, env, url) {
+  const expected = env.VISIT_ADMIN_KEY || '';
+  if (!expected) return json({ ok: false, error: 'admin-key-not-configured' }, 503);
+  const auth = request.headers.get('Authorization') || '';
+  const given = auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '';
+  if (!safeKeyEqual(given, expected)) return json({ ok: false, error: 'unauthorized' }, 401);
+
+  try {
+    await ensureVisitsTable(env);
+
+    const where = [];
+    const params = [];
+    const from = (url.searchParams.get('from') || '').trim();
+    const to = (url.searchParams.get('to') || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(from)) {
+      where.push('ts >= ?');
+      params.push(Math.floor(Date.parse(from + 'T00:00:00+08:00') / 1000));
+    } else {
+      const daysRaw = (url.searchParams.get('days') || '30').trim();
+      const days = daysRaw === 'all' ? 0 : Math.min(3650, Math.max(1, parseInt(daysRaw, 10) || 30));
+      if (days > 0) {
+        where.push('ts >= ?');
+        params.push(Math.floor(Date.now() / 1000) - days * 86400);
+      }
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(to)) {
+      where.push('ts <= ?');
+      params.push(Math.floor(Date.parse(to + 'T23:59:59+08:00') / 1000));
+    }
+
+    const page = (url.searchParams.get('page') || '').trim().slice(0, 120);
+    const country = (url.searchParams.get('country') || '').trim().toUpperCase().slice(0, 8);
+    const ip = (url.searchParams.get('ip') || '').trim().slice(0, 64);
+    const q = (url.searchParams.get('q') || '').trim().slice(0, 120);
+    const excludeBots = url.searchParams.get('excludeBots') === '1';
+
+    if (page) { where.push('page LIKE ?'); params.push('%' + page + '%'); }
+    if (country) { where.push('country = ?'); params.push(country); }
+    if (ip) { where.push('ip LIKE ?'); params.push('%' + ip + '%'); }
+    if (q) {
+      const like = '%' + q + '%';
+      where.push('(page LIKE ? OR title LIKE ? OR ip LIKE ? OR city LIKE ? OR region LIKE ? OR country LIKE ? OR referrer LIKE ? OR ua LIKE ?)');
+      params.push(like, like, like, like, like, like, like, like);
+    }
+    if (excludeBots) where.push('bot = 0');
+    const whereSql = where.length ? ' WHERE ' + where.join(' AND ') : '';
+
+    // 导出 CSV（最多 10000 行）
+    if (url.searchParams.get('format') === 'csv') {
+      const rows = await env.DB.prepare(
+        `SELECT ts, ip, country, region, city, page, title, referrer, device, lang, ua FROM visits${whereSql} ORDER BY ts DESC LIMIT 10000`
+      ).bind(...params).all();
+      const header = ['访问时间(北京时间)', 'IP', '国家', '地区', '城市', '访问页面', '页面标题', '来源', '设备', '语言', 'User-Agent'];
+      const lines = [header.join(',')];
+      for (const r of (rows.results || [])) {
+        lines.push([
+          shanghaiTime(r.ts), r.ip, r.country, r.region, r.city,
+          r.page, r.title, r.referrer, r.device, r.lang, r.ua
+        ].map(csvCell).join(','));
+      }
+      const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      return new Response('\ufeff' + lines.join('\r\n'), {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/csv; charset=utf-8',
+          'Content-Disposition': `attachment; filename="mustardseed-visits-${stamp}.csv"`,
+          'Cache-Control': 'no-store'
+        }
+      });
+    }
+
+    const summary = (await env.DB.prepare(
+      `SELECT COUNT(*) AS total, COUNT(DISTINCT ip) AS uniqueIps, COUNT(DISTINCT country) AS countries, COUNT(DISTINCT page) AS pages FROM visits${whereSql}`
+    ).bind(...params).first()) || {};
+
+    const dailyRes = await env.DB.prepare(
+      `SELECT date(ts, 'unixepoch', '+8 hours') AS day, COUNT(*) AS n FROM visits${whereSql} GROUP BY day ORDER BY day ASC`
+    ).bind(...params).all();
+
+    const topPagesRes = await env.DB.prepare(
+      `SELECT page, COUNT(*) AS n FROM visits${whereSql} GROUP BY page ORDER BY n DESC LIMIT 12`
+    ).bind(...params).all();
+
+    const topCountriesRes = await env.DB.prepare(
+      `SELECT country, COUNT(*) AS n FROM visits${whereSql} GROUP BY country ORDER BY n DESC LIMIT 12`
+    ).bind(...params).all();
+
+    const whereCitySql = where.length ? ' WHERE ' + where.join(' AND ') + " AND city <> ''" : " WHERE city <> ''";
+    const topCitiesRes = await env.DB.prepare(
+      `SELECT city, region, country, COUNT(*) AS n FROM visits${whereCitySql} GROUP BY city, region, country ORDER BY n DESC LIMIT 10`
+    ).bind(...params).all().catch(() => ({ results: [] }));
+
+    const limit = Math.min(500, Math.max(20, parseInt(url.searchParams.get('limit') || '100', 10) || 100));
+    const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10) || 0);
+
+    const listRes = await env.DB.prepare(
+      `SELECT id, ts, page, title, referrer, ip, country, region, city, colo, timezone, asn, org, ua, device, lang, bot
+       FROM visits${whereSql} ORDER BY ts DESC LIMIT ? OFFSET ?`
+    ).bind(...params, limit, offset).all();
+
+    return json({
+      ok: true,
+      summary: {
+        total: Number(summary.total || 0),
+        uniqueIps: Number(summary.uniqueIps || 0),
+        countries: Number(summary.countries || 0),
+        pages: Number(summary.pages || 0)
+      },
+      daily: dailyRes.results || [],
+      topPages: topPagesRes.results || [],
+      topCountries: topCountriesRes.results || [],
+      topCities: topCitiesRes.results || [],
+      items: listRes.results || [],
+      total: Number(summary.total || 0),
+      limit,
+      offset,
+      generatedAt: Math.floor(Date.now() / 1000)
+    });
+  } catch (e) {
+    console.error('[visits] query failed', e);
+    return json({ ok: false, error: 'query-failed' }, 500);
+  }
+}
 
 /* ==================== D1 数据表（自动建表，幂等） ==================== */
 let tableReady = false;
