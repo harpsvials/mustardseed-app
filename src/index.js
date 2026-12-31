@@ -393,12 +393,23 @@ function shanghaiTime(ts) {
   }
 }
 
-async function getVisits(request, env, url) {
+async function verifyVisitKey(env, given) {
   const expected = env.VISIT_ADMIN_KEY || '';
-  if (!expected) return json({ ok: false, error: 'admin-key-not-configured' }, 503);
+  if (expected) return safeKeyEqual(given, expected);
+  const salt = env.VISIT_ADMIN_SALT || '';
+  const hash = env.VISIT_ADMIN_HASH || '';
+  if (!salt || !hash) return null;
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + given));
+  const hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  return safeKeyEqual(hex, hash.toLowerCase());
+}
+
+async function getVisits(request, env, url) {
   const auth = request.headers.get('Authorization') || '';
   const given = auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '';
-  if (!safeKeyEqual(given, expected)) return json({ ok: false, error: 'unauthorized' }, 401);
+  const verified = await verifyVisitKey(env, given);
+  if (verified === null) return json({ ok: false, error: 'admin-key-not-configured' }, 503);
+  if (!verified) return json({ ok: false, error: 'unauthorized' }, 401);
 
   try {
     await ensureVisitsTable(env);

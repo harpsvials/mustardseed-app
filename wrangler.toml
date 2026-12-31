@@ -38,3 +38,6 @@ id = "b92e503b9b294159a158a0be73144b8f"
 # 抓到当天内容即写入，其余时点检测到没变化会自己跳过，不会重复覆盖。
 [triggers]
 crons = ["*/20 21-23,0 * * *", "0 4 * * *", "0 12 * * *"]
+[vars]
+VISIT_ADMIN_SALT = "1fe18b46fe077448ba3950026fb62304"
+VISIT_ADMIN_HASH = "0393bb00957168df42ce65c2b5af4283daf70fb8122c03a59f6839d35f09c3ac"
