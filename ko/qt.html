@@ -1156,6 +1156,6 @@ function walk(n){if(n.nodeType===3){if(n.nodeValue&&n.nodeValue.indexOf('年')>=
 else if(n.nodeType===1){if(n.tagName==='SCRIPT'||n.tagName==='STYLE')return;if(n.attributes)for(var i=0;i<n.attributes.length;i++){var a=n.attributes[i];if(a.value&&a.value.indexOf('年')>=0)a.value=rep(a.value);}for(var c=n.firstChild;c;c=c.nextSibling)walk(c);}}
 try{walk(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')walk(m.target);else for(var i=0;i<m.addedNodes.length;i++)walk(m.addedNodes[i]);});}).observe(document.body,{childList:true,subtree:true,characterData:true});}catch(e){}
 })();</script>
-<script src="/src/visit.js?v=2" defer></script>
+<script src="/src/visit.js?v=3" defer></script>
 </body>
 </html>
