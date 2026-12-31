@@ -77,6 +77,24 @@ button{cursor:pointer;}
 .c-bar{width:100%;max-width:20px;min-height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--soft),rgba(224,174,51,.45));transition:filter .18s;}
 .c-col:hover .c-bar{filter:brightness(1.22);}
 .c-lab{font-size:10px;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums;transform:rotate(-35deg);transform-origin:center;height:20px;line-height:20px;}
+.geo-panel{margin-bottom:18px;}
+.geo-share{display:grid;grid-template-columns:230px minmax(0,1fr);gap:30px;align-items:center;}
+.donut-wrap{position:relative;width:206px;height:206px;margin:0 auto;}
+.donut{width:100%;height:100%;transform:rotate(-90deg);overflow:visible;}
+.donut .track{fill:none;stroke:rgba(224,174,51,.11);stroke-width:26;}
+.donut .seg{fill:none;stroke-width:26;transition:stroke-width .18s,opacity .18s;}
+.donut .seg:hover{stroke-width:30;}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;}
+.donut-center b{font-family:var(--serif);font-size:30px;color:var(--soft);line-height:1.1;font-variant-numeric:tabular-nums;}
+.donut-center span{font-size:11px;color:var(--faint);margin-top:4px;letter-spacing:.08em;}
+.geo-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px;}
+.geo-item{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:3px 8px;align-items:center;font-size:12.5px;}
+.geo-dot{width:9px;height:9px;border-radius:50%;}
+.geo-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cream);}
+.geo-pct{color:var(--soft);font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;}
+.geo-sub{grid-column:2/4;font-size:11px;color:var(--faint);display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;}
+.geo-bar{grid-column:1/-1;height:4px;border-radius:99px;background:rgba(224,174,51,.12);overflow:hidden;}
+.geo-bar i{display:block;height:100%;border-radius:99px;}
 .empty{font-size:13px;color:var(--faint);padding:34px 0;text-align:center;}
 .rank{display:flex;flex-direction:column;gap:10px;}
 .rank-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:12.5px;}
@@ -109,11 +127,17 @@ tbody tr:last-child td{border-bottom:0;}
 .toast.show{opacity:1;transform:translate(-50%,0);}
 @media(max-width:960px){
   .cards{grid-template-columns:repeat(2,1fr);}
+  .geo-share{grid-template-columns:190px minmax(0,1fr);gap:20px;}
   .grid-2,.grid-3{grid-template-columns:1fr;}
   .f-days{grid-column:span 4;}.f-page{grid-column:span 8;}.f-country{grid-column:span 4;}.f-ip{grid-column:span 4;}.f-q{grid-column:span 4;}
 }
 @media(max-width:560px){
   .dash{padding:20px 14px 40px;}
+  .geo-share{grid-template-columns:1fr;gap:18px;}
+  .geo-legend{grid-template-columns:1fr;}
+  .donut-wrap{width:184px;height:184px;}
+  .geo-panel h2{flex-wrap:wrap;align-items:flex-start;gap:4px 12px;}
+  .geo-panel h2 small{text-align:left;}
   .cards{gap:10px;}
   .card{padding:14px 13px;}
   .card .v{font-size:24px;}
@@ -206,13 +230,20 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     </div>
   </div>
 
-  <div class="grid-3">
-    <div class="panel">
-      <h2>国家 / 地区分布</h2>
-      <div class="rank" id="topCountries"></div>
+  <div class="panel geo-panel">
+    <h2>国家 / 地区访客占比 <small id="geoHint">按独立访客（IP）计算</small></h2>
+    <div class="geo-share">
+      <div class="donut-wrap">
+        <svg class="donut" id="geoDonut" viewBox="0 0 200 200" role="img" aria-label="国家地区访客占比环形图"></svg>
+        <div class="donut-center"><b id="geoTotal">0</b><span>独立访客</span></div>
+      </div>
+      <div class="geo-legend" id="geoLegend"></div>
     </div>
+  </div>
+
+  <div class="grid-2">
     <div class="panel">
-      <h2>城市分布</h2>
+      <h2>城市 / 地区分布</h2>
       <div class="rank" id="topCities"></div>
     </div>
     <div class="panel">
@@ -220,6 +251,7 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
       <div class="note" style="text-align:left;margin:0;line-height:1.9;">
         每个页面加载时自动上报一次访问；<br>
         IP、国家、地区、城市、时间与访问页面均由 Worker 服务端记录；<br>
+        占比优先按独立访客（同一国家/地区去重 IP）计算，同时列出访问次数；<br>
         统计页不加入导航，也不在公开页面展示；<br>
         打开本页需在服务端校验访问密码。
       </div>
@@ -360,16 +392,15 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     renderRank($('topPages'), (data.topPages || []).map(function (x) {
       return { label: x.page || '/', n: x.n, title: x.page };
     }), '暂无页面访问记录');
-    renderRank($('topCountries'), (data.topCountries || []).map(function (x) {
-      return { label: x.country ? countryName(x.country) + '（' + x.country + '）' : '未知', n: x.n, title: x.country };
-    }), '暂无国家数据');
+    var countryShare = data.countryShare || [];
+    renderCountryShare(countryShare, s);
     renderRank($('topCities'), (data.topCities || []).map(function (x) {
       var loc = [x.city, x.region, x.country ? countryName(x.country) : ''].filter(Boolean).join(' · ');
       return { label: loc || '未知', n: x.n, title: loc };
     }), '暂无城市数据');
 
     var dl = $('countryList');
-    dl.innerHTML = (data.topCountries || []).filter(function (x) { return x.country; }).map(function (x) {
+    dl.innerHTML = (countryShare.length ? countryShare : (data.topCountries || [])).filter(function (x) { return x.country; }).map(function (x) {
       return '<option value="' + esc(x.country) + '">' + esc(countryName(x.country)) + '</option>';
     }).join('');
 
@@ -395,6 +426,69 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
       return '<div class="c-col" title="' + esc(d.day) + '：' + esc(d.n) + ' 次访问">' +
         '<div class="c-track"><div class="c-bar" style="height:' + h + '%"></div></div>' +
         '<div class="c-lab">' + esc(label) + '</div></div>';
+    }).join('');
+  }
+
+  function renderCountryShare(items, summary) {
+    var el = $('geoLegend');
+    var svg = $('geoDonut');
+    if (!items || !items.length) {
+      svg.innerHTML = '';
+      $('geoTotal').textContent = '0';
+      $('geoHint').textContent = '按独立访客（IP）计算';
+      el.innerHTML = '<div class="empty" style="grid-column:1/-1;">当前筛选范围暂无国家/地区数据</div>';
+      return;
+    }
+    var mapped = items.map(function (x) {
+      return {
+        code: x.country || '',
+        name: x.country ? countryName(x.country) : '未知',
+        visitors: Number(x.visitors || 0),
+        n: Number(x.n || 0)
+      };
+    }).filter(function (x) { return x.visitors > 0 || x.n > 0; });
+    mapped.sort(function (a, b) { return (b.visitors - a.visitors) || (b.n - a.n); });
+    var totalVisitors = mapped.reduce(function (s, x) { return s + x.visitors; }, 0);
+    var totalViews = mapped.reduce(function (s, x) { return s + x.n; }, 0);
+    if (!totalVisitors) totalVisitors = totalViews;
+    var top = mapped.slice(0, 7);
+    var rest = mapped.slice(7);
+    if (rest.length) {
+      var rv = 0, rn = 0;
+      rest.forEach(function (x) { rv += x.visitors; rn += x.n; });
+      top.push({ name: '其他 ' + rest.length + ' 个国家/地区', visitors: rv, n: rn, other: true });
+    }
+    var colors = ['#E0AE33', '#8FBF5F', '#D98E5A', '#F0C868', '#6FA8A0', '#C79A7A', '#A7B37C', '#7C8FA6'];
+    var C = 2 * Math.PI * 70;
+    var off = 0;
+    var circles = '<circle class="track" cx="100" cy="100" r="70"></circle>';
+    top.forEach(function (x, i) {
+      var frac = totalVisitors ? (x.visitors / totalVisitors) : 0;
+      var len = C * frac;
+      if (len > 0) {
+        var color = colors[i % colors.length];
+        var pct = frac * 100;
+        circles += '<circle class="seg" cx="100" cy="100" r="70" stroke="' + color + '" stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"><title>' +
+          esc(x.name + '：' + x.visitors + ' 位访客（' + pct.toFixed(1) + '%），' + x.n + ' 次访问') + '</title></circle>';
+      }
+      off += len;
+    });
+    svg.innerHTML = circles;
+    $('geoTotal').textContent = Number(summary.uniqueIps || totalVisitors).toLocaleString('zh-CN');
+    $('geoHint').textContent = '共 ' + mapped.length + ' 个国家/地区 · 按独立访客（IP）计算';
+    el.innerHTML = top.map(function (x, i) {
+      var color = colors[i % colors.length];
+      var frac = totalVisitors ? (x.visitors / totalVisitors) : 0;
+      var pct = frac * 100;
+      var pctText = (pct > 0 && pct < 0.1) ? '<0.1%' : pct.toFixed(1) + '%';
+      var label = x.other ? x.name : (x.name + (x.code ? '（' + x.code + '）' : ''));
+      return '<div class="geo-item" title="' + esc(label + '：' + x.visitors + ' 位访客 · ' + x.n + ' 次访问') + '">' +
+        '<span class="geo-dot" style="background:' + color + '"></span>' +
+        '<span class="geo-name">' + esc(label) + '</span>' +
+        '<span class="geo-pct">' + pctText + '</span>' +
+        '<span class="geo-sub"><span>' + esc(Number(x.visitors).toLocaleString('zh-CN')) + ' 位访客</span><span>' + esc(Number(x.n).toLocaleString('zh-CN')) + ' 次访问</span></span>' +
+        '<span class="geo-bar"><i style="width:' + Math.max(1, Math.round(frac * 100)) + '%;background:' + color + '"></i></span>' +
+      '</div>';
     }).join('');
   }
 

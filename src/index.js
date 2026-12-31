@@ -491,6 +491,10 @@ async function getVisits(request, env, url) {
       `SELECT country, COUNT(*) AS n FROM visits${whereSql} GROUP BY country ORDER BY n DESC LIMIT 12`
     ).bind(...params).all();
 
+    const countryShareRes = await env.DB.prepare(
+      `SELECT country, COUNT(*) AS n, COUNT(DISTINCT ip) AS visitors FROM visits${whereSql} GROUP BY country ORDER BY visitors DESC, n DESC LIMIT 250`
+    ).bind(...params).all();
+
     const whereCitySql = where.length ? ' WHERE ' + where.join(' AND ') + " AND city <> ''" : " WHERE city <> ''";
     const topCitiesRes = await env.DB.prepare(
       `SELECT city, region, country, COUNT(*) AS n FROM visits${whereCitySql} GROUP BY city, region, country ORDER BY n DESC LIMIT 10`
@@ -515,6 +519,7 @@ async function getVisits(request, env, url) {
       daily: dailyRes.results || [],
       topPages: topPagesRes.results || [],
       topCountries: topCountriesRes.results || [],
+      countryShare: countryShareRes.results || [],
       topCities: topCitiesRes.results || [],
       items: listRes.results || [],
       total: Number(summary.total || 0),
