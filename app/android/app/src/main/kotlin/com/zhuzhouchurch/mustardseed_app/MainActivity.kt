@@ -38,6 +38,20 @@ class MainActivity : FlutterActivity() {
                             result.error("settings_failed", e.message, null)
                         }
                     }
+                    "model" -> {
+                        try {
+                            val maker = Build.MANUFACTURER.trim()
+                                .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+                            val model = Build.MODEL.trim()
+                            val name = listOf(maker, model)
+                                .filter { it.isNotEmpty() && !it.equals("unknown", ignoreCase = true) }
+                                .distinct()
+                                .joinToString(" ")
+                            result.success(name)
+                        } catch (e: Exception) {
+                            result.error("model_failed", e.message, null)
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }

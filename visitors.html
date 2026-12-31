@@ -108,7 +108,7 @@ button{cursor:pointer;}
 .pager{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dim);}
 .pager .btn{height:32px;padding:0 11px;font-size:12px;}
 .table-scroll{overflow-x:auto;}
-table{width:100%;min-width:1140px;border-collapse:collapse;table-layout:fixed;}
+table{width:100%;min-width:1200px;border-collapse:collapse;table-layout:fixed;}
 th{font-size:11px;font-weight:500;color:var(--dim);text-align:left;letter-spacing:.05em;padding:11px 12px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.14);white-space:nowrap;}
 td{font-size:12.5px;padding:11px 12px;border-bottom:1px solid rgba(224,174,51,.09);vertical-align:top;color:var(--cream);word-break:break-word;}
 tbody tr:hover{background:rgba(224,174,51,.045);}
@@ -123,6 +123,8 @@ tbody tr:last-child td{border-bottom:0;}
 .tag.bot{border-color:rgba(226,119,107,.4);color:var(--danger);}
 .tag.origin{border-color:rgba(143,191,95,.35);color:var(--sprout);}
 .src-cell .tag{white-space:normal;word-break:break-all;overflow-wrap:anywhere;max-width:100%;line-height:1.45;border-radius:10px;}
+.tag.app{border-color:rgba(111,168,160,.5);color:#9ad3ca;}
+.app-cell .sub{word-break:break-all;}
 .note{font-size:11.5px;color:var(--faint);text-align:center;margin-top:20px;}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:rgba(0,0,0,.75);border:1px solid var(--line-strong);color:var(--cream);font-size:13px;padding:9px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;backdrop-filter:blur(20px);}
 .toast.show{opacity:1;transform:translate(-50%,0);}
@@ -253,6 +255,7 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
         每个页面加载时自动上报一次访问；<br>
         IP、国家、地区、城市、时间与访问页面均由 Worker 服务端记录；<br>
         设备型号、系统与浏览器版本优先读取浏览器 Client Hints，缺失时从 User-Agent 解析；<br>
+        App 访问会记录 App 版本与平台（Android / macOS / Windows），网页访问标记为网页版；<br>
         占比优先按独立访客（同一国家/地区去重 IP）计算，同时列出访问次数；<br>
         统计页不加入导航，也不在公开页面展示；<br>
         打开本页需在服务端校验访问密码。
@@ -272,10 +275,10 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     <div class="table-scroll">
       <table>
         <colgroup>
-          <col style="width:12%"><col style="width:10%"><col style="width:13%"><col style="width:17%"><col style="width:11%"><col style="width:12%"><col style="width:11%"><col style="width:14%">
+          <col style="width:11%"><col style="width:9%"><col style="width:12%"><col style="width:13%"><col style="width:10%"><col style="width:11%"><col style="width:9%"><col style="width:13%"><col style="width:12%">
         </colgroup>
         <thead>
-          <tr><th>访问时间（北京时间）</th><th>访客 IP</th><th>国家 / 地区 / 城市</th><th>访问页面</th><th>来源</th><th>设备型号</th><th>系统</th><th>浏览器版本</th></tr>
+          <tr><th>访问时间（北京时间）</th><th>访客 IP</th><th>国家 / 地区 / 城市</th><th>访问页面</th><th>来源</th><th>设备型号</th><th>系统</th><th>浏览器 / 客户端</th><th>App 版本 / 平台</th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
@@ -509,7 +512,7 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
   function renderRows(items) {
     var tb = $('rows');
     if (!items.length) {
-      tb.innerHTML = '<tr><td colspan="8"><div class="empty">当前筛选条件暂无访问记录</div></td></tr>';
+      tb.innerHTML = '<tr><td colspan="9"><div class="empty">当前筛选条件暂无访问记录</div></td></tr>';
       return;
     }
     tb.innerHTML = items.map(function (r) {
@@ -525,6 +528,10 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
       var pagePath = r.page || '/';
       var pageSafe = /^\//.test(pagePath) ? pagePath : '/';
       var titleAttr = [r.title, r.ua, r.org, r.asn ? 'AS' + r.asn : ''].filter(Boolean).join('\n');
+      var appPlatform = r.app_platform || '';
+      var appVersion = r.app_version || '';
+      var appPlatformLabel = { android: 'Android', macos: 'macOS', windows: 'Windows', ios: 'iOS', linux: 'Linux' }[appPlatform] || appPlatform || '网页版';
+      var appCls = appPlatform ? 'tag app' : 'tag origin';
       return '<tr>' +
         '<td title="' + esc(fmtTime(r.ts)) + '">' + esc(fmtTime(r.ts)) + '</td>' +
         '<td><span class="mono">' + esc(r.ip || '—') + '</span>' +
@@ -539,6 +546,8 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
         '<td><span>' + esc(r.os || '—') + '</span>' +
           (r.lang ? '<span class="sub">' + esc(r.lang) + '</span>' : '') + '</td>' +
         '<td title="' + esc(r.ua || '') + '"><span>' + esc(r.browser || '—') + '</span></td>' +
+        '<td class="app-cell"><span class="' + appCls + '">' + esc(appPlatformLabel) + '</span>' +
+          (appPlatform ? '<span class="sub">' + esc(appVersion || '版本未知') + '</span>' : '') + '</td>' +
       '</tr>';
     }).join('');
   }

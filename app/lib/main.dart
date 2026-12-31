@@ -14,6 +14,7 @@ import 'services/audio_controller.dart';
 import 'services/notice_fetcher.dart';
 import 'services/notification_service.dart';
 import 'services/update_checker.dart';
+import 'services/visit_reporter.dart';
 import 'widgets/music_player_bar.dart';
 
 /// 全局数据控制器：内置数据立即可用，GitHub 远程版本成功后热替换
@@ -66,6 +67,13 @@ class _MustardSeedAppState extends State<MustardSeedApp> {
     _controller.init().then((_) => _checkStartupDialogs());
     AppLocale.current.addListener(() => setState(() {}));
     _loadTheme();
+    VisitReporter.reportTab('home');
+  }
+
+  void _selectTab(int i) {
+    if (i == _tab) return;
+    setState(() => _tab = i);
+    VisitReporter.reportIndex(i);
   }
 
   /// 恢复持久化的主题选择；未选择时按设备本地时间自动决定（白天 6:00-17:59 浅色，夜晚深色）
@@ -181,7 +189,7 @@ class _MustardSeedAppState extends State<MustardSeedApp> {
             audio: _audio,
             usingRemote: _controller.usingRemote,
             tab: _tab,
-            onTab: (i) => setState(() => _tab = i),
+            onTab: _selectTab,
             onToggleTheme: _toggleTheme,
           );
         },

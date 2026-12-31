@@ -289,6 +289,8 @@ async function ensureVisitsTable(env) {
       model TEXT NOT NULL DEFAULT '',
       os TEXT NOT NULL DEFAULT '',
       browser TEXT NOT NULL DEFAULT '',
+      app_version TEXT NOT NULL DEFAULT '',
+      app_platform TEXT NOT NULL DEFAULT '',
       lang TEXT NOT NULL DEFAULT '',
       bot INTEGER NOT NULL DEFAULT 0
     )`
@@ -299,7 +301,9 @@ async function ensureVisitsTable(env) {
     for (const [col, ddl] of [
       ['model', "TEXT NOT NULL DEFAULT ''"],
       ['os', "TEXT NOT NULL DEFAULT ''"],
-      ['browser', "TEXT NOT NULL DEFAULT ''"]
+      ['browser', "TEXT NOT NULL DEFAULT ''"],
+      ['app_version', "TEXT NOT NULL DEFAULT ''"],
+      ['app_platform', "TEXT NOT NULL DEFAULT ''"]
     ]) {
       if (!existing.has(col)) {
         try { await env.DB.prepare(`ALTER TABLE visits ADD COLUMN ${col} ${ddl}`).run(); } catch (e) {}
@@ -419,13 +423,18 @@ function parseBrowserFromUA(ua) {
   return cleanVisitText(name + (ver ? ' ' + ver : ''), 80);
 }
 
-function normalizeHintOS(name, ver) {
+function normalizeHintOS(name, ver, isApp) {
   const n = cleanVisitText(name || '', 40);
   const vRaw = cleanVisitText(ver || '', 40);
   if (!n) return '';
   const low = n.toLowerCase();
   let v = trimVersion(vRaw, 4);
   if (/windows/.test(low)) {
+    if (isApp) {
+      // App 直接上报真实系统版本（如 11 / 10），不需要按 Chrome platformVersion 规则换算
+      v = trimVersion(vRaw, 3);
+      return 'Windows' + (v ? ' ' + v : '');
+    }
     // Chrome 的 platformVersion：Windows 11 为 13+（Windows 10 通常为 1-10）
     const major = parseInt((vRaw.match(/\d+/) || ['0'])[0], 10) || 0;
     if (major >= 13) v = '11';
@@ -445,7 +454,7 @@ function parseClientInfo(ua, body) {
   if (!model) model = parseModelFromUA(ua);
   else if (/^K$|^wv$|^Mobile$/i.test(model)) model = '';
 
-  let os = normalizeHintOS(b.osName || '', b.osVersion || '');
+  let os = normalizeHintOS(b.osName || '', b.osVersion || '', !!b.appPlatform);
   if (!os) os = parseOSFromUA(ua);
 
   let browser = '';
@@ -494,8 +503,20 @@ async function recordVisit(request, env, url) {
     await ensureVisitsTable(env);
 
     const ua = cleanVisitText(request.headers.get('User-Agent') || '', 400);
-    const { device, bot } = detectDevice(ua);
+    const uaDetected = detectDevice(ua);
+    const appVersion = cleanVisitText(body.appVersion || '', 60);
+    let appPlatform = cleanVisitText(body.appPlatform || '', 20).toLowerCase();
+    if (!/^(android|macos|windows|ios|linux)$/.test(appPlatform)) appPlatform = '';
+    const device = appPlatform
+      ? ((appPlatform === 'android' || appPlatform === 'ios') ? 'mobile' : 'desktop')
+      : uaDetected.device;
+    const bot = appPlatform ? 0 : uaDetected.bot;
     const clientInfo = parseClientInfo(ua, body);
+    if (appPlatform) {
+      if (!clientInfo.browser) clientInfo.browser = '芥菜种 App';
+      const appDefaultModel = appPlatform === 'android' ? 'Android 手机' : (appPlatform === 'macos' ? 'Mac' : (appPlatform === 'windows' ? 'Windows PC' : ''));
+      if (!clientInfo.model && appDefaultModel) clientInfo.model = appDefaultModel;
+    }
     const cf = request.cf || {};
     const ip =
       request.headers.get('CF-Connecting-IP') ||
@@ -504,8 +525,8 @@ async function recordVisit(request, env, url) {
     const referrer = cleanVisitText(body.ref || request.headers.get('Referer') || '', 500);
 
     await env.DB.prepare(
-      `INSERT INTO visits (ts, page, title, referrer, ip, country, region, city, colo, timezone, asn, org, ua, device, model, os, browser, lang, bot)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO visits (ts, page, title, referrer, ip, country, region, city, colo, timezone, asn, org, ua, device, model, os, browser, app_version, app_platform, lang, bot)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
       Math.floor(Date.now() / 1000),
       page || '/',
@@ -524,6 +545,8 @@ async function recordVisit(request, env, url) {
       clientInfo.model,
       clientInfo.os,
       clientInfo.browser,
+      appVersion,
+      appPlatform,
       cleanVisitText(body.lang || '', 20),
       bot
     ).run();
@@ -611,8 +634,8 @@ async function getVisits(request, env, url) {
     if (ip) { where.push('ip LIKE ?'); params.push('%' + ip + '%'); }
     if (q) {
       const like = '%' + q + '%';
-      where.push('(page LIKE ? OR title LIKE ? OR ip LIKE ? OR city LIKE ? OR region LIKE ? OR country LIKE ? OR referrer LIKE ? OR ua LIKE ? OR model LIKE ? OR os LIKE ? OR browser LIKE ?)');
-      params.push(like, like, like, like, like, like, like, like, like, like, like);
+      where.push('(page LIKE ? OR title LIKE ? OR ip LIKE ? OR city LIKE ? OR region LIKE ? OR country LIKE ? OR referrer LIKE ? OR ua LIKE ? OR model LIKE ? OR os LIKE ? OR browser LIKE ? OR app_version LIKE ? OR app_platform LIKE ?)');
+      params.push(like, like, like, like, like, like, like, like, like, like, like, like, like);
     }
     if (excludeBots) where.push('bot = 0');
     const whereSql = where.length ? ' WHERE ' + where.join(' AND ') : '';
@@ -620,15 +643,15 @@ async function getVisits(request, env, url) {
     // 导出 CSV（最多 10000 行）
     if (url.searchParams.get('format') === 'csv') {
       const rows = await env.DB.prepare(
-        `SELECT ts, ip, country, region, city, page, title, referrer, device, model, os, browser, lang, ua FROM visits${whereSql} ORDER BY ts DESC LIMIT 10000`
+        `SELECT ts, ip, country, region, city, page, title, referrer, device, model, os, browser, app_version, app_platform, lang, ua FROM visits${whereSql} ORDER BY ts DESC LIMIT 10000`
       ).bind(...params).all();
-      const header = ['访问时间(北京时间)', 'IP', '国家', '地区', '城市', '访问页面', '页面标题', '来源', '设备', '设备型号', '系统', '浏览器', '语言', 'User-Agent'];
+      const header = ['访问时间(北京时间)', 'IP', '国家', '地区', '城市', '访问页面', '页面标题', '来源', '设备', '设备型号', '系统', '浏览器', 'App平台', 'App版本', '语言', 'User-Agent'];
       const lines = [header.join(',')];
       for (const r0 of (rows.results || [])) {
         const r = withClientInfo(r0);
         lines.push([
           shanghaiTime(r.ts), r.ip, r.country, r.region, r.city,
-          r.page, r.title, r.referrer, r.device, r.model, r.os, r.browser, r.lang, r.ua
+          r.page, r.title, r.referrer, r.device, r.model, r.os, r.browser, r.app_platform, r.app_version, r.lang, r.ua
         ].map(csvCell).join(','));
       }
       const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -671,7 +694,7 @@ async function getVisits(request, env, url) {
     const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10) || 0);
 
     const listRes = await env.DB.prepare(
-      `SELECT id, ts, page, title, referrer, ip, country, region, city, colo, timezone, asn, org, ua, device, model, os, browser, lang, bot
+      `SELECT id, ts, page, title, referrer, ip, country, region, city, colo, timezone, asn, org, ua, device, model, os, browser, app_version, app_platform, lang, bot
        FROM visits${whereSql} ORDER BY ts DESC LIMIT ? OFFSET ?`
     ).bind(...params, limit, offset).all();
 
