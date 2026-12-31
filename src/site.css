@@ -1119,8 +1119,11 @@ body.reader-page main .prompt{font-size:calc(14px * var(--reader-ts));}
     -webkit-backdrop-filter:blur(20px) saturate(1.6);
     backdrop-filter:blur(20px) saturate(1.6);
     transform:translateZ(0);
-    pointer-events:none;
+    pointer-events:auto;
   }
+  .contact-row .contact-link,
+  .contact-row .ms-player,
+  .contact-row .ms-btn{pointer-events:auto;touch-action:manipulation;}
   html[data-theme="light"] .contact-row,
   html[data-theme="light"] .has-rd .contact-row{
     background:rgba(255,253,247,.56);
