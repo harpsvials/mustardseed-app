@@ -491,6 +491,13 @@ body.page-home,body.page-404,body.page-sermons,body.page-discussion{scroll-behav
 /* 防套框：信经条目框内经文引用不保留独立边框；见证附注融入所在段落框内 */
 .page-about .creed-item blockquote.verse{border:0;background:transparent;padding:8px 0 0;margin:10px 0 0;}
 .page-testimonies .t-note{border:0;background:transparent;padding:6px 0 0;margin:8px 0 0;color:var(--cream-dim);}
+/* 见证正文：字体样式与 QT 经文保持一致（宋体、700 字重），字号沿用原有各断点 */
+.page-testimonies .intro-para,
+.page-testimonies .t-text,
+.page-testimonies .t-closing{font-family:"Noto Serif SC","Songti SC",serif;font-weight:700;}
+.page-testimonies .t-text strong,
+.page-testimonies .intro-para strong,
+.page-testimonies .t-closing strong{font-weight:700;}
 /* 时间轴条目间原虚线分隔去掉（每段已有框） */
 .page-testimonies .tl-item + .tl-item{border-top:0;}
 /* 小屏：单列网格 */
