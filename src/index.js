@@ -153,6 +153,42 @@ window.I18N = {
 </html>
 `;
 
+
+/* ==================== 爬虫拦截（只挡恶意爬虫 / AI 采集，保留正常搜索收录） ==================== */
+const SEARCH_BOT_RE = /(?:Googlebot|Google-InspectionTool|Storebot-Google|AdsBot-Google|Mediapartners-Google|bingbot|BingPreview|msnbot|adidxbot|Baiduspider|YandexBot|YandexImages|Sogou web spider|Sogou Pic Spider|360Spider|HaosouSpider|DuckDuckBot|Applebot(?!-Extended)|Slurp|Exabot|Yeti\/|Daum|SeznamBot|Qwantify|MojeekBot|PetalBot|Bravebot)/i;
+const AI_BOT_RE = /(?:GPTBot|ChatGPT-User|ChatGPT-Agent|OAI-SearchBot|ClaudeBot|Claude-SearchBot|Claude-User|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|CCBot|Bytespider|Amazonbot|Applebot-Extended|Meta-ExternalAgent|Meta-ExternalFetcher|FacebookBot|cohere-ai|Diffbot|Omgilibot|Omgili|ImagesiftBot|YouBot|AI2Bot|Ai2Bot-Dolma|TimpiBot|Webzio-Extended|ICC-crawler|Kangaroo Bot|DataProvider|VelenPublicWebCrawler|QuillBot|StabilityBot|Deepcrawl|NeuralBot|PanguBot|ChatGLM|(?:Doubao|Qwen|Kimi|DeepSeek)(?:Bot|Spider|Crawler))/i;
+const SCRIPT_BOT_RE = /(?:curl\/|wget\/|python-requests|python-urllib|python\/|aiohttp|httpx|scrapy|go-http-client|java\/|libwww-perl|http\.rb|ruby\/|php\/|node-fetch|axios\/|undici|headlesschrome|phantomjs|selenium|puppeteer|playwright|masscan|zmap|zgrab|nmap|shodan|censys|acunetix|sqlmap|nikto|wpscan|dirbuster|gobuster|nuclei|feroxbuster|ffuf|mj12bot|ahrefsbot|semrushbot|dotbot|blexbot|dataforseobot|zoominfobot|barkrowler|linkpadbot)/i;
+const LINK_PREVIEW_RE = /(?:facebookexternalhit|Twitterbot|TelegramBot|WhatsApp|Discordbot|Slackbot|LinkedInBot|Pinterest|redditbot|Embedly|Quora Link Preview|SkypeUriPreview|vkShare|W3C_Validator|Google-PageRenderer|Feedly|Flipboard|Mastodon)/i;
+const GENERIC_BOT_RE = /(?:^|[\s;(])([a-z0-9_-]*(?:bot|crawler|spider))\/[0-9a-z._-]+/i;
+const SCANNER_PATH_RE = /^\/(?:wp-login\.php|wp-admin|wp-content|wp-includes|xmlrpc\.php|phpmyadmin|pma|admin\.php|cgi-bin|vendor\/|\.env|\.git|actuator|server-status|debug\.log)/i;
+
+function botBlockResponse(request, url) {
+  const ua = request.headers.get('User-Agent') || '';
+  const path = url.pathname || '/';
+  if (SEARCH_BOT_RE.test(ua)) return null;
+  if (AI_BOT_RE.test(ua)) return forbiddenBot('ai-bot');
+  if (SCANNER_PATH_RE.test(path)) return forbiddenBot('scanner-path');
+  // API 供站点与 App 使用，不用脚本 UA 规则误伤（AI 爬虫上面已单独拦截）
+  if (path.startsWith('/api/')) return null;
+  if (!ua) return forbiddenBot('empty-ua');
+  if (LINK_PREVIEW_RE.test(ua)) return null;
+  if (SCRIPT_BOT_RE.test(ua)) return forbiddenBot('automation-client');
+  if (GENERIC_BOT_RE.test(ua)) return forbiddenBot('generic-bot');
+  return null;
+}
+
+function forbiddenBot(reason) {
+  return new Response('Forbidden', {
+    status: 403,
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex, nofollow',
+      'X-Bot-Guard': reason
+    }
+  });
+}
+
 export default {
   // Cloudflare Cron Trigger：在北京时间 05:00–08:40 之间每 20 分钟跑一次，
   // 抓到当天内容就写进 KV，没更新就等下一个时间点重试。
@@ -165,6 +201,10 @@ export default {
 
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    // —— 恶意爬虫 / AI 采集拦截（正常搜索引擎白名单放行） ——
+    const botBlocked = botBlockResponse(request, url);
+    if (botBlocked) return botBlocked;
 
     // —— CORS：允许 App 内置页面（https://localhost）与第三方站点跨域调用 API ——
     if (request.method === 'OPTIONS') {
@@ -376,7 +416,13 @@ function parseOSFromUA(ua) {
     const m = u.match(/(?:CPU (?:iPhone )?OS|OS)\s+(\d+(?:[._]\d+)*)/i);
     const v = m ? trimVersion(m[1], 3) : '';
     const osName = /ipad/i.test(u) ? 'iPadOS' : 'iOS';
-    return osName + (v ? ' ' + v : '');
+    // Safari 26+ 会把 UA 里的系统版本冻结为 18.6/18.7，真实的 iOS 版本可从 Safari 的 Version/ 取
+    const isSafari = /Safari\//.test(u) && !/(?:CriOS|FxiOS|EdgiOS|EdgA|OPiOS)\//.test(u);
+    const svm = isSafari ? u.match(/Version\/(\d+(?:\.\d+)*)/i) : null;
+    const sv = svm ? trimVersion(svm[1], 3) : '';
+    const svMajor = sv ? parseInt(sv.split('.')[0], 10) : 0;
+    const fixedV = (sv && svMajor >= 26 && /^18\.(?:6|7)$/.test(v)) ? sv : v;
+    return osName + (fixedV ? ' ' + fixedV : '');
   }
   if (/harmonyos/i.test(u)) {
     const m = u.match(/HarmonyOS\s*(\d+(?:\.\d+)*)?/i);
@@ -478,6 +524,11 @@ function withClientInfo(row) {
   let os = row.os || (info ? info.os : '');
   // 旧记录里同样可能存了被浏览器冻结的 macOS 10.15.7，展示时去掉不准确的版本号
   if (/^macOS 10\.15(\.\d+)?$/i.test(os)) os = 'macOS';
+  // Safari 26+ 旧记录里存的 iOS 18.6/18.7 也是冻结值，按 UA 重算真实版本
+  if (/^iOS 18\.(?:6|7)$/i.test(os)) {
+    const fixedOs = parseOSFromUA(row.ua || '');
+    if (/^iOS \d/.test(fixedOs) && !/^iOS 18\.(?:6|7)$/i.test(fixedOs)) os = fixedOs;
+  }
   return {
     ...row,
     model: row.model || (info ? info.model : ''),

@@ -1,8 +1,150 @@
-# 屏蔽百度搜索爬虫
+# 正常搜索引擎：允许 Google、必应、百度等收录
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 User-agent: Baiduspider
+Allow: /
+
+User-agent: YandexBot
+Allow: /
+
+User-agent: Sogou web spider
+Allow: /
+
+User-agent: 360Spider
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# 屏蔽 AI 训练 / AI 搜索采集爬虫
+User-agent: GPTBot
 Disallow: /
 
-# 其他搜索引擎（Google、Bing、Yandex、搜狗、360 等）完全开放
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: OAI-SearchBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: PerplexityBot
+Disallow: /
+
+User-agent: Perplexity-User
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: Meta-ExternalFetcher
+Disallow: /
+
+User-agent: FacebookBot
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: Omgilibot
+Disallow: /
+
+User-agent: ImagesiftBot
+Disallow: /
+
+User-agent: AI2Bot
+Disallow: /
+
+User-agent: AI2Bot-Dolma
+Disallow: /
+
+User-agent: TimpiBot
+Disallow: /
+
+User-agent: Webzio-Extended
+Disallow: /
+
+User-agent: ICC-crawler
+Disallow: /
+
+User-agent: Kangaroo Bot
+Disallow: /
+
+User-agent: DataProvider
+Disallow: /
+
+User-agent: VelenPublicWebCrawler
+Disallow: /
+
+User-agent: QuillBot
+Disallow: /
+
+User-agent: StabilityBot
+Disallow: /
+
+User-agent: Deepcrawl
+Disallow: /
+
+User-agent: NeuralBot
+Disallow: /
+
+User-agent: PanguBot
+Disallow: /
+
+User-agent: ChatGLM
+Disallow: /
+
+User-agent: DoubaoBot
+Disallow: /
+
+User-agent: QwenBot
+Disallow: /
+
+User-agent: KimiBot
+Disallow: /
+
+User-agent: DeepSeekBot
+Disallow: /
+
+# 其他正常访客与未列出的搜索引擎默认放行
 User-agent: *
 Allow: /
 
