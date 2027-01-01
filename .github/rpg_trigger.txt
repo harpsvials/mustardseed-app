@@ -1,1 +1,1 @@
-trigger 2027-01-01 rpg update
+trigger 2 2027-01-01 rpg update
