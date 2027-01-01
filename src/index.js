@@ -644,6 +644,63 @@ async function verifyVisitKey(env, given) {
   return safeKeyEqual(hex, hash.toLowerCase());
 }
 
+function buildDailyRegions(rows) {
+  const days = new Map();
+  for (const r of rows || []) {
+    const day = r.day || '';
+    if (!day) continue;
+    const n = Number(r.n || 0);
+    const ipKey = r.ip || 'unknown';
+    if (!days.has(day)) days.set(day, { day, visits: 0, ips: new Set(), regions: new Map() });
+    const d = days.get(day);
+    d.visits += n;
+    d.ips.add(ipKey);
+    const locKey = [r.country || '', r.region || '', r.city || ''].join('\u001f');
+    if (!d.regions.has(locKey)) {
+      d.regions.set(locKey, {
+        country: r.country || '', region: r.region || '', city: r.city || '',
+        visits: 0, ips: new Set(), pages: new Map()
+      });
+    }
+    const loc = d.regions.get(locKey);
+    loc.visits += n;
+    loc.ips.add(ipKey);
+    const page = r.page || '/';
+    if (!loc.pages.has(page)) {
+      loc.pages.set(page, { page, title: r.title || '', visits: 0, ips: new Set() });
+    }
+    const pg = loc.pages.get(page);
+    pg.visits += n;
+    if (!pg.title && r.title) pg.title = r.title;
+    pg.ips.add(ipKey);
+  }
+  const byVisitorsThenVisits = (a, b) => (b.ips.size - a.ips.size) || (b.visits - a.visits);
+  return Array.from(days.values())
+    .sort((a, b) => b.day.localeCompare(a.day))
+    .map((d) => ({
+      day: d.day,
+      visitors: d.ips.size,
+      visits: d.visits,
+      regions: Array.from(d.regions.values())
+        .sort(byVisitorsThenVisits)
+        .map((loc) => ({
+          country: loc.country,
+          region: loc.region,
+          city: loc.city,
+          visitors: loc.ips.size,
+          visits: loc.visits,
+          pages: Array.from(loc.pages.values())
+            .sort((a, b) => (b.visits - a.visits) || (b.ips.size - a.ips.size) || a.page.localeCompare(b.page))
+            .map((pg) => ({
+              page: pg.page,
+              title: pg.title,
+              visitors: pg.ips.size,
+              visits: pg.visits
+            }))
+        }))
+    }));
+}
+
 async function getVisits(request, env, url) {
   const auth = request.headers.get('Authorization') || '';
   const given = auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '';
@@ -741,6 +798,13 @@ async function getVisits(request, env, url) {
       `SELECT city, region, country, COUNT(*) AS n FROM visits${whereCitySql} GROUP BY city, region, country ORDER BY n DESC LIMIT 10`
     ).bind(...params).all().catch(() => ({ results: [] }));
 
+    const dailyRegionRows = await env.DB.prepare(
+      `SELECT date(ts, 'unixepoch', '+8 hours') AS day, ip, country, region, city, page, MAX(title) AS title, COUNT(*) AS n
+       FROM visits${whereSql}
+       GROUP BY day, ip, country, region, city, page
+       ORDER BY day DESC`
+    ).bind(...params).all().catch(() => ({ results: [] }));
+
     const limit = Math.min(500, Math.max(20, parseInt(url.searchParams.get('limit') || '100', 10) || 100));
     const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10) || 0);
 
@@ -762,6 +826,7 @@ async function getVisits(request, env, url) {
       topCountries: topCountriesRes.results || [],
       countryShare: countryShareRes.results || [],
       topCities: topCitiesRes.results || [],
+      dailyRegions: buildDailyRegions(dailyRegionRows.results || []),
       items: (listRes.results || []).map(withClientInfo),
       total: Number(summary.total || 0),
       limit,

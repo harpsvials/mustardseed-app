@@ -103,6 +103,29 @@ button{cursor:pointer;}
 .rank-row .n{color:var(--soft);font-variant-numeric:tabular-nums;font-weight:500;}
 .rank-row .bar{grid-column:1/-1;height:5px;border-radius:99px;background:rgba(224,174,51,.13);overflow:hidden;}
 .rank-row .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mustard),var(--sprout));}
+.day-panel{margin-bottom:18px;}
+.day-list{display:flex;flex-direction:column;gap:10px;}
+.day-card{background:rgba(0,0,0,.16);border:1px solid rgba(224,174,51,.16);border-radius:12px;overflow:hidden;}
+.day-card summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;transition:background .18s;}
+.day-card summary::-webkit-details-marker{display:none;}
+.day-card summary:hover{background:rgba(224,174,51,.05);}
+.day-date{font-family:var(--serif);font-size:13.5px;color:var(--soft);letter-spacing:.03em;display:inline-flex;align-items:center;gap:7px;}
+.day-date::before{content:"▸";font-size:11px;color:var(--faint);transition:transform .18s;}
+.day-card[open] .day-date::before{content:"▾";color:var(--mustard);}
+.day-sum{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums;}
+.day-sum b{color:var(--soft);font-weight:700;}
+.day-body{border-top:1px solid rgba(224,174,51,.1);padding:2px 14px 12px;}
+.loc-row{padding:10px 0;border-bottom:1px dashed rgba(224,174,51,.12);}
+.loc-row:last-child{border-bottom:0;padding-bottom:0;}
+.loc-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-size:12.5px;}
+.loc-name{color:var(--cream);}
+.loc-meta{font-size:11.5px;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.loc-pages{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
+.page-pill{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 6px;padding:4px 8px;border-radius:8px;border:1px solid rgba(224,174,51,.22);background:rgba(224,174,51,.05);color:var(--cream);font-size:11px;text-decoration:none;max-width:100%;line-height:1.35;}
+.page-pill:hover{border-color:var(--mustard);color:var(--soft);}
+.page-pill .p-path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px;}
+.page-pill .p-title{color:var(--dim);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px;}
+.page-pill .p-n{color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums;}
 .table-panel{padding:0;overflow:hidden;}
 .table-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid var(--line);}
 .table-head h2{margin:0;}
@@ -262,6 +285,11 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
         打开本页需在服务端校验访问密码。
       </div>
     </div>
+  </div>
+
+  <div class="panel day-panel">
+    <h2>每日地区访客与访问页面 <small>按北京时间 · 访客按独立 IP 去重</small></h2>
+    <div class="day-list" id="dailyRegions"></div>
   </div>
 
   <div class="panel table-panel">
@@ -476,6 +504,7 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
       return '<option value="' + esc(x.country) + '">' + esc(countryName(x.country)) + '</option>';
     }).join('');
 
+    renderDailyRegions(data.dailyRegions || []);
     renderRows(data.items || []);
     var start = state.total ? state.offset + 1 : 0;
     var end = Math.min(state.offset + state.limit, state.total);
@@ -561,6 +590,42 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
         '<span class="geo-sub"><span>' + esc(Number(x.visitors).toLocaleString('zh-CN')) + ' 位访客</span><span>' + esc(Number(x.n).toLocaleString('zh-CN')) + ' 次访问</span></span>' +
         '<span class="geo-bar"><i style="width:' + Math.max(1, Math.round(frac * 100)) + '%;background:' + color + '"></i></span>' +
       '</div>';
+    }).join('');
+  }
+
+
+  function renderDailyRegions(items) {
+    var el = $('dailyRegions');
+    if (!items || !items.length) { el.innerHTML = '<div class="empty">当前筛选范围暂无每日地区数据</div>'; return; }
+    el.innerHTML = items.map(function (d, idx) {
+      var regions = (d.regions || []).map(function (loc) {
+        var parts = [];
+        [countryName(loc.country), regionName(loc.country, loc.region), cityName(loc.country, loc.city)].forEach(function (v) {
+          if (v && parts.indexOf(v) === -1) parts.push(v);
+        });
+        var locName = parts.join(' · ') || '未知地区';
+        var locMeta = Number(loc.visitors || 0).toLocaleString('zh-CN') + ' 位访客 · ' + Number(loc.visits || 0).toLocaleString('zh-CN') + ' 次访问';
+        var pages = (loc.pages || []).map(function (pg) {
+          var pagePath = pg.page || '/';
+          var pageHref = /^\//.test(pagePath) ? pagePath : '/';
+          var pageTitle = pg.title || '';
+          var countText = Number(pg.visitors || 0).toLocaleString('zh-CN') + '人 / ' + Number(pg.visits || 0).toLocaleString('zh-CN') + '次';
+          var tip = [pagePath, pageTitle, Number(pg.visitors || 0) + ' 位访客', Number(pg.visits || 0) + ' 次访问'].filter(Boolean).join(' · ');
+          return '<a class="page-pill" href="' + esc(pageHref) + '" target="_blank" rel="noopener" title="' + esc(tip) + '">' +
+            '<span class="p-path">' + esc(pagePath) + '</span>' +
+            (pageTitle && pageTitle !== pagePath ? '<span class="p-title">' + esc(pageTitle) + '</span>' : '') +
+            '<span class="p-n">' + esc(countText) + '</span></a>';
+        }).join('');
+        return '<div class="loc-row"><div class="loc-head"><span class="loc-name">' + esc(locName) + '</span>' +
+          '<span class="loc-meta">' + esc(locMeta) + '</span></div>' +
+          '<div class="loc-pages">' + (pages || '<span class="empty" style="padding:0;">暂无页面记录</span>') + '</div></div>';
+      }).join('');
+      var sum = '<span>独立访客 <b>' + esc(Number(d.visitors || 0).toLocaleString('zh-CN')) + '</b></span>' +
+        '<span>访问次数 <b>' + esc(Number(d.visits || 0).toLocaleString('zh-CN')) + '</b></span>' +
+        '<span>地区 <b>' + esc(Number((d.regions || []).length).toLocaleString('zh-CN')) + '</b></span>';
+      return '<details class="day-card"' + (idx === 0 ? ' open' : '') + '>' +
+        '<summary><span class="day-date">' + esc(d.day || '') + '</span><span class="day-sum">' + sum + '</span></summary>' +
+        '<div class="day-body">' + (regions || '<div class="empty">当日暂无地区数据</div>') + '</div></details>';
     }).join('');
   }
 
