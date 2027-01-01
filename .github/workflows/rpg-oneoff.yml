@@ -1,0 +1,65 @@
+name: RPG One-off 0101
+
+on:
+  push:
+    paths:
+      - '.github/rpg_trigger.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Update RPG 0101
+        run: |
+          set -e
+          mkdir -p images/rpg
+          curl -sSL --fail --max-time 90 'https://wsrv.nl/?url=www.rpg-move.tw/wp-content/uploads/daily_0101-1.jpg&n=-1' -o images/rpg/daily_20270101-1.jpg
+          curl -sSL --fail --max-time 90 'https://wsrv.nl/?url=www.rpg-move.tw/wp-content/uploads/daily_0101-2.jpg&n=-1' -o images/rpg/daily_20270101-2.jpg
+          test "$(stat -c%s images/rpg/daily_20270101-1.jpg)" -gt 50000
+          test "$(stat -c%s images/rpg/daily_20270101-2.jpg)" -gt 50000
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timezone, timedelta
+          p = 'rpg-data.json'
+          d = json.load(open(p, encoding='utf-8'))
+          items = {i['date']: i for i in d.get('items', [])}
+          items['2027-01-01'] = {
+              'date': '2027-01-01',
+              'dateLabel': '2027年1月1日',
+              'weekday': '星期五',
+              'verseImage': 'daily_20270101-1.jpg',
+              'verseImageUrl': 'https://harpsvials.github.io/mustardseed-app/images/rpg/daily_20270101-1.jpg',
+              'prayerImage': 'daily_20270101-2.jpg',
+              'prayerImageUrl': 'https://harpsvials.github.io/mustardseed-app/images/rpg/daily_20270101-2.jpg',
+              'sourceUrl': 'https://www.rpg-move.tw/daily0101/',
+              'title': '每日经文0101 - RPG复兴祷告总动员',
+          }
+          keep = sorted(items.values(), key=lambda x: x['date'], reverse=True)[:7]
+          names = set()
+          for it in keep:
+              for k in ('verseImage', 'prayerImage'):
+                  if it.get(k):
+                      names.add(it[k])
+          for f in os.listdir('images/rpg'):
+              if f.endswith('.jpg') and f not in names:
+                  os.remove(os.path.join('images/rpg', f))
+          now = datetime.now(timezone.utc) + timedelta(hours=8)
+          d['updated'] = now.strftime('%Y-%m-%d %H:%M')
+          d['updatedLabel'] = '%d年%d月%d日 %s' % (now.year, now.month, now.day, now.strftime('%H:%M'))
+          d['items'] = keep
+          with open(p, 'w', encoding='utf-8') as f:
+              json.dump(d, f, ensure_ascii=False, indent=2)
+              f.write('\n')
+          PY
+          git config user.name "qt-snapshot-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git pull --rebase origin main
+          git add rpg-data.json images/rpg
+          git commit -m "chore(qt): 补更新 RPG 每日经文 2027-01-01 [skip ci]"
+          git push
