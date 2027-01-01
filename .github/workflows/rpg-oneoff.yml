@@ -13,8 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - name: Update RPG 0101
         run: |
           set -e
@@ -59,7 +57,6 @@ jobs:
           PY
           git config user.name "qt-snapshot-bot"
           git config user.email "actions@users.noreply.github.com"
-          git pull --rebase origin main
           git add rpg-data.json images/rpg
           git commit -m "chore(qt): 补更新 RPG 每日经文 2027-01-01 [skip ci]"
           git push
