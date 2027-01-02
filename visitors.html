@@ -114,20 +114,20 @@ button{cursor:pointer;}
 .region-active-name{font-family:var(--serif);font-size:13.5px;color:var(--soft);}
 .region-active-meta{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums;}
 .region-table-wrap{overflow-x:auto;border:1px solid rgba(224,174,51,.16);border-top:0;border-radius:0 0 10px 10px;background:rgba(0,0,0,.12);}
-.region-grid{min-width:760px;}
-.region-row{display:grid;grid-template-columns:minmax(220px,2.2fr) 86px 86px 118px minmax(120px,1fr);gap:10px;align-items:center;padding:9px 12px;border-bottom:1px dashed rgba(224,174,51,.12);font-size:12.5px;}
+.region-grid{min-width:1080px;}
+.region-row{display:grid;grid-template-columns:136px minmax(190px,1.8fr) 124px 128px 112px 132px 138px;gap:10px;align-items:start;padding:9px 10px;border-bottom:1px dashed rgba(224,174,51,.12);font-size:12.5px;}
 .region-row:last-child{border-bottom:0;}
-.region-row.head{font-size:11px;color:var(--faint);letter-spacing:.04em;border-bottom:1px solid var(--line);background:rgba(0,0,0,.12);}
+.region-row.head{font-size:11px;color:var(--faint);letter-spacing:.04em;border-bottom:1px solid var(--line);background:rgba(0,0,0,.12);align-items:center;}
 .region-row .rg-page{min-width:0;}
 .region-row .rg-page a{color:var(--cream);text-decoration:none;border-bottom:1px dotted rgba(224,174,51,.45);word-break:break-all;}
 .region-row .rg-page a:hover{color:var(--soft);}
 .region-row .rg-title{display:block;font-size:11px;color:var(--faint);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.region-row .rg-num{text-align:right;font-variant-numeric:tabular-nums;color:var(--cream);}
-.region-row .rg-num b{color:var(--soft);}
-.region-row .rg-time{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums;}
-.region-row .rg-share{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;}
-.region-row .rg-bar{flex:1;height:5px;border-radius:99px;background:rgba(224,174,51,.13);overflow:hidden;}
-.region-row .rg-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mustard),var(--sprout));}
+.region-row .rg-time{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums;line-height:1.5;}
+.region-row .rg-ip{font-size:11.5px;line-height:1.5;min-width:0;word-break:break-all;}
+.region-row .rg-ip .mono{font-size:11.5px;}
+.region-row .rg-device,.region-row .rg-os,.region-row .rg-browser,.region-row .rg-app{min-width:0;line-height:1.45;word-break:break-word;}
+.region-row .rg-browser{font-size:12px;}
+.region-row .rg-device .sub,.region-row .rg-ip .sub,.region-row .rg-app .sub{font-size:10.5px;}
 .day-panel{margin-bottom:18px;}
 .day-list{display:flex;flex-direction:column;gap:10px;}
 .day-card{background:rgba(0,0,0,.16);border:1px solid rgba(224,174,51,.16);border-radius:12px;overflow:hidden;}
@@ -585,7 +585,7 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
       return '<option value="' + esc(x.country) + '">' + esc(countryName(x.country)) + '</option>';
     }).join('');
 
-    renderTodayRegions(data.dailyRegions || []);
+    renderTodayRegions(data.todayVisits);
     renderDailyRegions(data.dailyRegions || []);
     renderRows(data.items || []);
     var start = state.total ? state.offset + 1 : 0;
@@ -699,15 +699,30 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
   function regionLocKey(loc) {
     return [loc.country || '', loc.region || '', loc.city || ''].join('|');
   }
-  function renderTodayRegions(dailyRegions) {
+  function renderTodayRegions(todayVisits) {
     var tabsEl = $('todayRegionTabs'), detailEl = $('todayRegionDetail'), dateEl = $('todayRegionDate');
     var today = todayBeijing();
     dateEl.textContent = today + '（北京时间）· 选择地区查看';
-    var day = null;
-    (dailyRegions || []).forEach(function (d) { if (d && d.day === today) day = d; });
-    var regions = day && day.regions ? day.regions.slice() : [];
+    var visits = Array.isArray(todayVisits) ? todayVisits.slice() : [];
+    visits.sort(function (a, b) { return Number(b.ts || 0) - Number(a.ts || 0); });
+    var regMap = {}, regions = [];
+    visits.forEach(function (r) {
+      var key = regionLocKey(r);
+      var loc = regMap[key];
+      if (!loc) {
+        loc = regMap[key] = { key: key, country: r.country || '', region: r.region || '', city: r.city || '', visits: [], ips: {}, pages: {} };
+        regions.push(loc);
+      }
+      loc.visits.push(r);
+      if (r.ip) loc.ips[r.ip] = 1;
+      if (r.page) loc.pages[r.page] = 1;
+    });
+    regions.forEach(function (loc) {
+      loc.visitorCount = Object.keys(loc.ips).length;
+      loc.pageCount = Object.keys(loc.pages).length;
+    });
     regions.sort(function (a, b) {
-      return (Number(b.visitors || 0) - Number(a.visitors || 0)) || (Number(b.visits || 0) - Number(a.visits || 0));
+      return (b.visitorCount - a.visitorCount) || (b.visits.length - a.visits.length) || regionDisplayName(a).localeCompare(regionDisplayName(b));
     });
     if (!regions.length) {
       tabsEl.innerHTML = '';
@@ -716,39 +731,45 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     }
     var activeKey = state.todayRegionKey;
     var active = null;
-    regions.forEach(function (loc) { if (regionLocKey(loc) === activeKey) active = loc; });
-    if (!active) { active = regions[0]; activeKey = regionLocKey(active); state.todayRegionKey = activeKey; }
+    regions.forEach(function (loc) { if (loc.key === activeKey) active = loc; });
+    if (!active) { active = regions[0]; activeKey = active.key; state.todayRegionKey = activeKey; }
     tabsEl.innerHTML = regions.map(function (loc) {
-      var key = regionLocKey(loc);
-      var isActive = key === activeKey;
-      return '<button type="button" class="region-tab' + (isActive ? ' active' : '') + '" data-region-key="' + esc(key) + '" aria-pressed="' + (isActive ? 'true' : 'false') + '">' +
+      var isActive = loc.key === activeKey;
+      return '<button type="button" class="region-tab' + (isActive ? ' active' : '') + '" data-region-key="' + esc(loc.key) + '" aria-pressed="' + (isActive ? 'true' : 'false') + '">' +
         '<span>' + esc(regionDisplayName(loc)) + '</span>' +
-        '<span class="rt-n">' + esc(Number(loc.visitors || 0).toLocaleString('zh-CN')) + ' 位访客 / ' + esc(Number(loc.visits || 0).toLocaleString('zh-CN')) + ' 次</span></button>';
+        '<span class="rt-n">' + esc(Number(loc.visitorCount).toLocaleString('zh-CN')) + ' 位访客 / ' + esc(Number(loc.visits.length).toLocaleString('zh-CN')) + ' 次</span></button>';
     }).join('');
-    var pages = (active.pages || []).slice().sort(function (a, b) {
-      return (Number(b.visits || 0) - Number(a.visits || 0)) || (Number(b.visitors || 0) - Number(a.visitors || 0)) || String(a.page || '').localeCompare(String(b.page || ''));
-    });
-    var totalVisits = pages.reduce(function (sum, pg) { return sum + Number(pg.visits || 0); }, 0) || Number(active.visits || 0) || 1;
-    var rows = pages.map(function (pg) {
-      var pagePath = pg.page || '/';
+    var appMap = { android: 'Android', macos: 'macOS', windows: 'Windows', ios: 'iOS', linux: 'Linux' };
+    var devMap = { mobile: '手机', desktop: '桌面', tablet: '平板', bot: '爬虫' };
+    var rows = active.visits.map(function (r) {
+      var pagePath = r.page || '/';
       var pageHref = /^\//.test(pagePath) ? pagePath : '/';
-      var title = pg.title || '';
-      var pct = totalVisits ? (Number(pg.visits || 0) / totalVisits * 100) : 0;
-      var pctText = (pct > 0 && pct < 0.1) ? '<0.1%' : pct.toFixed(1) + '%';
+      var title = r.title || '';
+      var devLabel = devMap[r.device] || r.device || '未知';
+      var devCls = (r.device === 'bot' || Number(r.bot) === 1) ? 'tag bot' : 'tag';
+      var appPlatform = r.app_platform || '';
+      var appVersion = r.app_version || '';
+      var appPlatformLabel = appMap[appPlatform] || appPlatform || '网页版';
+      var appCls = appPlatform ? 'tag app' : 'tag origin';
       return '<div class="region-row">' +
+        '<div class="rg-time" title="' + esc(fmtTime(r.ts)) + '">' + esc(fmtShortTime(r.ts)) + '</div>' +
         '<div class="rg-page"><a href="' + esc(pageHref) + '" target="_blank" rel="noopener">' + esc(pagePath) + '</a>' +
           (title && title !== pagePath ? '<span class="rg-title" title="' + esc(title) + '">' + esc(title) + '</span>' : '') + '</div>' +
-        '<div class="rg-num">' + esc(Number(pg.visitors || 0).toLocaleString('zh-CN')) + '</div>' +
-        '<div class="rg-num"><b>' + esc(Number(pg.visits || 0).toLocaleString('zh-CN')) + '</b></div>' +
-        '<div class="rg-time" title="' + esc(pg.lastTs ? fmtTime(pg.lastTs) : '') + '">' + esc(pg.lastTs ? fmtShortTime(pg.lastTs) : '—') + '</div>' +
-        '<div class="rg-share"><span class="rg-bar"><i style="width:' + Math.max(2, Math.round(pct)) + '%"></i></span><span>' + esc(pctText) + '</span></div>' +
+        '<div class="rg-ip"><span class="mono">' + esc(r.ip || '—') + '</span>' +
+          (r.org ? '<span class="sub" title="' + esc(r.org) + '">' + esc(r.org) + '</span>' : '') + '</div>' +
+        '<div class="rg-device"><span class="' + devCls + '">' + esc(devLabel) + '</span>' +
+          '<span class="sub">' + esc(r.model || '—') + '</span></div>' +
+        '<div class="rg-os">' + esc(fixOS(r) || '—') + '</div>' +
+        '<div class="rg-browser" title="' + esc(r.ua || '') + '">' + esc(r.browser || '—') + '</div>' +
+        '<div class="rg-app"><span class="' + appCls + '">' + esc(appPlatformLabel) + '</span>' +
+          (appPlatform ? '<span class="sub">' + esc(appVersion || '版本未知') + '</span>' : '') + '</div>' +
       '</div>';
     }).join('');
     detailEl.innerHTML = '<div class="region-active-head"><span class="region-active-name">' + esc(regionDisplayName(active)) + '</span>' +
-      '<span class="region-active-meta">' + esc(Number(active.visitors || 0).toLocaleString('zh-CN')) + ' 位访客 · ' + esc(Number(active.visits || 0).toLocaleString('zh-CN')) + ' 次访问 · ' + esc(String(pages.length)) + ' 个页面</span></div>' +
+      '<span class="region-active-meta">' + esc(Number(active.visitorCount).toLocaleString('zh-CN')) + ' 位访客 · ' + esc(Number(active.visits.length).toLocaleString('zh-CN')) + ' 次访问 · ' + esc(String(active.pageCount)) + ' 个页面</span></div>' +
       '<div class="region-table-wrap"><div class="region-grid">' +
-        '<div class="region-row head"><div>访问页面</div><div class="rg-num">独立访客</div><div class="rg-num">访问次数</div><div>最近访问（北京时间）</div><div>访问次数占比</div></div>' +
-        (rows || '<div class="empty" style="grid-column:1/-1;">该地区当日暂无页面记录</div>') +
+        '<div class="region-row head"><div>访问时间（北京时间）</div><div>访问页面</div><div>访问IP</div><div>设备</div><div>系统</div><div>浏览器版本</div><div>App 版本 / 平台</div></div>' +
+        (rows || '<div class="empty" style="grid-column:1/-1;">该地区当日暂无访问记录</div>') +
       '</div></div>';
   }
 
@@ -917,7 +938,7 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     var btn = e.target && e.target.closest ? e.target.closest('.region-tab') : null;
     if (!btn) return;
     state.todayRegionKey = btn.getAttribute('data-region-key') || '';
-    if (state.data) renderTodayRegions(state.data.dailyRegions || []);
+    if (state.data) renderTodayRegions(state.data.todayVisits);
   });
   bindSortHeaders();
   renderSortIndicators();

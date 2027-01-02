@@ -828,6 +828,15 @@ async function getVisits(request, env, url) {
        ORDER BY day DESC`
     ).bind(...params).all().catch(() => ({ results: [] }));
 
+    // 当日访问明细原始记录（按北京时间当日筛选，供“当日各地区访问页面明细”栏目使用）
+    const todayDateSql = "date(ts, 'unixepoch', '+8 hours') = date('now', '+8 hours')";
+    const todayWhereSql = where.length ? whereSql + ' AND ' + todayDateSql : ' WHERE ' + todayDateSql;
+    const todayVisitsRes = await env.DB.prepare(
+      `SELECT id, ts, page, title, referrer, ip, country, region, city, org, device, model, os, browser, app_version, app_platform, lang, ua, bot
+       FROM visits${todayWhereSql}
+       ORDER BY ts DESC LIMIT 5000`
+    ).bind(...params).all().catch(() => ({ results: [] }));
+
     const limit = Math.min(500, Math.max(20, parseInt(url.searchParams.get('limit') || '100', 10) || 100));
     const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10) || 0);
 
@@ -850,6 +859,7 @@ async function getVisits(request, env, url) {
       countryShare: countryShareRes.results || [],
       topCities: topCitiesRes.results || [],
       dailyRegions: buildDailyRegions(dailyRegionRows.results || []),
+      todayVisits: (todayVisitsRes.results || []).map(withClientInfo),
       items: (listRes.results || []).map(withClientInfo),
       total: Number(summary.total || 0),
       limit,
