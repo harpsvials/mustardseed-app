@@ -134,6 +134,13 @@ button{cursor:pointer;}
 .table-scroll{overflow-x:auto;}
 table{width:100%;min-width:1200px;border-collapse:collapse;table-layout:fixed;}
 th{font-size:11px;font-weight:500;color:var(--dim);text-align:left;letter-spacing:.05em;padding:11px 12px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.14);white-space:nowrap;}
+th[data-sort]{padding:0;}
+.th-sort{width:100%;display:flex;align-items:center;gap:4px;padding:11px 12px;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;white-space:nowrap;cursor:pointer;transition:color .18s;}
+.th-sort:hover,.th-sort:focus-visible{color:var(--soft);}
+.th-sort:focus-visible{outline:1px solid var(--mustard);outline-offset:-2px;}
+.sort-ind{font-size:10px;line-height:1;color:var(--faint);transition:color .18s;}
+th[data-sort].active .th-sort{color:var(--soft);}
+th[data-sort].active .sort-ind{color:var(--mustard);}
 td{font-size:12.5px;padding:11px 12px;border-bottom:1px solid rgba(224,174,51,.09);vertical-align:top;color:var(--cream);word-break:break-word;}
 tbody tr:hover{background:rgba(224,174,51,.045);}
 tbody tr:last-child td{border-bottom:0;}
@@ -305,10 +312,20 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     <div class="table-scroll">
       <table>
         <colgroup>
-          <col style="width:11%"><col style="width:9%"><col style="width:12%"><col style="width:13%"><col style="width:10%"><col style="width:11%"><col style="width:9%"><col style="width:13%"><col style="width:12%">
+          <col style="width:12%"><col style="width:8%"><col style="width:12%"><col style="width:12%"><col style="width:10%"><col style="width:11%"><col style="width:9%"><col style="width:13%"><col style="width:13%">
         </colgroup>
         <thead>
-          <tr><th>访问时间（北京时间）</th><th>访客 IP</th><th>国家 / 地区 / 城市</th><th>访问页面</th><th>来源</th><th>设备型号</th><th>系统</th><th>浏览器 / 客户端</th><th>App 版本 / 平台</th></tr>
+          <tr>
+            <th data-sort="ts" aria-sort="descending"><button type="button" class="th-sort" data-sort="ts" title="点击按访问时间排序">访问时间（北京时间）<span class="sort-ind" aria-hidden="true">↓</span></button></th>
+            <th data-sort="ip" aria-sort="none"><button type="button" class="th-sort" data-sort="ip" title="点击按访客 IP 排序">访客 IP<span class="sort-ind" aria-hidden="true">↕</span></button></th>
+            <th data-sort="geo" aria-sort="none"><button type="button" class="th-sort" data-sort="geo" title="点击按国家 / 地区 / 城市排序">国家 / 地区 / 城市<span class="sort-ind" aria-hidden="true">↕</span></button></th>
+            <th data-sort="page" aria-sort="none"><button type="button" class="th-sort" data-sort="page" title="点击按访问页面排序">访问页面<span class="sort-ind" aria-hidden="true">↕</span></button></th>
+            <th data-sort="referrer" aria-sort="none"><button type="button" class="th-sort" data-sort="referrer" title="点击按来源排序">来源<span class="sort-ind" aria-hidden="true">↕</span></button></th>
+            <th data-sort="model" aria-sort="none"><button type="button" class="th-sort" data-sort="model" title="点击按设备型号排序">设备型号<span class="sort-ind" aria-hidden="true">↕</span></button></th>
+            <th data-sort="os" aria-sort="none"><button type="button" class="th-sort" data-sort="os" title="点击按系统排序">系统<span class="sort-ind" aria-hidden="true">↕</span></button></th>
+            <th data-sort="browser" aria-sort="none"><button type="button" class="th-sort" data-sort="browser" title="点击按浏览器 / 客户端排序">浏览器 / 客户端<span class="sort-ind" aria-hidden="true">↕</span></button></th>
+            <th data-sort="app" aria-sort="none"><button type="button" class="th-sort" data-sort="app" title="点击按 App 版本 / 平台排序">App 版本 / 平台<span class="sort-ind" aria-hidden="true">↕</span></button></th>
+          </tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
@@ -322,7 +339,7 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
 (function () {
   'use strict';
   var KEY_STORAGE = 'ms_visits_key';
-  var state = { key: '', offset: 0, limit: 50, total: 0, loading: false, data: null };
+  var state = { key: '', offset: 0, limit: 50, total: 0, loading: false, data: null, sort: 'ts', dir: 'desc' };
   var $ = function (id) { return document.getElementById(id); };
   var gate = $('gate'), dash = $('dash');
   var regionNames = null;
@@ -438,8 +455,40 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     if (f.country) p.set('country', f.country);
     if (f.ip) p.set('ip', f.ip);
     if (f.q) p.set('q', f.q);
+    p.set('sort', state.sort || 'ts');
+    p.set('dir', state.dir || 'desc');
     if (extra) Object.keys(extra).forEach(function (k) { p.set(k, extra[k]); });
     return p.toString();
+  }
+  function renderSortIndicators() {
+    var buttons = document.querySelectorAll('.th-sort');
+    for (var i = 0; i < buttons.length; i++) {
+      var btn = buttons[i];
+      var key = btn.getAttribute('data-sort');
+      var th = btn.parentNode;
+      var active = key === state.sort;
+      th.classList.toggle('active', active);
+      th.setAttribute('aria-sort', active ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+      var ind = btn.querySelector('.sort-ind');
+      if (ind) ind.textContent = active ? (state.dir === 'asc' ? '↑' : '↓') : '↕';
+    }
+  }
+  function bindSortHeaders() {
+    var buttons = document.querySelectorAll('.th-sort');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () {
+        var key = this.getAttribute('data-sort');
+        if (state.sort === key) {
+          state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sort = key;
+          state.dir = key === 'ts' ? 'desc' : 'asc';
+        }
+        state.offset = 0;
+        renderSortIndicators();
+        load();
+      });
+    }
   }
   function authHeaders() {
     return { 'Authorization': 'Bearer ' + state.key };
@@ -703,6 +752,8 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
         state.key = key;
         try { sessionStorage.setItem(KEY_STORAGE, key); } catch (e) {}
         state.offset = 0;
+        state.sort = 'ts'; state.dir = 'desc';
+        renderSortIndicators();
         showDash();
         state.data = data; state.total = data.total || 0; render(data);
       })
@@ -754,6 +805,8 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     });
   });
   $('fDays').addEventListener('change', function () { state.offset = 0; load(); });
+  bindSortHeaders();
+  renderSortIndicators();
 
   var saved = '';
   try { saved = sessionStorage.getItem(KEY_STORAGE) || ''; } catch (e) {}

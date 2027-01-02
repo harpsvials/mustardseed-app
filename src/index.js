@@ -748,10 +748,31 @@ async function getVisits(request, env, url) {
     if (excludeBots) where.push('bot = 0');
     const whereSql = where.length ? ' WHERE ' + where.join(' AND ') : '';
 
+    // 访问明细排序：仅允许白名单列，避免 SQL 注入
+    const VISIT_SORT_COLS = {
+      ts: ['ts'],
+      ip: ['ip'],
+      geo: ['country', 'region', 'city'],
+      page: ['page'],
+      referrer: ['referrer'],
+      model: ['model'],
+      os: ['os'],
+      browser: ['browser'],
+      app: ['app_platform', 'app_version']
+    };
+    const sortRaw = (url.searchParams.get('sort') || 'ts').trim();
+    const sortKey = Object.prototype.hasOwnProperty.call(VISIT_SORT_COLS, sortRaw) ? sortRaw : 'ts';
+    const dirRaw = (url.searchParams.get('dir') || '').trim().toLowerCase();
+    const sortDir = dirRaw === 'asc' ? 'ASC' : (dirRaw === 'desc' ? 'DESC' : (sortKey === 'ts' ? 'DESC' : 'ASC'));
+    const orderSql = VISIT_SORT_COLS[sortKey]
+      .map((c) => (c === 'ts' ? `ts ${sortDir}` : `COALESCE(${c}, '') ${sortDir}`))
+      .concat(sortKey === 'ts' ? ['id DESC'] : ['ts DESC', 'id DESC'])
+      .join(', ');
+
     // 导出 CSV（最多 10000 行）
     if (url.searchParams.get('format') === 'csv') {
       const rows = await env.DB.prepare(
-        `SELECT ts, ip, country, region, city, page, title, referrer, device, model, os, browser, app_version, app_platform, lang, ua FROM visits${whereSql} ORDER BY ts DESC LIMIT 10000`
+        `SELECT ts, ip, country, region, city, page, title, referrer, device, model, os, browser, app_version, app_platform, lang, ua FROM visits${whereSql} ORDER BY ${orderSql} LIMIT 10000`
       ).bind(...params).all();
       const header = ['访问时间(北京时间)', 'IP', '国家', '地区', '城市', '访问页面', '页面标题', '来源', '设备', '设备型号', '系统', '浏览器', 'App平台', 'App版本', '语言', 'User-Agent'];
       const lines = [header.join(',')];
@@ -810,7 +831,7 @@ async function getVisits(request, env, url) {
 
     const listRes = await env.DB.prepare(
       `SELECT id, ts, page, title, referrer, ip, country, region, city, colo, timezone, asn, org, ua, device, model, os, browser, app_version, app_platform, lang, bot
-       FROM visits${whereSql} ORDER BY ts DESC LIMIT ? OFFSET ?`
+       FROM visits${whereSql} ORDER BY ${orderSql} LIMIT ? OFFSET ?`
     ).bind(...params, limit, offset).all();
 
     return json({
