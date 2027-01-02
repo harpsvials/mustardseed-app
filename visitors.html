@@ -57,7 +57,7 @@ button{cursor:pointer;}
 .filters label{font-size:11px;color:var(--dim);letter-spacing:.04em;}
 .filters select,.filters input{width:100%;height:38px;border-radius:9px;border:1px solid rgba(224,174,51,.2);background:rgba(0,0,0,.24);color:var(--cream);padding:0 10px;font-size:13px;outline:none;}
 .filters select:focus,.filters input:focus{border-color:var(--mustard);}
-.f-days{grid-column:span 2;}.f-page{grid-column:span 3;}.f-country{grid-column:span 2;}.f-ip{grid-column:span 2;}.f-q{grid-column:span 3;}
+.f-days{grid-column:span 2;}.f-page{grid-column:span 2;}.f-country{grid-column:span 2;}.f-region{grid-column:span 2;}.f-ip{grid-column:span 2;}.f-q{grid-column:span 2;}
 .f-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px;position:relative;overflow:hidden;}
@@ -212,7 +212,7 @@ tbody tr:last-child td{border-bottom:0;}
   .cards{grid-template-columns:repeat(2,1fr);}
   .geo-share{grid-template-columns:190px minmax(0,1fr);gap:20px;}
   .grid-2,.grid-3{grid-template-columns:1fr;}
-  .f-days{grid-column:span 4;}.f-page{grid-column:span 8;}.f-country{grid-column:span 4;}.f-ip{grid-column:span 4;}.f-q{grid-column:span 4;}
+  .f-days{grid-column:span 4;}.f-page{grid-column:span 8;}.f-country{grid-column:span 4;}.f-region{grid-column:span 4;}.f-ip{grid-column:span 4;}.f-q{grid-column:span 12;}
 }
 @media(max-width:560px){
   .dash{padding:20px 14px 40px;}
@@ -225,7 +225,7 @@ tbody tr:last-child td{border-bottom:0;}
   .card{padding:14px 13px;}
   .card .v{font-size:24px;}
   .filters{grid-template-columns:repeat(2,1fr);padding:12px;}
-  .f-days,.f-page,.f-country,.f-ip,.f-q{grid-column:1/-1;}
+  .f-days,.f-page,.f-country,.f-region,.f-ip,.f-q{grid-column:1/-1;}
   .f-actions .btn{flex:1;justify-content:center;}
   .top-actions{width:100%;}
   .top-actions .btn{flex:1;justify-content:center;}
@@ -281,6 +281,12 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
       <label for="fCountry">国家代码</label>
       <input id="fCountry" list="countryList" placeholder="如 CN / US">
       <datalist id="countryList"></datalist>
+    </div>
+    <div class="f f-region">
+      <label for="fRegion">地区</label>
+      <select id="fRegion">
+        <option value="">全部地区</option>
+      </select>
     </div>
     <div class="f f-ip">
       <label for="fIp">访客 IP</label>
@@ -506,6 +512,7 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
       days: $('fDays').value,
       page: $('fPage').value.trim(),
       country: $('fCountry').value.trim(),
+      region: $('fRegion').value,
       ip: $('fIp').value.trim(),
       q: $('fQ').value.trim()
     };
@@ -516,6 +523,15 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     p.set('days', f.days || '30');
     if (f.page) p.set('page', f.page);
     if (f.country) p.set('country', f.country);
+    if (f.region) {
+      var sep = f.region.indexOf('|');
+      if (sep >= 0) {
+        if (sep > 0) p.set('regionCountry', f.region.slice(0, sep));
+        p.set('region', f.region.slice(sep + 1));
+      } else {
+        p.set('region', f.region);
+      }
+    }
     if (f.ip) p.set('ip', f.ip);
     if (f.q) p.set('q', f.q);
     p.set('sort', state.sort || 'ts');
@@ -601,6 +617,7 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     $('sPages').textContent = Number(s.pages || 0).toLocaleString('zh-CN');
     $('meta').textContent = '仅站长可见 · 页面未加入导航 · 更新于 ' + fmtTime(data.generatedAt || Math.floor(Date.now() / 1000));
 
+    renderRegionOptions(data.regions || []);
     renderChart(data.daily || []);
     renderRank($('topPages'), (data.topPages || []).map(function (x) {
       return { label: x.page || '/', n: x.n, title: x.page };
@@ -625,6 +642,28 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     $('pageInfo').textContent = '第 ' + start + '–' + end + ' 条 / 共 ' + state.total.toLocaleString('zh-CN') + ' 条';
     $('prevPage').disabled = state.offset <= 0;
     $('nextPage').disabled = state.offset + state.limit >= state.total;
+  }
+
+  function renderRegionOptions(regions) {
+    var sel = $('fRegion');
+    var current = sel.value;
+    var seen = {};
+    var opts = ['<option value="">全部地区</option>'];
+    (regions || []).forEach(function (x) {
+      var region = String(x.region || '').trim();
+      if (!region) return;
+      var country = String(x.country || '').trim().toUpperCase();
+      var value = country + '|' + region;
+      if (seen[value]) return;
+      seen[value] = 1;
+      var label = [country ? countryName(country) : '', regionName(country, region)].filter(Boolean).join(' · ') || region;
+      var visitors = Number(x.visitors || 0);
+      if (visitors > 0) label += '（' + visitors.toLocaleString('zh-CN') + ' 位访客）';
+      opts.push('<option value="' + esc(value) + '">' + esc(label) + '</option>');
+    });
+    sel.innerHTML = opts.join('');
+    if (current && seen[current]) sel.value = current;
+    else sel.value = '';
   }
 
   function smoothCurve(pts, top, bottom) {
@@ -1077,7 +1116,7 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
   $('btnApply').addEventListener('click', function () { state.offset = 0; load(); });
   $('btnRefresh').addEventListener('click', function () { load(); toast('已刷新'); });
   $('btnReset').addEventListener('click', function () {
-    $('fDays').value = '30'; $('fPage').value = ''; $('fCountry').value = ''; $('fIp').value = ''; $('fQ').value = '';
+    $('fDays').value = '30'; $('fPage').value = ''; $('fCountry').value = ''; $('fRegion').value = ''; $('fIp').value = ''; $('fQ').value = '';
     state.offset = 0; load();
   });
   $('prevPage').addEventListener('click', function () {
@@ -1118,6 +1157,13 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     });
   });
   $('fDays').addEventListener('change', function () { state.offset = 0; load(); });
+  $('fCountry').addEventListener('input', function () {
+    var selected = $('fRegion').value;
+    if (!selected) return;
+    var sep = selected.indexOf('|');
+    var sc = sep > 0 ? selected.slice(0, sep) : '';
+    if (sc && sc.toUpperCase() !== $('fCountry').value.trim().toUpperCase()) $('fRegion').value = '';
+  });
   $('todayRegionTabs').addEventListener('click', function (e) {
     var btn = e.target && e.target.closest ? e.target.closest('.region-tab') : null;
     if (!btn) return;

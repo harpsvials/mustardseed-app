@@ -739,6 +739,8 @@ async function getVisits(request, env, url) {
 
     const page = (url.searchParams.get('page') || '').trim().slice(0, 120);
     const country = (url.searchParams.get('country') || '').trim().toUpperCase().slice(0, 8);
+    const region = (url.searchParams.get('region') || '').trim().slice(0, 120);
+    const regionCountry = (url.searchParams.get('regionCountry') || '').trim().toUpperCase().slice(0, 8);
     const ip = (url.searchParams.get('ip') || '').trim().slice(0, 64);
     const q = (url.searchParams.get('q') || '').trim().slice(0, 120);
     const excludeBots = url.searchParams.get('excludeBots') === '1';
@@ -752,6 +754,19 @@ async function getVisits(request, env, url) {
       params.push(like, like, like, like, like, like, like, like, like, like, like, like, like);
     }
     if (excludeBots) where.push('bot = 0');
+
+    // 地区选项：沿用当前时间/国家/页面等筛选，但不叠加已选地区，方便切换
+    const regionOptWhere = where.concat(["region IS NOT NULL", "TRIM(region) <> ''"]);
+    const regionOptSql = ' WHERE ' + regionOptWhere.join(' AND ');
+    const regionOptionsRes = await env.DB.prepare(
+      `SELECT country, region, COUNT(*) AS n, COUNT(DISTINCT ip) AS visitors FROM visits${regionOptSql} GROUP BY country, region ORDER BY visitors DESC, n DESC LIMIT 300`
+    ).bind(...params).all().catch(() => ({ results: [] }));
+
+    if (region) {
+      where.push('region = ?');
+      params.push(region);
+      if (regionCountry) { where.push('country = ?'); params.push(regionCountry); }
+    }
     const whereSql = where.length ? ' WHERE ' + where.join(' AND ') : '';
 
     // 访问明细排序：仅允许白名单列，避免 SQL 注入
@@ -858,6 +873,7 @@ async function getVisits(request, env, url) {
         pages: Number(summary.pages || 0)
       },
       daily: dailyRes.results || [],
+      regions: regionOptionsRes.results || [],
       topPages: topPagesRes.results || [],
       topCountries: topCountriesRes.results || [],
       countryShare: countryShareRes.results || [],
