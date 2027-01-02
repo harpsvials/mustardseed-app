@@ -7,6 +7,9 @@
 import { updateDaily } from './daily.js';
 import { handleChat } from './chat.js';
 
+// 访问统计起点：2027-01-01 00:00（北京时间）
+const VISIT_STATS_START_TS = Math.floor(Date.parse('2027-01-01T00:00:00+08:00') / 1000);
+
 /* ==================== 兜底 404 页面 ====================
  * 与仓库根目录 404.html 内容同步（修改 404.html 后请同步更新此常量），
  * 资源位于 src/：/src/site.css /src/shared.js /src/i18n.js /favicon.ico /mp3/Alleluia.mp3 /index.html */
@@ -223,6 +226,10 @@ export default {
     if (url.pathname === '/api/visit') {
       if (request.method === 'POST') return recordVisit(request, env, url);
       return json({ ok: false, error: 'method-not-allowed' }, 405);
+    }
+    if (url.pathname === '/api/visit-count') {
+      if (request.method !== 'GET') return json({ ok: false, error: 'method-not-allowed' }, 405);
+      return getVisitCount(env);
     }
     if (url.pathname === '/api/visits') {
       if (request.method !== 'GET') return json({ ok: false, error: 'method-not-allowed' }, 405);
@@ -609,6 +616,23 @@ async function recordVisit(request, env, url) {
   }
 }
 
+async function getVisitCount(env) {
+  try {
+    await ensureVisitsTable(env);
+    const row = await env.DB.prepare(
+      'SELECT COUNT(*) AS n FROM visits WHERE ts >= ?'
+    ).bind(VISIT_STATS_START_TS).first();
+    return json({
+      ok: true,
+      count: Number((row && row.n) || 0),
+      since: '2027-01-01'
+    });
+  } catch (e) {
+    console.error('[visit-count] query failed', e);
+    return json({ ok: false, error: 'query-failed' }, 500);
+  }
+}
+
 function safeKeyEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
   let diff = 0;
@@ -716,9 +740,8 @@ async function getVisits(request, env, url) {
     const where = [];
     const params = [];
     // 统计范围从 2027-01-01 00:00（北京时间）开始，暂不纳入 2026 年及之前的访问记录
-    const STATS_START_TS = Math.floor(Date.parse('2027-01-01T00:00:00+08:00') / 1000);
     where.push('ts >= ?');
-    params.push(STATS_START_TS);
+    params.push(VISIT_STATS_START_TS);
     const from = (url.searchParams.get('from') || '').trim();
     const to = (url.searchParams.get('to') || '').trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(from)) {

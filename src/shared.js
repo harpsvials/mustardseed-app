@@ -167,6 +167,58 @@
   apply();
 })();
 
+/* ===== 3b. 2027 年访客计数器：注入在嫩芽 Logo / 标题下方、导航栏上方 ===== */
+(function(){
+  var hero = document.querySelector('.hero');
+  var nav = document.getElementById('siteNav');
+  if(!hero || !nav || document.getElementById('visitCounter')) return;
+  var lang = (window.__lang && window.__lang.get()) || 'zh-CN';
+  var COPY = {
+    'zh-CN': ['您是本站2027年来，第', '位访客'],
+    'en': ['You are visitor No. ', ' to this site since 2027'],
+    'ja': ['2027年以降、当サイトへの', '人目の訪問者です'],
+    'ko': ['2027년 이후 본 사이트의 ', '번째 방문자입니다']
+  };
+  var copy = COPY[lang] || COPY['zh-CN'];
+  var el = document.createElement('div');
+  el.className = 'visit-counter';
+  el.id = 'visitCounter';
+  el.setAttribute('aria-live', 'polite');
+  var pre = document.createElement('span');
+  pre.textContent = copy[0];
+  var num = document.createElement('strong');
+  num.className = 'vc-num';
+  num.id = 'visitCounterNum';
+  num.textContent = '…';
+  var suf = document.createElement('span');
+  suf.textContent = copy[1];
+  el.appendChild(pre); el.appendChild(num); el.appendChild(suf);
+  var rule = hero.querySelector('.hero-rule');
+  if(rule && rule.parentNode === hero) hero.insertBefore(el, rule.nextSibling);
+  else hero.appendChild(el);
+
+  if(location.protocol !== 'http:' && location.protocol !== 'https:'){
+    el.hidden = true;
+    return;
+  }
+  function loadCount(){
+    fetch('/api/visit-count', { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if(!d || !d.ok || typeof d.count !== 'number') throw new Error('bad');
+        num.textContent = Number(d.count).toLocaleString('zh-CN');
+        el.hidden = false;
+        el.classList.add('is-ready');
+      })
+      .catch(function(){
+        if(num.textContent === '…') el.hidden = true;
+      });
+  }
+  if(document.readyState === 'complete') setTimeout(loadCount, 400);
+  else window.addEventListener('load', function(){ setTimeout(loadCount, 400); });
+  setInterval(function(){ if(!document.hidden) loadCount(); }, 30000);
+})();
+
 /* ===== 4. 站点导航：统一注入 8 个主导航链接（全部可点击，当前页高亮） ===== */
 (function(){
   var NAV = [
