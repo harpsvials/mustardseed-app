@@ -174,7 +174,7 @@
   if(!hero || !nav || document.getElementById('visitCounter')) return;
   var lang = (window.__lang && window.__lang.get()) || 'zh-CN';
   var COPY = {
-    'zh-CN': ['您是本站2027年来，第', '位访客'],
+    'zh-CN': ['您是本站 2027 年来，第', '次访客'],
     'en': ['You are visitor No. ', ' to this site since 2027'],
     'ja': ['2027年以降、当サイトへの', '人目の訪問者です'],
     'ko': ['2027년 이후 본 사이트의 ', '번째 방문자입니다']
