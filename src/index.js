@@ -1155,7 +1155,34 @@ async function proxyAsset(request, env, url) {
     const stamp = (t) => {
       try { return String(JSON.parse(t).updated || ''); } catch (_) { return ''; }
     };
-    const best = (kvText && (!rawText || stamp(kvText) >= stamp(rawText))) ? kvText : rawText;
+    const parseJson = (t) => {
+      if (!t) return null;
+      try { return JSON.parse(t); } catch (_) { return null; }
+    };
+    // KV 与 GitHub 各自保留最近 7 天，任一边可能漏抓一天；按日期合并两份清单，
+    // 避免较新时间戳那份缺了一天时把另一份里完整的记录盖掉（例如 2027-01-01）。
+    let best = (kvText && (!rawText || stamp(kvText) >= stamp(rawText))) ? kvText : rawText;
+    const kvObj = parseJson(kvText);
+    const rawObj = parseJson(rawText);
+    if (kvObj && rawObj && Array.isArray(kvObj.items) && Array.isArray(rawObj.items)) {
+      const kvNewer = stamp(kvText) >= stamp(rawText);
+      const primary = kvNewer ? kvObj : rawObj;
+      const secondary = kvNewer ? rawObj : kvObj;
+      const byDate = new Map();
+      for (const it of primary.items) {
+        if (it && it.date && !byDate.has(it.date)) byDate.set(it.date, it);
+      }
+      for (const it of secondary.items) {
+        if (it && it.date && !byDate.has(it.date)) byDate.set(it.date, it);
+      }
+      const keepDays = Math.max(1, Number(primary.keepDays || secondary.keepDays || 7) || 7);
+      const merged = Object.assign({}, primary, {
+        items: Array.from(byDate.values())
+          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+          .slice(0, keepDays)
+      });
+      best = JSON.stringify(merged, null, 2) + '\n';
+    }
     if (best) {
       return new Response(best, {
         status: 200,

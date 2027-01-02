@@ -396,6 +396,23 @@ async function updateRPG(env) {
   }
   const prevItems = new Map((prev?.items || []).map((it) => [it.date, it]));
 
+  // GitHub Actions 与 Worker Cron 各自抓取；若分类页临时漏掉某天，用仓库里的
+  // 最近 7 天清单补齐，避免 KV 少一天后把另一个来源里完整的记录也挤掉。
+  try {
+    const ghRes = await fetch(
+      'https://raw.githubusercontent.com/harpsvials/mustardseed-app/main/rpg-data.json?cb=' + Date.now(),
+      { headers: { 'User-Agent': 'mustardseed-app-worker' } }
+    );
+    if (ghRes.ok) {
+      const ghData = await ghRes.json();
+      for (const it of (ghData.items || [])) {
+        if (!it || !it.date || prevItems.has(it.date)) continue;
+        if (it.date < earliest || it.date > today) continue;
+        prevItems.set(it.date, it);
+      }
+    }
+  } catch (_) {}
+
   const items = new Map();
   for (const url of links.slice(0, 8)) {
     let html;
