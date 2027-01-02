@@ -511,7 +511,7 @@ const QT_EN_HOME = 'https://www.duranno.com/livinglife/qt/';
 // 先 Qwen（中文更自然），失败再退 Llama 3.3
 const AI_MODELS = ['@cf/qwen/qwen3.8-27b', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
 // 译文规则改动时+1：KV 里旧版本会自动重译一次
-const REFLECTION_PROMPT_VERSION = 5;
+const REFLECTION_PROMPT_VERSION = 6;
 
 // 英文书卷名 → 中文（与 qt-data.json 的 reading 对齐，用来校验当天英文页与中文主题同章）
 const EN_BOOK_ZH = {
@@ -694,7 +694,9 @@ async function translateReflection(env, en) {
     '用词按本站习惯：God→神，Lord→主，prayer→祷告（不写「祈祷」），forgive→赦免，repent→悔改，' +
     'church→教会，Spirit→圣灵，grace→恩典，salvation→救恩，reconciliation→和好，' +
     'speak the truth in love→用爱心说诚实话，remember→记得（不写「记念」），opportunity→机会（不写「契机」），' +
-    'Micah→弥迦（书卷名「弥迦书」，不可写成「米迦」，但 Michael→米迦勒）。' +
+    'Micah→弥迦（书卷名「弥迦书」，不可写成「米迦」，但 Michael→米迦勒）；' +
+    '圣经人名须用通行中文译名：Elizabeth→伊利莎白（绝不可写成「以利亚撒」，那是 Eleazar 的译名），' +
+    'Zechariah→撒迦利亚，Mary→马利亚，John→约翰，Jesus→耶稣，Peter→彼得，Paul→保罗。' +
     '称呼神时用「你」，不用「祢」。标题必须完整译出原标题的全部意思，不得省略词，例如 The Hard Work of Reconciliation→和好的艰辛之路；小标题按上面的对照表，不得另创说法；letter 要像自然的中文祷告，避免英文语序和「以及」「并且」这类生硬连接。只输出 JSON。';
   const user =
     '把下面的英文灵修材料翻译成简体中文，只输出一个 JSON，字段与输入一致：' +
@@ -717,21 +719,30 @@ async function translateReflection(env, en) {
         const obj = parseJsonLoose(pickAiText(r));
         if (!obj || !Array.isArray(obj.sections)) continue;
         if (obj.sections.length !== payload.sections.length) continue;
+        // 源文提到 Elizabeth 且没有 Eleazar 时，防止模型把「伊利莎白」误写成同音/形近的「以利亚撒」
+        const enRaw = JSON.stringify(payload);
+        const fixName = (v) => {
+          let out = normalizeZhRef(v);
+          if (/\bElizabeth\b/i.test(enRaw) && !/\bEleazar\b/i.test(enRaw)) {
+            out = out.replace(/以利亚撒/g, '伊利莎白');
+          }
+          return out;
+        };
         const sections = payload.sections.map((src, i) => {
           const t = obj.sections[i] || {};
           return {
-            heading: normalizeZhRef(t.heading || src.heading),
+            heading: fixName(t.heading || src.heading),
             paragraphs: (Array.isArray(t.paragraphs) ? t.paragraphs : [])
-              .map((p) => normalizeZhRef(String(p).replace(/\s+/g, ' ').trim()))
+              .map((p) => fixName(String(p).replace(/\s+/g, ' ').trim()))
               .filter(Boolean),
-            question: normalizeZhRef(t.question || '')
+            question: fixName(t.question || '')
           };
         });
         if (sections.some((s) => !s.paragraphs.length)) continue;
         return {
-          title: normalizeZhRef(obj.title || ''),
+          title: fixName(obj.title || ''),
           sections,
-          letter: normalizeZhRef(String(obj.letter || '').replace(/\s+/g, ' ').trim()),
+          letter: fixName(String(obj.letter || '').replace(/\s+/g, ' ').trim()),
           model
         };
       } catch (_) {}
