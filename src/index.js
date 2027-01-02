@@ -1059,10 +1059,77 @@ const API_DATA_FILES = [
   'version-macos.json',
   'appdata/appdata.json'
 ];
-const API_ASSET_PREFIXES = ['images/', 'mp3/', 'bible/'];
+const API_ASSET_PREFIXES = ['images/', 'mp3/', 'bible/', 'rpg-archive/'];
 // 直接回源 GitHub main 分支：每日抓取一提交，App 立刻能读到最新；
 // 不再依赖部署时打包进去的静态快照（那份只有部署当天是新的）。
 const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/harpsvials/mustardseed-app/main/';
+const RPG_ARCHIVE_PREFIX = 'rpg-archive/2026/';
+
+function rpgWeekday(dateStr) {
+  const names = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  const d = new Date(dateStr + 'T00:00:00Z');
+  return isNaN(d.getTime()) ? '' : names[d.getUTCDay()];
+}
+
+// 当日 RPG 数据尚未更新、且近 7 天里有缺失日期时，从 R2 的 2026 全年存档中
+// 按同月日回退补上，并标记 fallback 供页面明确提示“暂用 2026 年存档”。
+async function applyRpgArchiveFallback(env, data, origin) {
+  if (!data || !Array.isArray(data.items)) return data;
+  const bucket = env.RPG_ARCHIVE;
+  if (!bucket || typeof bucket.get !== 'function') return data;
+  const keepDays = Math.max(1, Number(data.keepDays || 7) || 7);
+  const now = new Date(Date.now() + 8 * 3600000); // 北京时间
+  const byDate = new Map();
+  for (const it of data.items) {
+    if (it && it.date && !byDate.has(it.date)) byDate.set(it.date, it);
+  }
+  let added = false;
+  for (let offset = 0; offset < keepDays; offset++) {
+    const day = new Date(now.getTime() - offset * 86400000).toISOString().slice(0, 10);
+    if (byDate.has(day)) continue;
+    const mm = day.slice(5, 7);
+    const dd = day.slice(8, 10);
+    const mmdd = mm + dd;
+    const base = `${RPG_ARCHIVE_PREFIX}${mmdd}`;
+    let hasVerse = false;
+    let hasPrayer = false;
+    try {
+      if (typeof bucket.head === 'function') {
+        const [v, p] = await Promise.all([bucket.head(`${base}-1.jpg`), bucket.head(`${base}-2.jpg`)]);
+        hasVerse = !!v;
+        hasPrayer = !!p;
+      } else {
+        const [v, p] = await Promise.all([bucket.get(`${base}-1.jpg`), bucket.get(`${base}-2.jpg`)]);
+        hasVerse = !!v;
+        hasPrayer = !!p;
+      }
+    } catch (_) {}
+    if (!hasVerse && !hasPrayer) continue;
+    const baseUrl = `${origin}/api/asset?p=${RPG_ARCHIVE_PREFIX}${mmdd}`;
+    byDate.set(day, {
+      date: day,
+      dateLabel: `${+day.slice(0, 4)}年${+mm}月${+dd}日`,
+      weekday: rpgWeekday(day),
+      verseImage: '',
+      verseImageUrl: hasVerse ? `${baseUrl}-1.jpg` : '',
+      prayerImage: '',
+      prayerImageUrl: hasPrayer ? `${baseUrl}-2.jpg` : '',
+      sourceUrl: `https://www.rpg-move.tw/daily${mmdd}/`,
+      title: `每日经文${mmdd} · 2026年存档`,
+      fallback: true,
+      fallbackYear: 2026,
+      fallbackFrom: `2026-${mm}-${dd}`,
+      fallbackLabel: `2026年${+mm}月${+dd}日`
+    });
+    added = true;
+  }
+  if (!added) return data;
+  return Object.assign({}, data, {
+    items: Array.from(byDate.values())
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+      .slice(0, keepDays)
+  });
+}
 
 // 取最新发布版 APK：先读 version.json 拿下载地址，再经边缘节点转发
 async function proxyApk(request, env) {
@@ -1111,10 +1178,30 @@ async function proxyAsset(request, env, url) {
     path = p;
   }
 
-  const isAsset = path.startsWith('images/') || path.startsWith('mp3/');
-  const ttl = isAsset ? 86400 : 60;
+  const isArchiveAsset = path.startsWith('rpg-archive/');
+  const isAsset = path.startsWith('images/') || path.startsWith('mp3/') || isArchiveAsset;
+  const ttl = isArchiveAsset ? 2592000 : (isAsset ? 86400 : 60);
   // appdata 由仓库提交驱动更新：优先穿透回源 main，避免 KV 边缘副本滞后钉住旧内容；KV 仅作兜底。
   const preferRaw = path === 'appdata/appdata.json';
+
+  // 2026 年 RPG 全年图片存档（R2 私有桶，经 /api/asset 转发，不直接暴露存储桶）
+  if (isArchiveAsset) {
+    const bucket = env.RPG_ARCHIVE;
+    if (bucket && typeof bucket.get === 'function') {
+      try {
+        const obj = await bucket.get(path);
+        if (obj && obj.body) {
+          const headers = new Headers();
+          const ct = obj.httpMetadata && obj.httpMetadata.contentType;
+          headers.set('Content-Type', ct || (path.endsWith('.json') ? 'application/json; charset=utf-8' : 'image/jpeg'));
+          headers.set('Access-Control-Allow-Origin', '*');
+          headers.set('Cache-Control', 'public, max-age=2592000, immutable');
+          return new Response(obj.body, { status: 200, headers });
+        }
+      } catch (_) {}
+    }
+    return json({ ok: false, error: 'not-found' }, 404);
+  }
 
   const readKv = async () => {
     const kv = env.MUSTARDSEED_DATA;
@@ -1164,6 +1251,7 @@ async function proxyAsset(request, env, url) {
     let best = (kvText && (!rawText || stamp(kvText) >= stamp(rawText))) ? kvText : rawText;
     const kvObj = parseJson(kvText);
     const rawObj = parseJson(rawText);
+    let dataObj = null;
     if (kvObj && rawObj && Array.isArray(kvObj.items) && Array.isArray(rawObj.items)) {
       const kvNewer = stamp(kvText) >= stamp(rawText);
       const primary = kvNewer ? kvObj : rawObj;
@@ -1176,12 +1264,17 @@ async function proxyAsset(request, env, url) {
         if (it && it.date && !byDate.has(it.date)) byDate.set(it.date, it);
       }
       const keepDays = Math.max(1, Number(primary.keepDays || secondary.keepDays || 7) || 7);
-      const merged = Object.assign({}, primary, {
+      dataObj = Object.assign({}, primary, {
         items: Array.from(byDate.values())
           .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
           .slice(0, keepDays)
       });
-      best = JSON.stringify(merged, null, 2) + '\n';
+    } else {
+      dataObj = parseJson(best);
+    }
+    if (dataObj) {
+      dataObj = await applyRpgArchiveFallback(env, dataObj, url.origin);
+      best = JSON.stringify(dataObj, null, 2) + '\n';
     }
     if (best) {
       return new Response(best, {

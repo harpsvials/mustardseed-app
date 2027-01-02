@@ -33,6 +33,12 @@ binding = "AI"
 binding = "MUSTARDSEED_DATA"
 id = "b92e503b9b294159a158a0be73144b8f"
 
+# 2026 年全年 RPG 每日经文图片存档（730 张：经文卡 + 祷告卡），
+# 当天源站未更新时由 Worker 按同月日回退使用。
+[[r2_buckets]]
+binding = "RPG_ARCHIVE"
+bucket_name = "mustardseed-rpg-archive"
+
 # 北京时间 05:00–08:40 = UTC 21:00–00:40，每 20 分钟试一次；
 # 另加 12:00 与 20:00（UTC 04:00 / 12:00）各复核一次，防对方站点当日晚些时候才更新。
 # 抓到当天内容即写入，其余时点检测到没变化会自己跳过，不会重复覆盖。

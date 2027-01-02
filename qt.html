@@ -463,6 +463,7 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
         </div>
 
         <p class="qt-stale" id="rpgNotice" hidden>今天经文还未更新，下面显示的是最近一期 <b id="rpgNoticeDate">2026年11月8日</b>。</p>
+        <p class="qt-stale" id="rpgFallback" hidden>今日经文尚未发布，暂用 2026 年同月日存档：<b id="rpgFallbackDate">2026年1月1日</b>。</p>
 
         <div class="qt-rpg-figs">
           <figure class="qt-figure qt-figure-verse">
@@ -932,6 +933,14 @@ html[data-theme="light"] .qt-figure figcaption .qt-tag{background:rgba(176,138,4
     if(srcLink && it.sourceUrl) srcLink.href = it.sourceUrl;
     var verseLink = verseFig ? verseFig.querySelector('a') : null;
     if(verseLink && it.sourceUrl) verseLink.href = it.sourceUrl;
+    var fbNotice = document.getElementById('rpgFallback');
+    if(fbNotice){
+      fbNotice.hidden = !it.fallback;
+      if(it.fallback){
+        var fbDate = document.getElementById('rpgFallbackDate');
+        if(fbDate) fbDate.textContent = it.fallbackLabel || it.dateLabel || it.date || '';
+      }
+    }
     if(rpgThumbs){
       var kids = rpgThumbs.children;
       for(var i=0;i<kids.length;i++){
