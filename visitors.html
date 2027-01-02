@@ -103,6 +103,31 @@ button{cursor:pointer;}
 .rank-row .n{color:var(--soft);font-variant-numeric:tabular-nums;font-weight:500;}
 .rank-row .bar{grid-column:1/-1;height:5px;border-radius:99px;background:rgba(224,174,51,.13);overflow:hidden;}
 .rank-row .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mustard),var(--sprout));}
+.region-panel{margin-bottom:18px;}
+.region-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.region-tab{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:10px;border:1px solid rgba(224,174,51,.22);background:rgba(0,0,0,.16);color:var(--cream);font-size:12px;line-height:1.3;cursor:pointer;transition:border-color .18s,background .18s,color .18s;}
+.region-tab:hover{border-color:var(--mustard);background:rgba(224,174,51,.08);color:var(--soft);}
+.region-tab.active{border-color:var(--mustard);background:rgba(224,174,51,.15);color:var(--soft);}
+.region-tab .rt-n{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;}
+.region-tab.active .rt-n{color:var(--soft);}
+.region-active-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;padding:10px 12px;border:1px solid rgba(224,174,51,.16);border-radius:10px 10px 0 0;background:rgba(224,174,51,.06);}
+.region-active-name{font-family:var(--serif);font-size:13.5px;color:var(--soft);}
+.region-active-meta{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums;}
+.region-table-wrap{overflow-x:auto;border:1px solid rgba(224,174,51,.16);border-top:0;border-radius:0 0 10px 10px;background:rgba(0,0,0,.12);}
+.region-grid{min-width:760px;}
+.region-row{display:grid;grid-template-columns:minmax(220px,2.2fr) 86px 86px 118px minmax(120px,1fr);gap:10px;align-items:center;padding:9px 12px;border-bottom:1px dashed rgba(224,174,51,.12);font-size:12.5px;}
+.region-row:last-child{border-bottom:0;}
+.region-row.head{font-size:11px;color:var(--faint);letter-spacing:.04em;border-bottom:1px solid var(--line);background:rgba(0,0,0,.12);}
+.region-row .rg-page{min-width:0;}
+.region-row .rg-page a{color:var(--cream);text-decoration:none;border-bottom:1px dotted rgba(224,174,51,.45);word-break:break-all;}
+.region-row .rg-page a:hover{color:var(--soft);}
+.region-row .rg-title{display:block;font-size:11px;color:var(--faint);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.region-row .rg-num{text-align:right;font-variant-numeric:tabular-nums;color:var(--cream);}
+.region-row .rg-num b{color:var(--soft);}
+.region-row .rg-time{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums;}
+.region-row .rg-share{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;}
+.region-row .rg-bar{flex:1;height:5px;border-radius:99px;background:rgba(224,174,51,.13);overflow:hidden;}
+.region-row .rg-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mustard),var(--sprout));}
 .day-panel{margin-bottom:18px;}
 .day-list{display:flex;flex-direction:column;gap:10px;}
 .day-card{background:rgba(0,0,0,.16);border:1px solid rgba(224,174,51,.16);border-radius:12px;overflow:hidden;}
@@ -295,6 +320,12 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     </div>
   </div>
 
+  <div class="panel region-panel">
+    <h2>当日各地区访问页面明细 <small id="todayRegionDate">按北京时间 · 选择地区查看</small></h2>
+    <div class="region-tabs" id="todayRegionTabs"></div>
+    <div id="todayRegionDetail"></div>
+  </div>
+
   <div class="panel day-panel">
     <h2>每日地区访客与访问页面 <small>按北京时间 · 访客按独立 IP 去重</small></h2>
     <div class="day-list" id="dailyRegions"></div>
@@ -339,7 +370,7 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
 (function () {
   'use strict';
   var KEY_STORAGE = 'ms_visits_key';
-  var state = { key: '', offset: 0, limit: 50, total: 0, loading: false, data: null, sort: 'ts', dir: 'desc' };
+  var state = { key: '', offset: 0, limit: 50, total: 0, loading: false, data: null, sort: 'ts', dir: 'desc', todayRegionKey: '' };
   var $ = function (id) { return document.getElementById(id); };
   var gate = $('gate'), dash = $('dash');
   var regionNames = null;
@@ -554,6 +585,7 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
       return '<option value="' + esc(x.country) + '">' + esc(countryName(x.country)) + '</option>';
     }).join('');
 
+    renderTodayRegions(data.dailyRegions || []);
     renderDailyRegions(data.dailyRegions || []);
     renderRows(data.items || []);
     var start = state.total ? state.offset + 1 : 0;
@@ -643,6 +675,82 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     }).join('');
   }
 
+
+  function todayBeijing() {
+    try {
+      var d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+    } catch (e) {}
+    return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  }
+  function fmtShortTime(ts) {
+    if (!ts) return '—';
+    try {
+      return new Date(Number(ts) * 1000).toLocaleTimeString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch (e) { return fmtTime(ts); }
+  }
+  function regionDisplayName(loc) {
+    var parts = [];
+    [countryName(loc.country), regionName(loc.country, loc.region), cityName(loc.country, loc.city)].forEach(function (v) {
+      if (v && parts.indexOf(v) === -1) parts.push(v);
+    });
+    return parts.join(' · ') || '未知地区';
+  }
+  function regionLocKey(loc) {
+    return [loc.country || '', loc.region || '', loc.city || ''].join('|');
+  }
+  function renderTodayRegions(dailyRegions) {
+    var tabsEl = $('todayRegionTabs'), detailEl = $('todayRegionDetail'), dateEl = $('todayRegionDate');
+    var today = todayBeijing();
+    dateEl.textContent = today + '（北京时间）· 选择地区查看';
+    var day = null;
+    (dailyRegions || []).forEach(function (d) { if (d && d.day === today) day = d; });
+    var regions = day && day.regions ? day.regions.slice() : [];
+    regions.sort(function (a, b) {
+      return (Number(b.visitors || 0) - Number(a.visitors || 0)) || (Number(b.visits || 0) - Number(a.visits || 0));
+    });
+    if (!regions.length) {
+      tabsEl.innerHTML = '';
+      detailEl.innerHTML = '<div class="empty">今日暂无符合当前筛选条件的地区访问记录</div>';
+      return;
+    }
+    var activeKey = state.todayRegionKey;
+    var active = null;
+    regions.forEach(function (loc) { if (regionLocKey(loc) === activeKey) active = loc; });
+    if (!active) { active = regions[0]; activeKey = regionLocKey(active); state.todayRegionKey = activeKey; }
+    tabsEl.innerHTML = regions.map(function (loc) {
+      var key = regionLocKey(loc);
+      var isActive = key === activeKey;
+      return '<button type="button" class="region-tab' + (isActive ? ' active' : '') + '" data-region-key="' + esc(key) + '" aria-pressed="' + (isActive ? 'true' : 'false') + '">' +
+        '<span>' + esc(regionDisplayName(loc)) + '</span>' +
+        '<span class="rt-n">' + esc(Number(loc.visitors || 0).toLocaleString('zh-CN')) + ' 位访客 / ' + esc(Number(loc.visits || 0).toLocaleString('zh-CN')) + ' 次</span></button>';
+    }).join('');
+    var pages = (active.pages || []).slice().sort(function (a, b) {
+      return (Number(b.visits || 0) - Number(a.visits || 0)) || (Number(b.visitors || 0) - Number(a.visitors || 0)) || String(a.page || '').localeCompare(String(b.page || ''));
+    });
+    var totalVisits = pages.reduce(function (sum, pg) { return sum + Number(pg.visits || 0); }, 0) || Number(active.visits || 0) || 1;
+    var rows = pages.map(function (pg) {
+      var pagePath = pg.page || '/';
+      var pageHref = /^\//.test(pagePath) ? pagePath : '/';
+      var title = pg.title || '';
+      var pct = totalVisits ? (Number(pg.visits || 0) / totalVisits * 100) : 0;
+      var pctText = (pct > 0 && pct < 0.1) ? '<0.1%' : pct.toFixed(1) + '%';
+      return '<div class="region-row">' +
+        '<div class="rg-page"><a href="' + esc(pageHref) + '" target="_blank" rel="noopener">' + esc(pagePath) + '</a>' +
+          (title && title !== pagePath ? '<span class="rg-title" title="' + esc(title) + '">' + esc(title) + '</span>' : '') + '</div>' +
+        '<div class="rg-num">' + esc(Number(pg.visitors || 0).toLocaleString('zh-CN')) + '</div>' +
+        '<div class="rg-num"><b>' + esc(Number(pg.visits || 0).toLocaleString('zh-CN')) + '</b></div>' +
+        '<div class="rg-time" title="' + esc(pg.lastTs ? fmtTime(pg.lastTs) : '') + '">' + esc(pg.lastTs ? fmtShortTime(pg.lastTs) : '—') + '</div>' +
+        '<div class="rg-share"><span class="rg-bar"><i style="width:' + Math.max(2, Math.round(pct)) + '%"></i></span><span>' + esc(pctText) + '</span></div>' +
+      '</div>';
+    }).join('');
+    detailEl.innerHTML = '<div class="region-active-head"><span class="region-active-name">' + esc(regionDisplayName(active)) + '</span>' +
+      '<span class="region-active-meta">' + esc(Number(active.visitors || 0).toLocaleString('zh-CN')) + ' 位访客 · ' + esc(Number(active.visits || 0).toLocaleString('zh-CN')) + ' 次访问 · ' + esc(String(pages.length)) + ' 个页面</span></div>' +
+      '<div class="region-table-wrap"><div class="region-grid">' +
+        '<div class="region-row head"><div>访问页面</div><div class="rg-num">独立访客</div><div class="rg-num">访问次数</div><div>最近访问（北京时间）</div><div>访问次数占比</div></div>' +
+        (rows || '<div class="empty" style="grid-column:1/-1;">该地区当日暂无页面记录</div>') +
+      '</div></div>';
+  }
 
   function renderDailyRegions(items) {
     var el = $('dailyRegions');
@@ -805,6 +913,12 @@ body, body * { font-family: "Noto Serif SC", "Songti SC", serif !important; font
     });
   });
   $('fDays').addEventListener('change', function () { state.offset = 0; load(); });
+  $('todayRegionTabs').addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.region-tab') : null;
+    if (!btn) return;
+    state.todayRegionKey = btn.getAttribute('data-region-key') || '';
+    if (state.data) renderTodayRegions(state.data.dailyRegions || []);
+  });
   bindSortHeaders();
   renderSortIndicators();
 

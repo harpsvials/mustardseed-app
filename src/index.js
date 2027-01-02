@@ -667,11 +667,12 @@ function buildDailyRegions(rows) {
     loc.ips.add(ipKey);
     const page = r.page || '/';
     if (!loc.pages.has(page)) {
-      loc.pages.set(page, { page, title: r.title || '', visits: 0, ips: new Set() });
+      loc.pages.set(page, { page, title: r.title || '', visits: 0, ips: new Set(), lastTs: 0 });
     }
     const pg = loc.pages.get(page);
     pg.visits += n;
     if (!pg.title && r.title) pg.title = r.title;
+    if (Number(r.lastTs || 0) > pg.lastTs) pg.lastTs = Number(r.lastTs || 0);
     pg.ips.add(ipKey);
   }
   const byVisitorsThenVisits = (a, b) => (b.ips.size - a.ips.size) || (b.visits - a.visits);
@@ -695,7 +696,8 @@ function buildDailyRegions(rows) {
               page: pg.page,
               title: pg.title,
               visitors: pg.ips.size,
-              visits: pg.visits
+              visits: pg.visits,
+              lastTs: pg.lastTs || 0
             }))
         }))
     }));
@@ -820,7 +822,7 @@ async function getVisits(request, env, url) {
     ).bind(...params).all().catch(() => ({ results: [] }));
 
     const dailyRegionRows = await env.DB.prepare(
-      `SELECT date(ts, 'unixepoch', '+8 hours') AS day, ip, country, region, city, page, MAX(title) AS title, COUNT(*) AS n
+      `SELECT date(ts, 'unixepoch', '+8 hours') AS day, ip, country, region, city, page, MAX(title) AS title, COUNT(*) AS n, MAX(ts) AS lastTs
        FROM visits${whereSql}
        GROUP BY day, ip, country, region, city, page
        ORDER BY day DESC`
