@@ -715,6 +715,10 @@ async function getVisits(request, env, url) {
 
     const where = [];
     const params = [];
+    // 统计范围从 2027-01-01 00:00（北京时间）开始，暂不纳入 2026 年及之前的访问记录
+    const STATS_START_TS = Math.floor(Date.parse('2027-01-01T00:00:00+08:00') / 1000);
+    where.push('ts >= ?');
+    params.push(STATS_START_TS);
     const from = (url.searchParams.get('from') || '').trim();
     const to = (url.searchParams.get('to') || '').trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(from)) {
@@ -801,7 +805,7 @@ async function getVisits(request, env, url) {
     ).bind(...params).first()) || {};
 
     const dailyRes = await env.DB.prepare(
-      `SELECT date(ts, 'unixepoch', '+8 hours') AS day, COUNT(*) AS n FROM visits${whereSql} GROUP BY day ORDER BY day ASC`
+      `SELECT date(ts, 'unixepoch', '+8 hours') AS day, COUNT(*) AS n, COUNT(DISTINCT ip) AS visitors FROM visits${whereSql} GROUP BY day ORDER BY day ASC`
     ).bind(...params).all();
 
     const topPagesRes = await env.DB.prepare(
